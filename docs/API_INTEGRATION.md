@@ -1,14 +1,17 @@
 # API Integration
 
 ## Supabase
+
+共用專案的維護範圍與正式 migration 授權見 [AGENTS.md](../AGENTS.md#141-shared-supabase-database)。
+
 使用 REST API：
 `/rest/v1/dining_records`
 
 Auth 使用 Supabase password authentication。非今日紀錄的 INSERT 需要 authenticated token；若 token 過期，前端清除失效 token、重新顯示登入並在成功後續存，不變更既有 RLS。
 
-V3.8 的新增紀錄 payload 包含 `side_dish_total`。部署 V3.8 前須先執行 `DATA_MODEL.md` 的 additive migration；查閱舊紀錄時，`null` 或缺少此欄位皆視為 0。
+V3.8 的新增紀錄 payload 包含 `side_dish_total`。目標環境需具備 [V3.8 additive migration](DATA_MODEL.md#v38-migration) 的欄位。查閱舊紀錄時，`null` 或缺少此欄位皆視為 0。
 
-V3.9 的新增／結清更新 payload 包含擴充後的 `transfers` 與由其推導的 `settlement_status`。部署前須由管理者在 Supabase SQL Editor 執行 V3.9 additive migration。若 PostgREST 回報欄位不存在或 schema cache 錯誤，前端會 retry 只寫 `transfers` 並顯示警告；此降級模式可保留結清明細，但資料庫無法以欄位快速查詢狀態。既有 authenticated UPDATE policy 已足夠，不需更改 RLS。
+V3.9 的新增／結清更新 payload 包含擴充後的 `transfers` 與由其推導的 `settlement_status`。目標環境缺少 `settlement_status` 時，依共用資料庫規則處理 [V3.9 additive migration](DATA_MODEL.md#v39-migration)。若 PostgREST 回報欄位不存在或 schema cache 錯誤，前端會 retry 只寫 `transfers` 並顯示警告；此降級模式可保留結清明細，但資料庫無法以欄位快速查詢狀態。既有 authenticated UPDATE policy 已足夠，不需更改 RLS。
 
 ## OpenStreetMap / Overpass
 搜尋 restaurant / cafe，約 1200m 範圍。
@@ -44,4 +47,4 @@ Overpass QL 使用單一 `nwr["amenity"~"^(restaurant|cafe)$"]` selector、1200m
 - `settle_transfer_with_wallet`：原子扣款、ledger insert、transfer method/time 與 record status。
 - `reverse_wallet_settlement`：原子建立 reversal、加回餘額及重開 transfer。
 
-所有 RPC 都要求 authenticated JWT 與唯一 reference key。V4.0 migration 需由管理者手動執行；前端不會修改 production schema。
+所有 RPC 都要求 authenticated JWT 與唯一 reference key。錢包依賴 [V4.0 migration](DATA_MODEL.md#v40-wallet-tables-and-migration) 的資料表與 RPC。前端不執行 schema migration。

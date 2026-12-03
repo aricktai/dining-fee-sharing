@@ -8,7 +8,8 @@ This repository contains the **Dining Record** web application.
 - Primary implementation file: `index.html`
 - Architecture: single-file HTML application
 - Target device: iPhone, especially iPhone Safari
-- Hosting: GitHub Pages
+- GitHub: source of truth for Git, branches, and pull requests
+- Hosting: GitHub Pages from the root of `main`, Vercel Production from `main`, and Vercel Preview from development branches
 - Backend: Supabase
 - Nearby restaurant search: OpenStreetMap / Overpass API
 - Map navigation: Google Maps links
@@ -67,7 +68,21 @@ These complement `AGENTS.md`; they do not replace it.
 
 ## 4. Required Coding Workflow
 
-Before modifying `index.html`:
+### 4.1 Local development and pull requests
+
+Windows Codex Local is the established maintenance environment. Use repository-relative paths so the same workflow works on other Windows machines, macOS, and Codex Cloud.
+
+1. Verify the repository root, remote, and working tree. Sync with the latest GitHub `main`.
+2. Create a `codex/<topic>` development branch from the verified `main` commit. If the existing remote `codex` branch prevents that prefix, use `codex-<topic>` and preserve the existing branch. Read the documents required below before implementing the change.
+3. Make the scoped change, run appropriate local and regression checks, and update the affected documentation.
+4. Commit, push the development branch, and open a pull request against `main`.
+5. Confirm the Vercel Preview for the PR's commit and hand it to the user for any required acceptance testing. The user decides whether to merge the PR. Do not commit or push directly to `main`, or merge on the user's behalf.
+
+See [Codex Local instructions](docs/CODEX_INSTRUCTIONS.md) and the [release checklist](docs/RELEASE_CHECKLIST.md).
+
+### 4.2 Application changes
+
+When modifying `index.html`:
 
 1. Read `docs/PROJECT_CONTEXT.md`.
 2. Read `docs/CURRENT_STATE.md`.
@@ -85,8 +100,9 @@ Before modifying `index.html`:
 ## 5. Versioning Rule
 
 - Current baseline version: **V4.0.1**
-- Feature versions may advance as **V3.8 → V3.9 → V4.0**.
-- Small feature adjustments, UI refinements, bug fixes, and behavior fixes may use patch versions such as **V3.9 → V3.9.1 → V3.9.2 → V3.9.3**.
+- Feature versions may advance as **V4.0 → V4.1**.
+- Small feature adjustments, UI refinements, bug fixes, and behavior fixes may use patch versions such as **V4.0.1 → V4.0.2**.
+- Documentation-only maintenance keeps the current website version.
 - Keep version references consistent across code and documentation.
 
 ## 6. Current Architecture
@@ -190,6 +206,42 @@ Before changing Supabase-related data behavior:
 
 Do not rename or remove database fields without explicit confirmation.
 
+### 14.1 Shared Supabase database
+
+- Project: `dining-record` (`rgpowulqlelzxwomyxpf`).
+- PostgreSQL: `17.11` (environment baseline supplied by the user on 2026-11-19).
+- Dining uses the `public` schema. AI Research Hub is a separate project using `research` with production data and revision history.
+- Dining may maintain only objects confirmed to belong to Dining in `public`. Examples include `public.dining_records`, `public.wallets`, `public.wallet_transactions`, and Dining-specific RPC functions, indexes, constraints, and RLS policies. Presence in `public` alone does not establish ownership.
+
+#### Protected Research scope
+
+Dining tasks must never:
+
+- Modify, drop, recreate, or empty `research` or change any `research.*` object.
+- Modify, delete, or reconfigure `research_*` database roles.
+- Change Research RLS policies, functions, GRANT/REVOKE, or default privileges.
+- Change Research production data or revision history.
+- Change Data API exposed schemas, including adding `research`.
+- Run Research Bootstrap, Gateway, or data repair.
+
+#### Database-wide operations
+
+Explicit confirmation is required before a database reset, full database rebuild, global cleanup, cross-schema destructive migration, global role cleanup, global REVOKE, or changes to default privileges, extensions, event triggers, or database-level configuration. If an operation could affect Research or another non-Dining object, stop and explain the specific impact and a Dining-only alternative. Confirmation does not authorize changes to the protected Research scope.
+
+#### Migration rules
+
+- Use schema-qualified object names and change only objects confirmed to belong to Dining.
+- Routine Dining work does not require a new full-database backup or security audit. Reserve extra confirmation for high-risk operations with possible cross-project impact.
+- Run a production migration only with explicit user authorization. Resolve Dining issues within Dining's scope.
+
+### 14.2 Preview and test data
+
+Vercel Preview isolates the deployment. It uses the same shared Supabase project as production.
+
+- Use mocks, fixtures, or an isolated test environment for automated tests. Ordinary automation must not write to production Supabase.
+- Obtain explicit user authorization and define the test data scope before any write-based acceptance test on production.
+- Do not independently create, rebuild, or clear the shared Supabase project.
+
 ## 15. Testing
 
 For meaningful code changes:
@@ -199,6 +251,8 @@ For meaningful code changes:
 - run regression tests for affected existing features
 
 For UI changes, include iPhone-sized behavior. For calculations and data changes, include representative and boundary cases.
+
+The repository currently has a manual regression plan and no formal automated regression suite or GitHub Actions test workflow. For documentation-only changes, verify references, consistency, and the changed-file scope.
 
 ## 16. Documentation Maintenance
 

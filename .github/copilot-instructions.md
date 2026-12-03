@@ -1,35 +1,7 @@
 # Repository AI Instructions
 
-This repository is **Dining Record**.
+Follow [AGENTS.md](../AGENTS.md) as the primary project instructions. Before code changes, read [Project Context](../docs/PROJECT_CONTEXT.md) and [Current State](../docs/CURRENT_STATE.md). Current State tracks the active version.
 
-Use root `/AGENTS.md` as the primary repository AI instruction file.
+The runtime is the root [index.html](../index.html), a single-file application for iPhone Safari. Preserve the documented split, payment, settlement, favorites, Overpass, and history behavior.
 
-Before any code change, always read:
-- `/docs/PROJECT_CONTEXT.md`
-- `/docs/CURRENT_STATE.md`
-
-Then read only the documentation relevant to the requested task, as defined by `/AGENTS.md`.
-
-Current baseline: **V3.7**  
-Next version: **V3.8**
-
-Current implementation:
-- `/index.html`
-- single-file HTML architecture
-
-Preserve:
-- A/S/E/J/P
-- split/payment rules
-- real-time discrepancy behavior
-- favorites
-- OSM / Overpass behavior
-- Supabase history behavior
-- iPhone Safari input behavior
-
-Never expose secret/service_role credentials.
-
-After meaningful changes:
-- update `/docs/CURRENT_STATE.md` when implementation state changes
-- update `/docs/CHANGELOG.md` for released/versioned changes
-- update `/docs/DECISIONS.md` when a confirmed design decision changes or is added
-- run the relevant checks in `/docs/TEST_PLAN.md`
+Use the [development branch and PR workflow](../AGENTS.md#41-local-development-and-pull-requests), the [Test Plan](../docs/TEST_PLAN.md), and the [shared Supabase rules](../AGENTS.md#141-shared-supabase-database).

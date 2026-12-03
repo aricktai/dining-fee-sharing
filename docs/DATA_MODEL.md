@@ -1,5 +1,7 @@
 # Data Model
 
+本文件描述 Dining 的資料模型。共用 Supabase 專案的物件歸屬、Research 保護範圍與 migration 授權見 [AGENTS.md](../AGENTS.md#141-shared-supabase-database)。
+
 Table: `public.dining_records`
 
 | Column | Type |
@@ -69,7 +71,7 @@ authenticated：
 
 ## V3.9 Migration
 
-必須由管理者手動在 Supabase SQL Editor 執行；不回填或誤改舊紀錄，既有列保持預設 `unknown`。
+目標環境缺少此欄位時才需套用。套用至正式環境須依 [migration 授權規則](../AGENTS.md#migration-rules)，由管理者在 Supabase SQL Editor 執行。新增欄位時既有列保留預設 `unknown`，無需另外回填。
 
 ```sql
 alter table public.dining_records
