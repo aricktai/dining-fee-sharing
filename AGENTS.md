@@ -99,7 +99,7 @@ When modifying `index.html`:
 
 ## 5. Versioning Rule
 
-- Current baseline version: **V4.0.1**
+- Current baseline version: **V4.0.2**
 - Feature versions may advance as **V4.0 → V4.1**.
 - Small feature adjustments, UI refinements, bug fixes, and behavior fixes may use patch versions such as **V4.0.1 → V4.0.2**.
 - Documentation-only maintenance keeps the current website version.
@@ -252,7 +252,7 @@ For meaningful code changes:
 
 For UI changes, include iPhone-sized behavior. For calculations and data changes, include representative and boundary cases.
 
-The repository currently has a manual regression plan and no formal automated regression suite or GitHub Actions test workflow. For documentation-only changes, verify references, consistency, and the changed-file scope.
+Run `node --test` from the repository root for application changes. The [offline regression suite](tests/README.md) documents coverage and known failures. Use the manual plan for browser behavior, and an isolated database for integration testing. There is no GitHub Actions test workflow. For documentation-only changes, verify references, consistency, and the changed-file scope.
 
 ## 16. Documentation Maintenance
 

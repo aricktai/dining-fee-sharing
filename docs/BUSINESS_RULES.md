@@ -14,7 +14,7 @@ BR-011：balance = paid - owed，再產生 from → to。
 BR-012：favorites 使用 localStorage。
 BR-013：history 需要 authenticated session。
 BR-014：明顯新功能依功能版本推進；小功能調整、UI 微調、Bug fix 或行為修正依 patch version 順序遞增。
-BR-015：小菜總額已包含於總餐費，平均分攤不得再次加上小菜。
+BR-015：小菜總額已包含於總餐費，平均分攤不得再次加上小菜。平均及個別分攤都須符合 0 ≤ 小菜金額 ≤ 總餐費。
 BR-016：小菜以「分」為單位平均分配；除不盡的餘分依固定成員順序分配，使小菜分攤合計精確等於小菜總額。
 BR-017：沒有參與者時不計算小菜除法；小菜空白或 0 時視為 0。
 BR-018：每筆新 transfer 必須含 `settled: false` 與 `settled_at: null`；標記結清時保存 ISO datetime，取消時清空時間。
@@ -31,3 +31,5 @@ BR-027：wallet transaction 類型為 topup（正）、settlement（負）、adj
 BR-028：wallet settlement/reversal 必須在 database transaction 同步更新 balance、transaction、transfer 與 settlement_status，並以唯一 reference 防止重複扣款或加回。
 BR-029：新 transfer 含 `settlement_method:null`；現金為 `cash`、錢包為 `wallet`。舊 settled 且 method 缺失者顯示未記錄。
 BR-030：儲值與人工調整皆使用 server-side idempotency key；adjustment 必須填 note。金額以最多兩位小數的 numeric 與前端 cents 運算。
+
+BR-031：儲存用餐紀錄前，總餐費、小菜金額、個別分攤的主餐金額與多人付款的各筆金額必須是有限且非負的數值。多人付款須檢查固定 A/S/E/J/P 全員，包含未用餐的付款人。驗證失敗時顯示原因、保留表單並阻止送出。

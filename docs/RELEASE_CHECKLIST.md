@@ -50,6 +50,8 @@
 - [ ] scrolling
 
 ## Regression
+- [ ] 從 repo 根目錄執行 `node --test`，區分通過與已知失敗。回歸套件有新增或修改時一併執行 `node tests/verify-mutations.cjs`。見 [suite 說明](../tests/README.md)。
+- [ ] 依變更範圍補做瀏覽器人工驗收。錢包交易原子性、rollback、RLS、concurrency 與 idempotency 應在隔離資料庫驗證。
 - [ ] OSM change did not break favorites
 - [ ] UI change did not break input
 - [ ] history change did not break today

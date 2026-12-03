@@ -1,7 +1,7 @@
 # Current State
 
 ## Version
-**V4.0.1**
+**V4.0.2**
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
@@ -34,11 +34,16 @@
 - [x] 付款人與用餐 participants 分離，固定 A/S/E/J/P 均可付款
 - [x] 單一付款人預設為 S，且多人付款支援非 participant
 - [x] 匿名補登非今日紀錄時要求登入，成功後自動續存並保留表單
+- [x] V4.0.2 在用餐紀錄儲存前檢查金額是否為有限且非負，並限制小菜不得超過總餐費。錯誤時保留表單。見 [V4.0.1 原始重現案例](../tests/README.md#v401-問題重現已於-v402-修正)。
 
 ## Known Risks
 - OSM/Overpass 的三個公開 endpoints 仍都是外部服務；fallback 可降低單點暫時失敗，但全部 instances 同時忙碌時仍可能失敗。
 - iOS native date/time controls require visual regression testing.
 - `settlement_status` 查詢欄位由 [V3.9 migration](DATA_MODEL.md#v39-migration) 建立。若目標環境缺少欄位，前端會退回只保存 `transfers` 並顯示警告。
+
+## Regression testing
+
+Phase 2A 的 [離線 Node.js 回歸套件](../tests/README.md) 可用 `node --test` 執行。語法、HTML、金額、transfer、結清和 wallet 前端 mock 已有自動化覆蓋。iPhone Safari、完整瀏覽器流程及真實 PostgreSQL 測試仍分別需要人工驗收與隔離環境。
 
 ## Version Sequence
 版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
