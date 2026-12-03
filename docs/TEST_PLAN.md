@@ -2,9 +2,9 @@
 
 ## 測試現況
 
-- 此文件是手動回歸與驗收清單。Repository 目前沒有正式的 automated regression test suite 或 GitHub Actions test workflow。
+- 從 repo 根目錄執行 `node --test`。離線套件直接執行 `index.html` 的 JavaScript，涵蓋語法、主要 UI 入口、版本、分攤、付款、transfer、結清及前端 wallet RPC。見 [執行方式、負向驗證與已知失敗](../tests/README.md)。目前沒有 GitHub Actions 測試 workflow。
 - 本機可用靜態 HTTP server 預覽根目錄，並以 Node.js 檢查內嵌 JavaScript 語法。iPhone Safari 操作需另外驗收。
-- 下列儲存、刪除、錢包和 migration 案例需要隔離的測試資料或環境。執行 Preview 與自動化測試時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
+- 以下清單亦包含人工驗收。瀏覽器互動、定位、Overpass、常用地點及完整 Auth 流程需另行驗證。真正的 RLS、錢包交易、rollback、concurrency 與 idempotency 需在隔離的 PostgreSQL 環境測試。執行 Preview 或資料寫入案例時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
 
 ## Record
 - 1～5 人
@@ -94,7 +94,7 @@
 - all A/S/E/J/P payer controls remain touch-accessible independently of participant selection
 
 ## Release Gate
-Critical regression tests must pass before release.
+Run the complete offline suite and the relevant manual checks before release. Record known failures separately from passes and verify fixes against their reproduction cases.
 
 ## V4.0 Wallet
 - migration 建立 A/S/E/J/P = 0，且 schema 沒有非負餘額 constraint

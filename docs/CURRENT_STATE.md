@@ -39,6 +39,11 @@
 - OSM/Overpass 的三個公開 endpoints 仍都是外部服務；fallback 可降低單點暫時失敗，但全部 instances 同時忙碌時仍可能失敗。
 - iOS native date/time controls require visual regression testing.
 - `settlement_status` 查詢欄位由 [V3.9 migration](DATA_MODEL.md#v39-migration) 建立。若目標環境缺少欄位，前端會退回只保存 `transfers` 並顯示警告。
+- V4.0.1 儲存表單可送出高於總餐費的小菜金額，以及被其他付款抵銷的負數付款。重現及影響見 [已知失敗](../tests/README.md#v401-已知失敗)。
+
+## Regression testing
+
+Phase 2A 的 [離線 Node.js 回歸套件](../tests/README.md) 可用 `node --test` 執行。語法、HTML、金額、transfer、結清和 wallet 前端 mock 已有自動化覆蓋。iPhone Safari、完整瀏覽器流程及真實 PostgreSQL 測試仍分別需要人工驗收與隔離環境。
 
 ## Version Sequence
 版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
