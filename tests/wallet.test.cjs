@@ -90,6 +90,26 @@ test('-50 plus a mocked 500 top-up reloads 450 and shows the debtor ledger', asy
   assert.match(app.node('walletHistory').innerHTML, /餘額 NT\$ 450/);
 });
 
+test('negative wallet adjustment is sent and negative ledger amounts remain visible', async (t) => {
+  const app = loadApp(t, { authenticated: true, prompts: ['-12.50', 'Synthetic correction'] });
+  const after = { ...initialBalances, A: -62.5 };
+  app.queue(
+    { method: 'POST', route: changeRoute, body: { balance: -62.5 } },
+    walletResponse(after),
+    { method: 'GET', route: transactionRoute, body: [
+      { created_at: timestamp, type: 'adjustment', amount: -12.5, balance_after: -62.5 },
+      { created_at: timestamp, type: 'settlement', amount: -200, balance_after: -50 },
+    ] },
+  );
+  await app.run("walletChange('A', 'adjustment')");
+  assert.equal(app.requests[0].body.p_type, 'adjustment');
+  assert.equal(app.requests[0].body.p_amount, -12.5);
+  assert.equal(app.requests[0].body.p_note, 'Synthetic correction');
+  assert.equal(app.run('wallets.A'), -62.5);
+  assert.match(app.node('walletHistory').innerHTML, /wallet-negative">NT\$ -12\.5<\/span>.*人工調整/);
+  assert.match(app.node('walletHistory').innerHTML, /wallet-negative">NT\$ -200<\/span>.*餐費結清/);
+});
+
 test('wallet reversal uses the original transaction reference and the next settle uses wallet_cycle', async (t) => {
   const app = loadApp(t, { authenticated: true });
   const reopened = transfer({ wallet_cycle: 1 });

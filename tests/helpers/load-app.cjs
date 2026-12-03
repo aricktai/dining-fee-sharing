@@ -36,6 +36,8 @@ function element(textContent = '') {
     dataset: {},
     children: [],
     disabled: false,
+    validity: { badInput: false },
+    focus() {},
     classList: {
       add: (name) => classes.add(name),
       remove: (name) => classes.delete(name),
@@ -78,6 +80,7 @@ function loadApp(t, { mutate = (source) => source, authenticated = false, prompt
   source = replaceOnce(source, /\binit\(\);\s*$/, '');
 
   const nodes = new Map(ids.map((id) => [id, element()]));
+  const queryNodes = new Map();
   const actionButtons = [element('現金'), element('A 錢包'), element('取消結清')];
   const splitMode = nodes.get('splitMode');
   splitMode.children = [...markup.matchAll(/\bdata-v="([^"]+)"/g)].map(([, v]) =>
@@ -110,7 +113,7 @@ function loadApp(t, { mutate = (source) => source, authenticated = false, prompt
         }
         return null;
       },
-      querySelector: () => null,
+      querySelector: (selector) => queryNodes.get(selector) ?? null,
       querySelectorAll: (selector) => selector === '[data-wallet-action]' ? actionButtons : [],
     },
     localStorage: storage(),
@@ -191,6 +194,7 @@ function loadApp(t, { mutate = (source) => source, authenticated = false, prompt
     run,
     read: (expression) => JSON.parse(run(`JSON.stringify((${expression}))`)),
     node: (id) => context.document.getElementById(id),
+    markBadInput: (selector) => queryNodes.set(selector, { validity: { badInput: true } }),
     input,
     configureMeal,
     queue: (...responses) => expected.push(...responses),

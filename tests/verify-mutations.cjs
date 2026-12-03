@@ -34,6 +34,22 @@ const probes = [
     replacement: "fetch('https://blocked.test.invalid'+path",
     output: /External fetch blocked/,
   },
+  {
+    name: 'remove the side-dish upper bound before save',
+    file: 'amount-validation.test.cjs',
+    test: '^a side-dish subtotal cannot exceed',
+    original: "if(sideDishTotal>total)return alert('小菜金額不可大於總餐費。');",
+    replacement: '',
+    output: /Invalid dining amounts must be rejected before POST/,
+  },
+  {
+    name: 'remove the individual payer amount check before save',
+    file: 'amount-validation.test.cjs',
+    test: '^a negative payer amount cannot offset',
+    original: "if(payMode==='multi'&&PEOPLE.some(p=>invalidAmount",
+    replacement: "if(false&&payMode==='multi'&&PEOPLE.some(p=>invalidAmount",
+    output: /Invalid dining amounts must be rejected before POST/,
+  },
 ];
 
 function runProbe(probe, mutate) {
