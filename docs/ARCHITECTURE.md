@@ -19,6 +19,13 @@ Browser
     └─ RLS
 ```
 
+## Deployment
+
+- [GitHub](https://github.com/aricktai/dining-fee-sharing) 是 source of truth，管理 Git 與 PR。根目錄 `index.html` 可直接作為靜態網站發布。
+- [GitHub Pages](https://aricktai.github.io/dining-fee-sharing/) 從 `main` 的根目錄發布。
+- Vercel Production 由 Git 整合從 `main` 自動部署。非 production branch 的 push 會建立 Vercel Preview，供 PR 人工驗收。
+- 本機、GitHub Pages、Vercel Production 與 Preview 使用同一份前端 Supabase 設定。Preview 的部署隔離不等於資料庫隔離，見 [Preview 與測試資料規則](../AGENTS.md#142-preview-and-test-data)。
+
 ## State
 主要 state：
 - selected

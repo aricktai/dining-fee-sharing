@@ -1,19 +1,20 @@
-# Dining Record V3.9.3 — AI Project Documentation
+# Dining Record — 專案文件
 
 這是一套供 **ChatGPT + Codex + GitHub** 共用的 Dining Record 專案記憶文件。
 
 ## Baseline
-- Current version: **V3.9.3**
-- Next version follows change scope: a later patch for another small fix or **V4.0** for a substantial feature
+- Current version: **V4.0.1**，詳見 [Current State](docs/CURRENT_STATE.md)
 - Single-file HTML
 - Primary device: iPhone 16 Pro / Safari
-- Hosting: GitHub Pages
+- Source of truth: [GitHub repository](https://github.com/aricktai/dining-fee-sharing)
+- Hosting: [GitHub Pages](https://aricktai.github.io/dining-fee-sharing/) 從 `main` 根目錄發布。Vercel Production 從 `main` 自動部署，Vercel Preview 用於開發分支。
+- Development: 已完成 Windows Codex Local 接手，依 [開發流程](AGENTS.md#41-local-development-and-pull-requests) 提交 PR，由使用者驗收與決定是否合併。
 - Backend: Supabase
 - Nearby restaurants: OpenStreetMap / Overpass
 - Maps: Google Maps link
 - Members: A / S / E / J / P
 
-## Repository 建議結構
+## Repository 主要檔案
 
 ```text
 /
@@ -21,6 +22,7 @@
 ├── index.html
 ├── README.md
 ├── .gitignore
+├── supabase/migrations/
 ├── docs/
 │   ├── PROJECT_CONTEXT.md
 │   ├── PRODUCT_SPEC.md
@@ -59,13 +61,12 @@
 | CHATGPT_HANDOFF.md | ChatGPT ↔ Codex 交接格式 |
 | RELEASE_CHECKLIST.md | 發版前檢查 |
 
-## AI 防失憶與節省 Token 原則
+## 開發文件的使用方式
 
 實際讀檔策略以根目錄 `AGENTS.md` 為準：
 
 - 每次 coding task 必讀：`PROJECT_CONTEXT.md`、`CURRENT_STATE.md`
 - 其他文件依任務類型讀取
-- 不要求每次把 14 個 `docs/*.md` 全部讀完
 - 修改完成後，僅在內容確實受影響時更新對應文件
 
-明顯新功能使用功能版本，例如 **V3.8 → V3.9 → V4.0**；小功能調整、UI 微調、Bug fix 或行為修正可使用 patch version，例如 **V3.9 → V3.9.1 → V3.9.2 → V3.9.3**。
+版本依 [AGENTS.md 的版本規則](AGENTS.md#5-versioning-rule)，純文件維護沿用目前網站版本。測試現況與操作案例見 [Test Plan](docs/TEST_PLAN.md)。

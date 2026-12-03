@@ -1,5 +1,11 @@
 # Test Plan
 
+## 測試現況
+
+- 此文件是手動回歸與驗收清單。Repository 目前沒有正式的 automated regression test suite 或 GitHub Actions test workflow。
+- 本機可用靜態 HTTP server 預覽根目錄，並以 Node.js 檢查內嵌 JavaScript 語法。iPhone Safari 操作需另外驗收。
+- 下列儲存、刪除、錢包和 migration 案例需要隔離的測試資料或環境。執行 Preview 與自動化測試時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
+
 ## Record
 - 1～5 人
 - average
@@ -83,7 +89,7 @@
 - number keyboard
 - cursor stability
 - scrolling
-- title keeps the main text style while the inline V3.9.3 is smaller and gray, without horizontal scrolling
+- title keeps the main text style while the inline target version is smaller and gray, without horizontal scrolling. Verify the displayed version against the release target, or [Current State](CURRENT_STATE.md) when checking the current release.
 - OSM loading, AbortController timeout and endpoint fallback work without JavaScript errors or a permanently disabled button
 - all A/S/E/J/P payer controls remain touch-accessible independently of participant selection
 

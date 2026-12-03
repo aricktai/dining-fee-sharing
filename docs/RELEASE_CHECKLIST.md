@@ -1,9 +1,8 @@
 # Release Checklist
 
 ## Version
-- [ ] 目前版本確認
-- [ ] 版本符合變更規模（明顯新功能使用功能版本；小修正可使用 patch version）
-- [ ] patch version 依序遞增（例如 V3.9 → V3.9.1 → V3.9.2）
+- [ ] 確認目前版本及變更規模。
+- [ ] 依 [版本規則](../AGENTS.md#5-versioning-rule) 核對目標版本。純文件維護沿用目前網站版本。
 
 ## Core
 - [ ] A/S/E/J/P
@@ -26,13 +25,13 @@
 - [ ] favorites add/list/select/delete
 - [ ] localStorage
 
-## Cloud
+## Supabase
 - [ ] today
 - [ ] auth history
 - [ ] search
 - [ ] delete
 - [ ] RLS
-- [ ] V4.0 wallet migration manually applied
+- [ ] 確認目標環境具備本次所需 schema。若缺少 migration，依 [共用資料庫規則](../AGENTS.md#141-shared-supabase-database) 處理，正式環境需使用者明確授權。
 - [ ] wallet RPC grants and RLS verified
 
 ## Wallet V4.0
@@ -56,7 +55,10 @@
 - [ ] history change did not break today
 - [ ] calculation change did not break settlement
 
-## GitHub
-- [ ] correct root `index.html` committed
-- [ ] Pages deployed
-- [ ] deployed smoke test
+## GitHub 與 Vercel
+
+- [ ] 從最新 `main` 建立開發分支並開 PR，依 [測試計畫](TEST_PLAN.md) 執行本機及相關回歸檢查。
+- [ ] Vercel Preview 為 READY，commit 與 PR head 一致。
+- [ ] 使用者完成人工驗收並決定是否合併。涉及寫入時依 [Preview 與測試資料規則](../AGENTS.md#142-preview-and-test-data)。
+- [ ] 使用者合併後，確認 GitHub Pages 從 `main` 根目錄發布，以及 Vercel Production 從同一合併 commit 自動部署。
+- [ ] 對兩個正式入口執行唯讀 smoke test。

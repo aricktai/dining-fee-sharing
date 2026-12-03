@@ -8,7 +8,10 @@
 列出不可破壞的既有功能。
 
 ### Baseline
-Current version + 相關文件。
+提供目前網站版本、已核對的 `main` commit 及相關文件。用 repository-relative paths 指定檔案。
+
+### Delivery
+使用 Windows Codex Local 從最新 `main` 建立開發分支，依 [Git 與 PR 流程](../AGENTS.md#41-local-development-and-pull-requests) 提交。指明使用者要在 Vercel Preview 驗收的操作，涉及資料寫入時附上測試資料範圍與環境，並遵守 [Preview 資料規則](../AGENTS.md#142-preview-and-test-data)。
 
 ### Acceptance Criteria
 列出可測試的結果與範例。
@@ -23,6 +26,9 @@ Tests:
 Regression:
 Known limitations:
 Docs updated:
+Commit / PR:
+Vercel Preview status / URL:
+Pending user acceptance:
 ```
 
 ## 原則

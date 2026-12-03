@@ -1,7 +1,7 @@
 # Decisions
 
 ## D-001 Single HTML
-方便 iPhone + GitHub Pages 部署。
+單一 `index.html` 方便 iPhone 使用及靜態部署。現行發布來源見 [Architecture](ARCHITECTURE.md#deployment)。
 
 ## D-002 Supabase
 提供共享資料、Auth、RLS。
@@ -25,7 +25,7 @@
 今日資料方便快速使用；完整歷史需要登入。
 
 ## D-009 Versioning
-較明顯的新功能使用功能版本，例如 V3.8 → V3.9 → V4.0；小功能調整、UI 微調、Bug fix 或行為修正可使用 patch version，例如 V3.9 → V3.9.1 → V3.9.2。
+較明顯的新功能使用功能版本，小功能調整、UI 微調或 Bug fix 可使用 patch version。版本範例與純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
 
 ## D-010 Side Dish Allocation
 小菜總額屬於總餐費的一部分，不另外加在總餐費上。個別模式以整數分為單位分攤小菜，餘分依 A/S/E/J/P 中本次參與者的固定順序分配，確保合計一致且 settlement 沿用最終應付金額。

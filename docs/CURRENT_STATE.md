@@ -38,10 +38,10 @@
 ## Known Risks
 - OSM/Overpass 的三個公開 endpoints 仍都是外部服務；fallback 可降低單點暫時失敗，但全部 instances 同時忙碌時仍可能失敗。
 - iOS native date/time controls require visual regression testing.
-- `settlement_status` 快速篩選欄位須由管理者在 Supabase SQL Editor 執行 V3.9 migration；前端在欄位尚未建立時會退回只保存 `transfers` 並顯示警告。
+- `settlement_status` 查詢欄位由 [V3.9 migration](DATA_MODEL.md#v39-migration) 建立。若目標環境缺少欄位，前端會退回只保存 `transfers` 並顯示警告。
 
 ## Version Sequence
-目前正式版本為 **V4.0.1**；後續小修正可使用 V4.0.x patch version。
+版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
 
 ## V4.0.1 UI Simplification
 - [x] 首頁 wallet summary 位於主要輸入流程之後、今日紀錄之前，並採 compact 可換行版面
@@ -57,4 +57,4 @@
 - [x] wallet settlement/reversal 原子 RPC、reference idempotency 與 audit trail
 
 ## Deployment Requirement
-上線前須由管理者手動執行 `supabase/migrations/20260922000000_v4_wallets.sql`；本次未直接修改 production Supabase。
+錢包功能依賴 `supabase/migrations/20260922000000_v4_wallets.sql` 所定義的 tables 和 RPC。正式環境的套用狀態需另行核對。若目標環境缺少 migration，依 [共用資料庫與授權規則](../AGENTS.md#141-shared-supabase-database) 處理。
