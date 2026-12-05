@@ -1,0 +1,11 @@
+{
+  "name": "dining-fee-sharing",
+  "private": true,
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:all": "node --test && node tests/verify-mutations.cjs && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

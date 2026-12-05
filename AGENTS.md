@@ -252,7 +252,7 @@ For meaningful code changes:
 
 For UI changes, include iPhone-sized behavior. For calculations and data changes, include representative and boundary cases.
 
-Run `node --test` from the repository root for application changes. The [offline regression suite](tests/README.md) documents coverage and known failures. Use the manual plan for browser behavior, and an isolated database for integration testing. There is no GitHub Actions test workflow. For documentation-only changes, verify references, consistency, and the changed-file scope.
+Run `node --test` and `node tests/verify-mutations.cjs` from the repository root for application changes. Run `npm run test:e2e` when browser behavior is affected, or `npm run test:all` for the complete check. See the [offline Node suite](tests/README.md) and [Playwright suite](e2e/README.md) for prerequisites, coverage, and known failures. Follow §14.2 for test data and use an isolated database for integration testing. There is no GitHub Actions test workflow. For documentation-only changes, verify references, consistency, and the changed-file scope.
 
 ## 16. Documentation Maintenance
 

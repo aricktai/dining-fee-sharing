@@ -1,0 +1,121 @@
+'use strict';
+
+const { createData, now, today, syntheticPassword, token } = require('../fixtures/data.cjs');
+const { mockConfig } = require('./server.cjs');
+
+const recordsPath = '/rest/v1/dining_records';
+const walletsPath = '/rest/v1/wallets';
+const transactionsPath = '/rest/v1/wallet_transactions';
+const authPath = '/auth/v1/token';
+const rpcPath = '/rest/v1/rpc/';
+const overpass = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
+const success = (json) => ({ json });
+const noContent = { status: 204 };
+const denied = { status: 401, json: { message: 'Synthetic session expired' } };
+const missing = { status: 404, json: { message: 'Synthetic record missing' } };
+
+function createMockApi() {
+  const data = createData();
+  const requests = [];
+  const unexpected = [];
+  const overrides = [];
+  const overpassResponses = [success({ elements: data.elements })];
+  let nextRecord = 100;
+  let nextTransaction = 1000;
+
+  function walletEntry(person, type, amount, note, fields) {
+    const balance = Math.round((data.wallets[person] + amount) * 100) / 100;
+    data.wallets[person] = balance;
+    const transaction = {
+      id: nextTransaction++, person, type, amount, balance_after: balance, note, created_at: now, ...fields,
+    };
+    data.transactions.unshift(transaction);
+    return transaction;
+  }
+
+  function walletRequest(name, body) {
+    if (name === 'wallet_apply_change') {
+      return success(walletEntry(body.p_person, body.p_type, body.p_amount, body.p_note));
+    }
+    const record = data.records.find(item => item.id === body.p_dining_record_id);
+    const transfer = record?.transfers[body.p_transfer_index];
+    if (!transfer) return missing;
+    if (name === 'settle_transfer_with_wallet') {
+      const tx = walletEntry(transfer.from, 'settlement', -transfer.amount, '合成錢包結清');
+      Object.assign(transfer, { settled: true, settled_at: now,
+        settlement_method: 'wallet', wallet_transaction_id: tx.id, wallet_reference_key: body.p_reference_key });
+    } else {
+      walletEntry(transfer.from, 'reversal', transfer.amount, '合成取消結清',
+        { reverses_transaction_id: transfer.wallet_transaction_id });
+      delete transfer.wallet_transaction_id;
+      delete transfer.wallet_reference_key;
+      Object.assign(transfer, { settled: false, settled_at: null, settlement_method: null,
+        wallet_cycle: (transfer.wallet_cycle ?? 0) + 1 });
+    }
+    return success({ transfers: record.transfers });
+  }
+
+  async function respond({ method, url, body, authorization }) {
+    const onOverpass = overpass.indexOf(url.href);
+    if (onOverpass !== -1 && method === 'POST') return overpassResponses[onOverpass];
+    if (url.origin !== mockConfig.SUPABASE_URL) return;
+    const endpoint = url.pathname + url.search;
+    if (endpoint === authPath + '?grant_type=password' && method === 'POST') {
+      return body.email === mockConfig.HISTORY_LOGIN_EMAIL && body.password === syntheticPassword
+        ? success({ access_token: token })
+        : { status: 400, json: { error_description: '合成密碼錯誤' } };
+    }
+
+    const signedIn = authorization === 'Bearer ' + token;
+    const routeOverride = overrides.findIndex(item => item.method === method && item.endpoint === endpoint);
+    if (routeOverride !== -1) return await overrides.splice(routeOverride, 1)[0].response;
+
+    if (method === 'GET' && endpoint === walletsPath + '?select=person,balance,updated_at&order=person') {
+      return success(Object.entries(data.wallets).map(([person, balance]) => ({ person, balance })));
+    }
+    if (method === 'GET' && endpoint === recordsPath + '?record_date=eq.' + today +
+      '&select=*&order=meal_time.desc,created_at.desc') {
+      return success(data.records.filter(record => record.record_date === today).slice().reverse());
+    }
+    if (method === 'GET' && endpoint === recordsPath + '?select=*&order=record_date.desc,meal_time.desc,created_at.desc') {
+      return signedIn ? success(data.records) : denied;
+    }
+    if (method === 'GET' && new RegExp('^' + transactionsPath +
+      '\\?person=eq\\.[ASEJP]&select=\\*&order=created_at\\.desc,id\\.desc&limit=50$').test(endpoint)) {
+      const person = url.searchParams.get('person').slice(3);
+      return signedIn ? success(data.transactions.filter(row => row.person === person).slice(0, 50)) : denied;
+    }
+    if (method === 'POST' && endpoint === recordsPath) {
+      if (!signedIn && body.record_date !== today) return denied;
+      data.records.push({ id: nextRecord++, ...body });
+      return { status: 201 };
+    }
+    if ((method === 'PATCH' || method === 'DELETE') &&
+      new RegExp('^' + recordsPath + '\\?id=eq\\.\\d+$').test(endpoint)) {
+      if (!signedIn) return denied;
+      const record = data.records.findIndex(row => row.id === Number(url.searchParams.get('id').slice(3)));
+      if (record === -1) return missing;
+      if (method === 'PATCH') Object.assign(data.records[record], body);
+      else data.records.splice(record, 1);
+      return noContent;
+    }
+    if (method === 'POST' && ['wallet_apply_change', 'settle_transfer_with_wallet', 'reverse_wallet_settlement']
+      .some(name => endpoint === rpcPath + name)) {
+      return signedIn ? walletRequest(endpoint.slice(rpcPath.length), body) : denied;
+    }
+  }
+
+  return {
+    data, requests, unexpected, respond,
+    override: (method, endpoint, response) => overrides.push({ method, endpoint, response }),
+    overpass: (...responses) => overpassResponses.splice(0, overpassResponses.length, ...responses),
+    overpassRequests: () => requests.filter(({ url }) => overpass.includes(url.href)),
+    on: (method, path) => requests.filter(request => request.method === method && request.url.pathname === path),
+  };
+}
+
+module.exports = { createMockApi, recordsPath, walletsPath, transactionsPath, authPath, rpcPath, overpass, denied, success };

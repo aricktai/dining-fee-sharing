@@ -51,6 +51,7 @@
 
 ## Regression
 - [ ] 從 repo 根目錄執行 `node --test`，區分通過與已知失敗。回歸套件有新增或修改時一併執行 `node tests/verify-mutations.cjs`。見 [suite 說明](../tests/README.md)。
+- [ ] 執行 [Playwright 套件](../e2e/README.md)，確認 Chromium 與 WebKit 的功能與手機版面，記錄失敗或環境阻擋。可用 `npm run test:all` 一次執行三套檢查。
 - [ ] 依變更範圍補做瀏覽器人工驗收。錢包交易原子性、rollback、RLS、concurrency 與 idempotency 應在隔離資料庫驗證。
 - [ ] OSM change did not break favorites
 - [ ] UI change did not break input

@@ -35,4 +35,4 @@ V4.0.2 在 `saveRecord()` 送出前執行兩項驗證。原始案例保留為正
 
 ## 其餘驗收
 
-iPhone Safari 的畫面、輸入及觸控，定位、附近餐廳、常用地點，以及完整的登入、補登與歷史操作仍依 [TEST_PLAN.md](../docs/TEST_PLAN.md) 驗收。實際 PostgreSQL 的 wallet 扣款、收款方餘額、交易原子性、rollback、RLS、concurrency 與 idempotency 留待隔離資料庫測試。Mock 套件只核對前端送出的請求、參數、狀態及回應處理。測試資料使用規則見 [AGENTS.md](../AGENTS.md#142-preview-and-test-data)。
+真實瀏覽器操作由獨立的 [Phase 2B Playwright suite](../e2e/README.md) 執行，仍以合成 API 為資料來源。iPhone Safari 的實機輸入與觸控依 [TEST_PLAN.md](../docs/TEST_PLAN.md) 驗收。實際 PostgreSQL 的 wallet 扣款、收款方餘額、交易原子性、rollback、RLS、concurrency 與 idempotency 留待隔離資料庫測試。測試資料使用規則見 [AGENTS.md](../AGENTS.md#142-preview-and-test-data)。
