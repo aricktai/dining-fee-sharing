@@ -3,8 +3,9 @@
 ## 測試現況
 
 - 從 repo 根目錄執行 `node --test`。離線套件直接執行 `index.html` 的 JavaScript，涵蓋語法、主要 UI 入口、版本、分攤、付款、transfer、結清及前端 wallet RPC。見 [執行方式、負向驗證與歷史重現](../tests/README.md)。目前沒有 GitHub Actions 測試 workflow。
+- Phase 2B 以 `npm run test:e2e` 執行 [Playwright](../e2e/README.md)，涵蓋真實瀏覽器輸入、主要功能、合成 API、手機版面與網路隔離。兩套測試及 mutation 可用 `npm run test:all` 依序執行。
 - 本機可用靜態 HTTP server 預覽根目錄，並以 Node.js 檢查內嵌 JavaScript 語法。iPhone Safari 操作需另外驗收。
-- 以下清單亦包含人工驗收。瀏覽器互動、定位、Overpass、常用地點及完整 Auth 流程需另行驗證。真正的 RLS、錢包交易、rollback、concurrency 與 idempotency 需在隔離的 PostgreSQL 環境測試。執行 Preview 或資料寫入案例時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
+- 以下清單亦包含人工驗收。iPhone Safari 的原生輸入與實際權限仍需在實機驗證。真正的 RLS、錢包交易、rollback、concurrency 與 idempotency 需在隔離的 PostgreSQL 環境測試。執行 Preview 或資料寫入案例時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
 
 ## Record
 - 1～5 人
@@ -125,3 +126,10 @@ Run the complete offline suite and the relevant manual checks before release. Re
 - 多人付款逐筆拒絕負數，即使加總相符或付款人未參與用餐。總餐費、小菜、個別主餐與多人付款也須拒絕負數、`NaN`、`Infinity` 和瀏覽器的無效輸入狀態。
 - 零元及合法小數應送出正確 payload。使用 mock 登入驗證補登續存保留金額。
 - 確認負餘額可結清、可儲值及可調整，且負數交易金額和 reversal 仍可處理。負向驗證應抓出移除小菜上限與付款驗證。
+
+## V4.0.3 搜尋與手機版面回歸
+
+- 單一成員代號涵蓋參與者、非零付款人、transfer 付款與收款方。驗證大小寫、空白、零元與舊欄位，以及餐廳名字中同字母不造成誤匹配。
+- 一般文字核對中文、英文、日期與時間，並與結清篩選交叉測試。空白和無結果都要驗證。
+- Chromium 與 WebKit 在 375、390、430px 驗證今日和歷史的完整長名稱、特殊字元與日期時間，並量測文字外框及頁面水平寬度。
+- 相同寬度驗證正、負、零及 `numeric(14,2)` 邊界的錢包金額，確認數字完整而且位於小卡內。錢包管理的一般顯示一併回歸。

@@ -8,3 +8,9 @@ Thumbs.db
 # Secrets
 .env
 .env.*
+
+# Local test dependencies and artifacts
+node_modules/
+playwright-report/
+test-results/
+playwright/.cache/
