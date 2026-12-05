@@ -252,7 +252,7 @@ For meaningful code changes:
 
 For UI changes, include iPhone-sized behavior. For calculations and data changes, include representative and boundary cases.
 
-Run `node --test` and `node tests/verify-mutations.cjs` from the repository root for application changes. Run `npm run test:e2e` when browser behavior is affected, or `npm run test:all` for the complete check. See the [offline Node suite](tests/README.md) and [Playwright suite](e2e/README.md) for prerequisites, coverage, and known failures. Follow §14.2 for test data and use an isolated database for integration testing. Confirm the [Dining Regression CI](docs/CI.md) `regression` check for the latest PR commit. For documentation-only changes, verify references, consistency, and the changed-file scope.
+Run `node --test` and `node tests/verify-mutations.cjs` from the repository root for application changes. Run `npm run test:e2e` when browser behavior is affected, or `npm run test:all` for the complete check. See the [offline Node suite](tests/README.md) and [Playwright suite](e2e/README.md) for prerequisites, coverage, and known failures. Follow §14.2 for test data and use an isolated database for integration testing. For wallet SQL, data permissions or database consistency changes, run the [isolated PostgreSQL suite](db-tests/README.md). Confirm the [Dining Regression CI](docs/CI.md) `regression` check for the latest PR commit. For documentation-only changes, verify references, consistency, and the changed-file scope.
 
 ## 16. Documentation Maintenance
 

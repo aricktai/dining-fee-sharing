@@ -10,6 +10,8 @@ Windows Codex Local is the verified maintenance environment for this repository.
 - Run `node --test` and `node tests/verify-mutations.cjs` for application changes. Follow the [Playwright setup](../e2e/README.md) and run `npm run test:e2e` for browser changes. Use `npm run test:all` to run all three checks, and the [Test Plan](TEST_PLAN.md) for manual and isolated database checks.
 - Treat Vercel Preview as a separate deployment of the same frontend configuration. Follow the [shared Supabase scope](../AGENTS.md#141-shared-supabase-database) and [test data rules](../AGENTS.md#142-preview-and-test-data) for any database work.
 
+- Database regression uses the [disposable PostgreSQL suite](../db-tests/README.md) via `npm run test:db`. GitHub Actions can run it when local Docker is unavailable.
+
 ## Version and handoff
 
 For pull requests, verify the [Dining Regression CI](CI.md) `regression` check matches the latest PR commit. Report the run link and any failures or pending fork approval.

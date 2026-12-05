@@ -58,6 +58,8 @@
 - [ ] history change did not break today
 - [ ] calculation change did not break settlement
 
+- [ ] 涉及資料庫時核對隔離 PostgreSQL 整合結果，包含並行與故障注入。見 [DB Test 說明](../db-tests/README.md)。
+
 ## GitHub 與 Vercel
 
 - [ ] 確認最新 PR commit 的 [Dining Regression CI](CI.md) `regression` check 通過。

@@ -44,7 +44,7 @@
 
 ## 回歸測試與 CI
 
-本機依 [Playwright 安裝說明](e2e/README.md) 準備環境後，執行 `npm run test:all`。GitHub 的 [Dining Regression CI](docs/CI.md) 在對 `main` 的 PR 和 `main` 更新時執行三套測試。
+本機依 [Playwright 安裝說明](e2e/README.md) 準備環境後，執行 `npm run test:all`。GitHub 的 [Dining Regression CI](docs/CI.md) 在對 `main` 的 PR 和 `main` 更新時執行前端回歸與[隔離 PostgreSQL 整合測試](db-tests/README.md)。
 
 ## 文件角色
 | 文件 | 主要用途 |

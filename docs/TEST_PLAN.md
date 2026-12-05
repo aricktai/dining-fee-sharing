@@ -8,6 +8,10 @@
 - 本機可用靜態 HTTP server 預覽根目錄，並以 Node.js 檢查內嵌 JavaScript 語法。iPhone Safari 操作需另外驗收。
 - 以下清單亦包含人工驗收。iPhone Safari 的原生輸入與實際權限仍需在實機驗證。真正的 RLS、錢包交易、rollback、concurrency 與 idempotency 需在隔離的 PostgreSQL 環境測試。執行 Preview 或資料寫入案例時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
 
+## 隔離資料庫整合
+
+`npm run test:db` 驗證原始 wallet SQL、權限、故障回滾與多 session 一致性。用餐表的 RLS 測試依文件的 baseline。重現、限制與執行方式見 [DB Test 說明](../db-tests/README.md)。
+
 ## Record
 - 1～5 人
 - average
