@@ -49,7 +49,7 @@ V4.0.3 修正歷史成員搜尋誤匹配，以及窄螢幕上的長餐廳名稱�
 
 Phase 2C 的 [Dining Regression CI](CI.md) 使用標準 GitHub-hosted Linux runner 執行三套既有回歸測試。`regression` check 供 PR 驗證與後續設定 Required Status Checks。
 
-Phase 2D 以[隔離 PostgreSQL 17.11](../db-tests/README.md) 驗證三份原始 migrations、錢包 RPC、並行與 rollback。Dining RLS baseline 依文件建立，正式 Supabase 與 Research 環境未納入。
+Phase 2D 以[隔離 PostgreSQL 17.11](../db-tests/README.md) 驗證三份原始 migrations、錢包 RPC、並行與 rollback。首次 CI 共 92 項，78 PASS、14 FAIL，確認現金快照覆寫、撤銷來源、reference 碰撞、RPC 輸入與 NULL claim 問題。草稿 PR 保留阻擋合併的測試；刪除已結清紀錄需確認產品規則。Dining RLS baseline 依文件建立，正式 Supabase 與 Research 環境未納入。
 
 ## Version Sequence
 版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。

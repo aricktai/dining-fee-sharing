@@ -19,15 +19,16 @@ Runner 在寫入前先核對 Docker 容器 ID、固定 image digest、每次執�
 
 ## V4.0.3 重現重點
 
-以下測試保留應有的拒絕或一致性要求。詳細結果按案例名顯示於 GitHub Actions 的 PostgreSQL Integration Testing 步驟。
+PR #13 的[首次 CI](https://github.com/aricktai/dining-fee-sharing/actions/runs/47546868625) 在 PostgreSQL 17.11 跑完 92 項，78 PASS（含 5 項行為觀察）、14 FAIL、0 SKIP、0 BLOCKED。以下是使用合成資料重現的失敗，仍會阻擋 `regression`。
 
-| 範圍 | 原 SQL 或前端路徑 | 待核對影響 |
+| 優先級 | 重現方式與實際結果 | 建議修正 |
 | --- | --- | --- |
-| 非有限值、收款成員 | `wallet_apply_change` 金額驗證、`settle_transfer_with_wallet` 的 `v_to` 驗證 | 拒絕 NaN 和不合法收款成員，避免污染餘額或帳本 |
-| Reference 碰撞 | 結清及撤銷的 `already_processed` 路徑 | 不同操作不能借用既有交易參考碼而回報成功 |
-| 撤銷來源 | `reverse_wallet_settlement` 依交易 ID 取出原 settlement | 只能撤銷同一餐費與 transfer 的帳本交易 |
-| 空白或缺失 claim | 三個 RPC 的 `auth.role() <> 'authenticated'` | 需區分資料庫角色的 EXECUTE grant 與函式內的 claim 檢查 |
-| Cash／wallet 交錯 | `persistSettlement` 的 transfers PATCH | 先前的快照可能覆蓋 wallet metadata，造成扣款仍在卻無法正常撤銷 |
-| 刪除用餐 | ledger 的 `ON DELETE SET NULL` | 需由產品決定是限制刪除、要求先撤銷，或有其他處理規則 |
+| 高 | `persistSettlement` 全量 PATCH 使用錢包結清前的快照。同一筆或另一筆現金結清，以及現金取消，都曾覆蓋 wallet metadata。扣款與 −200 餘額保留，正常撤銷失敗（3 項）。 | 讓現金結清與取消透過同一個鎖定流程更新目標 transfer，或以版本檢查拒絕過期寫入。 |
+| 高 | `reverse_wallet_settlement` 用 transfer 內的交易 ID 指向另一筆餐費的帳本時，接受撤銷（1 項）。 | 比對原交易的餐費、transfer index、成員與類型，再撤銷。 |
+| 高 | `wallet_apply_change` 接受 `numeric 'NaN'` 儲值。`settle_transfer_with_wallet` 接受不存在的收款成員 `Z`（各 1 項）。 | RPC 明確拒絕非有限金額，結清前核對收付款成員。 |
+| 高 | 結清或撤銷重用另一筆餐費、transfer index 或交易類型的 reference，會回報 `already_processed`（7 項）。 | 在回報冪等成功前比對操作類型與完整目標，遇到不符的 reference 明確拒絕。 |
+| 高 | 有 EXECUTE 權限的 `authenticated` SQL 角色缺少 claim 時，三個 RPC 都因 NULL 比較接受呼叫（1 項）。空值、其他角色與缺少 EXECUTE 權限的角色維持拒絕。 | 在函式內用 NULL-safe 條件拒絕缺失 claim。正式 Auth／JWT 是否能到達此路徑仍需另案確認。 |
 
-重建的 dining baseline 不代表正式資料庫現況。比對 V4.0.2 已有的前端金額檢查時，額外的伺服器端保護仍需另案確認。
+重建環境中的刪除行為需要產品決策。刪除錢包已結清的餐費後，原帳本保留、`dining_record_id` 因 `ON DELETE SET NULL` 變成 NULL、錢包餘額維持扣款後金額，正常撤銷已無可查詢的餐費。需決定是否限制刪除、要求先撤銷，或保留可撤銷的來源。現金結清、部分結清和未結清紀錄的刪除也保留為行為觀察。
+
+重建的 dining baseline 可接受 V4.0.2 前端阻擋的部分金額。正式資料庫是否另有約束、dining RLS、Data API 或 Auth 防護仍待獨立驗證。
