@@ -29,6 +29,6 @@ PR #13 的[首次 CI](https://github.com/aricktai/dining-fee-sharing/actions/run
 | 高 | 結清或撤銷重用另一筆餐費、transfer index 或交易類型的 reference，會回報 `already_processed`（7 項）。 | 在回報冪等成功前比對操作類型與完整目標，遇到不符的 reference 明確拒絕。 |
 | 高 | 有 EXECUTE 權限的 `authenticated` SQL 角色缺少 claim 時，三個 RPC 都因 NULL 比較接受呼叫（1 項）。空值、其他角色與缺少 EXECUTE 權限的角色維持拒絕。 | 在函式內用 NULL-safe 條件拒絕缺失 claim。正式 Auth／JWT 是否能到達此路徑仍需另案確認。 |
 
-重建環境中的刪除行為需要產品決策。刪除錢包已結清的餐費後，原帳本保留、`dining_record_id` 因 `ON DELETE SET NULL` 變成 NULL、錢包餘額維持扣款後金額，正常撤銷已無可查詢的餐費。需決定是否限制刪除、要求先撤銷，或保留可撤銷的來源。現金結清、部分結清和未結清紀錄的刪除也保留為行為觀察。
+重建環境中的刪除行為需要產品決策。刪除錢包已結清的餐費後，原帳本保留、`dining_record_id` 因 `ON DELETE SET NULL` 變成 NULL、錢包餘額維持扣款後金額，正常撤銷已無可查詢的餐費。需決定是否限制刪除、要求先撤銷，或保留可撤銷的來源。現金結清、已撤銷錢包結清及未結清紀錄的刪除也保留為行為觀察。
 
 重建的 dining baseline 可接受 V4.0.2 前端阻擋的部分金額。正式資料庫是否另有約束、dining RLS、Data API 或 Auth 防護仍待獨立驗證。
