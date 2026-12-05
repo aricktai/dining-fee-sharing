@@ -60,6 +60,8 @@
 
 ## GitHub 與 Vercel
 
+- [ ] 確認最新 PR commit 的 [Dining Regression CI](CI.md) `regression` check 通過。
+
 - [ ] 從最新 `main` 建立開發分支並開 PR，依 [測試計畫](TEST_PLAN.md) 執行本機及相關回歸檢查。
 - [ ] Vercel Preview 為 READY，commit 與 PR head 一致。
 - [ ] 使用者完成人工驗收並決定是否合併。涉及寫入時依 [Preview 與測試資料規則](../AGENTS.md#142-preview-and-test-data)。

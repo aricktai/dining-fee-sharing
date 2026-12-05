@@ -1,0 +1,91 @@
+name: Dining Regression CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  regression:
+    name: regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the tested revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Chromium and WebKit with Linux dependencies
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Node.js Regression
+        id: node_regression
+        run: |
+          node --test --test-reporter=tap | tee "$RUNNER_TEMP/dining-node.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/dining-node.tap"
+          grep -Fx '# todo 0' "$RUNNER_TEMP/dining-node.tap"
+          grep -Ex '# pass [1-9][0-9]*' "$RUNNER_TEMP/dining-node.tap"
+
+      - name: Mutation Testing
+        id: mutation
+        run: node tests/verify-mutations.cjs
+
+      - name: Playwright Browser Tests
+        id: playwright
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/ci-results.json
+        run: |
+          npm run test:e2e -- --reporter=list,html,json
+          node e2e/verify-ci-results.cjs "$PLAYWRIGHT_JSON_OUTPUT_FILE"
+
+      - name: Upload Playwright failure diagnostics
+        if: ${{ failure() && steps.playwright.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-diagnostics
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Summarize regression stages
+        if: ${{ !cancelled() }}
+        env:
+          NODE_RESULT: ${{ steps.node_regression.outcome }}
+          MUTATION_RESULT: ${{ steps.mutation.outcome }}
+          PLAYWRIGHT_RESULT: ${{ steps.playwright.outcome }}
+        run: |
+          {
+            printf '### Regression stages\n\n'
+            printf '| Stage | Outcome |\n| --- | --- |\n'
+            printf '| Node.js Regression | %s |\n' "${NODE_RESULT:-skipped}"
+            printf '| Mutation Testing | %s |\n' "${MUTATION_RESULT:-skipped}"
+            printf '| Playwright Browser Tests | %s |\n' "${PLAYWRIGHT_RESULT:-skipped}"
+          } >> "$GITHUB_STEP_SUMMARY"

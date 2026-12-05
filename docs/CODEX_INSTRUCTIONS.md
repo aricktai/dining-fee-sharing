@@ -12,4 +12,6 @@ Windows Codex Local is the verified maintenance environment for this repository.
 
 ## Version and handoff
 
+For pull requests, verify the [Dining Regression CI](CI.md) `regression` check matches the latest PR commit. Report the run link and any failures or pending fork approval.
+
 [AGENTS.md](../AGENTS.md#5-versioning-rule) defines when the website version changes. Use the [handoff format](CHATGPT_HANDOFF.md) to report validation, the PR, Preview status, and any user acceptance still needed.
