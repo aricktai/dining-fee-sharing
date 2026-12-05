@@ -2,7 +2,8 @@
 
 ## 測試現況
 
-- 從 repo 根目錄執行 `node --test`。離線套件直接執行 `index.html` 的 JavaScript，涵蓋語法、主要 UI 入口、版本、分攤、付款、transfer、結清及前端 wallet RPC。見 [執行方式、負向驗證與歷史重現](../tests/README.md)。目前沒有 GitHub Actions 測試 workflow。
+- 從 repo 根目錄執行 `node --test`。離線套件直接執行 `index.html` 的 JavaScript，涵蓋語法、主要 UI 入口、版本、分攤、付款、transfer、結清及前端 wallet RPC。見 [執行方式、負向驗證與歷史重現](../tests/README.md)。
+- [Dining Regression CI](CI.md) 在 Linux runner 依序執行三套測試。PR 的 `regression` check 可查看各階段是否通過，以及 Playwright 的失敗診斷。
 - Phase 2B 以 `npm run test:e2e` 執行 [Playwright](../e2e/README.md)，涵蓋真實瀏覽器輸入、主要功能、合成 API、手機版面與網路隔離。兩套測試及 mutation 可用 `npm run test:all` 依序執行。
 - 本機可用靜態 HTTP server 預覽根目錄，並以 Node.js 檢查內嵌 JavaScript 語法。iPhone Safari 操作需另外驗收。
 - 以下清單亦包含人工驗收。iPhone Safari 的原生輸入與實際權限仍需在實機驗證。真正的 RLS、錢包交易、rollback、concurrency 與 idempotency 需在隔離的 PostgreSQL 環境測試。執行 Preview 或資料寫入案例時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。

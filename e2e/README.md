@@ -29,6 +29,8 @@ npm run test:all
 
 ## 報告與後續驗收
 
+GitHub 的 [Dining Regression CI](../docs/CI.md) 用相同的三個 Playwright projects 與既有隔離環境測試。Playwright 失敗時，Actions run 提供診斷 artifact，保留 7 天。
+
 - 指令完成後用 `npx playwright show-report` 查看 HTML 報告。失敗的 screenshot 及 trace 位於 `test-results/`。可用 `npx playwright show-trace <trace.zip>` 開啟特定 trace。
 - WebKit 的 390px 首頁、歷史及錢包管理，375px 完整長名稱與正負大額餘額，以及搜尋成員 E 的結果，皆附在測試報告。測試產物與依賴目錄由 Git 忽略。
 - WebKit 模擬仍需搭配 iPhone Safari 實機驗收，尤其原生鍵盤、日期時間控制及實際權限提示。未對外部服務發出即時請求，也未用真實 PostgreSQL 驗證 RLS、原子性、並行、rollback 或 idempotency。Overpass 驗證包含 HTTP fallback 和載入狀態，未模擬實際 12 秒 timeout。

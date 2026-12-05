@@ -9,6 +9,8 @@ node tests/verify-mutations.cjs
 
 `node --test --test-reporter=spec` 可顯示各案例的結果。可用 `node --test tests/wallet.test.cjs` 等指令單獨檢查某類案例。
 
+[Dining Regression CI](../docs/CI.md) 在 Linux 分開執行 Node.js、Mutation Testing 與 Playwright，並在 `regression` check 顯示各階段結果。
+
 ## 測試分工
 
 | 檔案 | 涵蓋 |

@@ -47,6 +47,8 @@ Phase 2A 的 [離線 Node.js 回歸套件](../tests/README.md) 可用 `node --te
 
 V4.0.3 修正歷史成員搜尋誤匹配，以及窄螢幕上的長餐廳名稱和大額餘額溢出。原始重現案例仍由兩個瀏覽器引擎驗證。見 [V4.0.2 問題重現與修正](../e2e/README.md#v402-問題重現與-v403-修正)。
 
+Phase 2C 的 [Dining Regression CI](CI.md) 使用標準 GitHub-hosted Linux runner 執行三套既有回歸測試。`regression` check 供 PR 驗證與後續設定 Required Status Checks。
+
 ## Version Sequence
 版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
 
