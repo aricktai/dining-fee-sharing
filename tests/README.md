@@ -19,6 +19,7 @@ node tests/verify-mutations.cjs
 | `settlement.test.cjs` | 五種狀態、舊紀錄顯示與篩選、現金結清與取消、欄位缺失時 fallback |
 | `wallet.test.cjs` | 各人餘額顯示、負餘額結清預覽、儲值、reversal、reference key、wallet cycle、mock 失敗和前端重複操作防護 |
 | `amount-validation.test.cjs` | V4.0.1 問題重現、小菜上限、非法數值、合法付款、表單保留及補登後續存 |
+| `history-search.test.cjs` | V4.0.3 成員與一般文字搜尋，涵蓋非零付款、transfer 雙方、零元及不完整舊資料 |
 
 每個測試用獨立 `node:vm` 載入根目錄 `index.html` 的原始腳本。載入器只換成合成的 API 設定並移除最後的自動初始化呼叫，由案例控制何時執行原始函式。DOM、storage、對話框與 fetch 使用最小 stub。只有事先排入的測試 origin、HTTP method 與路徑可得到 mock 回應。應用程式即使捕捉了錯誤，測試結束時仍會核對是否有非預期的請求。
 

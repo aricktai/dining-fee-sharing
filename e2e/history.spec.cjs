@@ -28,7 +28,8 @@ test('history requires login, handles wrong password, searches restaurants and l
   expect(api.on('POST', authPath)).toHaveLength(2);
 });
 
-test('history participant search matches records containing that member', async ({ page }) => {
+test('history participant search matches records containing that member', async ({ page, api }, testInfo) => {
+  api.data.records[3].restaurant = 'Elsewhere Café';
   await openApp(page);
   await openHistory(page);
   await page.locator('#historySearch').fill('E');
@@ -36,6 +37,35 @@ test('history participant search matches records containing that member', async 
   // Only this fixture has E as a participant. Matches in JSON field names
   // are unrelated to the user-entered search and must not produce results.
   await expect(historyRecords(page).locator('.record > b:first-child')).toHaveText(['合成部分結清'], { timeout: 1500 });
+  await page.locator('#historySearch').fill('  e  ');
+  await expect(historyRecords(page).locator('.record > b:first-child')).toHaveText(['合成部分結清']);
+  if (testInfo.project.use.browserName === 'webkit') {
+    const path = testInfo.outputPath('history-search-e.png');
+    await page.screenshot({ path, fullPage: true });
+    await testInfo.attach('history-search-e', { path, contentType: 'image/png' });
+  }
+});
+
+test('member and text queries combine with settlement filters', async ({ page }) => {
+  await openApp(page);
+  await openHistory(page);
+  const query = page.locator('#historySearch');
+  const titles = historyRecords(page).locator('.record > b:first-child');
+  await query.fill(' s ');
+  await filter(page, '待結清').click();
+  await expect(titles).toHaveText(['合成待結清', '合成部分結清']);
+  await filter(page, '已結清').click();
+  await expect(titles).toHaveText(['合成今日餐', '合成已結清', '合成舊方式']);
+  await query.fill('2026-01-14');
+  await expect(titles).toHaveText(['合成已結清', '合成舊方式']);
+  await query.fill(' 12:00 ');
+  await expect(titles).toHaveCount(3);
+  await query.fill('no matching restaurant');
+  await expect(historyRecords(page)).toContainText('目前沒有紀錄');
+  await query.fill('   ');
+  await expect(titles).toHaveCount(3);
+  await filter(page, '全部').click();
+  await expect(titles).toHaveCount(6);
 });
 
 test('history filters keep unknown outside pending/completed and show settled methods', async ({ page }) => {

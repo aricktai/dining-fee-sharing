@@ -1,7 +1,7 @@
 # Current State
 
 ## Version
-**V4.0.2**
+**V4.0.3**
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
@@ -45,7 +45,7 @@
 
 Phase 2A 的 [離線 Node.js 回歸套件](../tests/README.md) 可用 `node --test` 執行。Phase 2B 的 [Playwright 瀏覽器套件](../e2e/README.md) 以合成資料操作 Chromium 和 WebKit，涵蓋主要功能及 375、390、430px 介面。iPhone Safari 實機與 PostgreSQL 整合分別需要人工驗收與隔離環境。
 
-Phase 2B 重現歷史成員搜尋誤匹配，以及窄螢幕上的長餐廳名稱和大額餘額溢出。詳見 [V4.0.2 已知回歸失敗](../e2e/README.md#v402-已知回歸失敗)。
+V4.0.3 修正歷史成員搜尋誤匹配，以及窄螢幕上的長餐廳名稱和大額餘額溢出。原始重現案例仍由兩個瀏覽器引擎驗證。見 [V4.0.2 問題重現與修正](../e2e/README.md#v402-問題重現與-v403-修正)。
 
 ## Version Sequence
 版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
