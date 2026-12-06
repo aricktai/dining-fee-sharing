@@ -19,13 +19,36 @@ ALTER TABLE public.wallet_transactions
   ADD COLUMN IF NOT EXISTS operation_record_id bigint,
   ADD COLUMN IF NOT EXISTS wallet_generation integer;
 
+-- Empty by default. Only the Dining administrator binds the existing shared login.
+CREATE TABLE IF NOT EXISTS public.dining_shared_login (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  subject uuid NOT NULL
+);
+ALTER TABLE public.dining_shared_login ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.dining_shared_login FROM PUBLIC, anon, authenticated;
+
+-- RLS callers may ask only whether their own verified identity is a member.
+CREATE OR REPLACE FUNCTION public.dining_is_shared_member()
+RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+DECLARE v_subject uuid;
+BEGIN
+  IF auth.jwt()->>'role' IS DISTINCT FROM 'authenticated'
+    OR auth.jwt()->'is_anonymous' IS DISTINCT FROM 'false'::jsonb THEN
+    RETURN false;
+  END IF;
+  v_subject := auth.uid();
+  RETURN EXISTS (SELECT FROM public.dining_shared_login WHERE singleton AND subject=v_subject);
+EXCEPTION WHEN invalid_text_representation THEN
+  RETURN false;
+END $$;
+REVOKE ALL ON FUNCTION public.dining_is_shared_member() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.dining_is_shared_member() TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.dining_require_wallet_auth()
 RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-  IF auth.jwt()->>'role' IS DISTINCT FROM 'authenticated'
-    OR auth.uid() IS NULL
-    OR auth.jwt()->'is_anonymous' IS DISTINCT FROM 'false'::jsonb THEN
-    RAISE EXCEPTION 'authentication required' USING ERRCODE='42501';
+  IF NOT public.dining_is_shared_member() THEN
+    RAISE EXCEPTION 'authentication required for Dining membership' USING ERRCODE='42501';
   END IF;
 END $$;
 
@@ -508,6 +531,24 @@ END $$;
 GRANT SELECT, INSERT ON TABLE public.dining_records TO anon, authenticated;
 GRANT DELETE ON TABLE public.dining_records TO authenticated;
 
+ALTER TABLE public.dining_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.wallet_transactions ENABLE ROW LEVEL SECURITY;
+-- Restrictive policies add conditions to every applicable permissive policy,
+-- including older broad policies, without creating any new access.
+DROP POLICY IF EXISTS dining_shared_member_required ON public.dining_records;
+CREATE POLICY dining_shared_member_required ON public.dining_records AS RESTRICTIVE
+  FOR ALL TO authenticated USING ((SELECT public.dining_is_shared_member()))
+  WITH CHECK ((SELECT public.dining_is_shared_member()));
+DROP POLICY IF EXISTS dining_anon_today_read_guard ON public.dining_records;
+CREATE POLICY dining_anon_today_read_guard ON public.dining_records AS RESTRICTIVE
+  FOR SELECT TO anon USING (record_date=(now() AT TIME ZONE 'Asia/Taipei')::date);
+DROP POLICY IF EXISTS dining_anon_today_insert_guard ON public.dining_records;
+CREATE POLICY dining_anon_today_insert_guard ON public.dining_records AS RESTRICTIVE
+  FOR INSERT TO anon WITH CHECK (record_date=(now() AT TIME ZONE 'Asia/Taipei')::date);
+DROP POLICY IF EXISTS dining_shared_member_required ON public.wallet_transactions;
+CREATE POLICY dining_shared_member_required ON public.wallet_transactions AS RESTRICTIVE
+  FOR SELECT TO authenticated USING ((SELECT public.dining_is_shared_member()));
+
 DO $$
 DECLARE
   v_role name;
@@ -518,7 +559,7 @@ BEGIN
   -- Reject unexpected grants inherited from existing roles before committing.
   FOREACH v_role IN ARRAY ARRAY['anon','authenticated']::name[] LOOP
     FOREACH v_table IN ARRAY ARRAY['public.dining_records','public.wallets',
-      'public.wallet_transactions','public.dining_wallet_manual_compensations'] LOOP
+      'public.wallet_transactions','public.dining_wallet_manual_compensations','public.dining_shared_login'] LOOP
       FOREACH v_privilege IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN'] LOOP
         v_expected := CASE v_table
           WHEN 'public.dining_records' THEN v_privilege IN ('SELECT','INSERT') OR (v_role='authenticated' AND v_privilege='DELETE')

@@ -20,8 +20,10 @@ GRANT ALL ON public.dining_records TO anon, authenticated;
 GRANT UPDATE (restaurant) ON public.dining_records TO PUBLIC;
 GRANT USAGE ON SEQUENCE public.dining_records_id_seq TO anon, authenticated;
 ALTER TABLE public.dining_records ENABLE ROW LEVEL SECURITY;
-CREATE POLICY test_anon_today_read ON public.dining_records FOR SELECT TO anon USING (record_date = current_date);
-CREATE POLICY test_anon_today_insert ON public.dining_records FOR INSERT TO anon WITH CHECK (record_date = current_date);
+CREATE POLICY test_anon_today_read ON public.dining_records FOR SELECT TO anon
+  USING (record_date = (now() AT TIME ZONE 'Asia/Taipei')::date);
+CREATE POLICY test_anon_today_insert ON public.dining_records FOR INSERT TO anon
+  WITH CHECK (record_date = (now() AT TIME ZONE 'Asia/Taipei')::date);
 CREATE POLICY test_authenticated_all ON public.dining_records FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- Pre-migration row verifies the additive defaults on existing records.

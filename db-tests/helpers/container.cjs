@@ -25,7 +25,7 @@ function docker(args) {
 
 function psqlArgs(id, appName, database) {
   return ['exec', '-i', id, 'env', '-i', 'PATH=/usr/local/bin:/usr/bin:/bin',
-    'PGOPTIONS=-c statement_timeout=15000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=20000',
+    'PGOPTIONS=-c TimeZone=Asia/Taipei -c statement_timeout=15000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=20000',
     'PGAPPNAME=' + appName, 'PGCLIENTENCODING=UTF8',
     'psql', '-X', '-w', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose',
     '-h', '/var/run/postgresql', '-p', '5432', '-U', identity, '-d', database];

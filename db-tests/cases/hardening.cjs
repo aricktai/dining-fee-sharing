@@ -70,8 +70,9 @@ add('RLS / Grants','missing subject, anonymous sign-in and missing anonymous cla
   ${reject(select(settlement(10,0,'anonymous')),'42501','authentication required')}
   SET LOCAL request.jwt.claim.is_anonymous='';
   ${reject(select(reversal(10,0,'anonymous')),'42501','authentication required')}
-  ${assertion(`${rows}=0 AND ${status(10)}='unsettled'`,'auth failures leave everything untouched')}
   ${reject("SELECT public.dining_wallet_settlement(10,0,'private',false)",'42501','permission denied')}
+  ${auth}
+  ${assertion(`${rows}=0 AND ${status(10)}='unsettled' AND ${balance('A')}=0`,'auth failures leave everything untouched')}
 `);
 
 add('Delete / Cash-wallet consistency','legacy direct UPDATE and insert cannot forge settlement state or modify terms',`

@@ -40,3 +40,5 @@ V4.0.4 加入第四份 candidate migration。在同一隔離 instance 分別測�
 ### 正式預檢後的 V4.0.4 補修
 
 本機補修新增 14 個案例，驗證人工補償、禁止重複退款和有效 grants。Bootstrap 模擬過寬 ACL 與 PUBLIC 欄位授權。過期 PATCH 驗證目前 ACL 拒絕，另在隔離庫暫用舊 ACL 驗證 trigger 的第二層防護。前一輪 CI 不代表本次變更已通過。
+
+共用登入案例使用由隔離 runner 寫入的單一合成 UUID。涵蓋會員的歷史／補登／刪除與四個寫入 RPC、非會員與缺失或無效身分、匿名登入、空設定、無 JWT 的公開操作，以及 client 無法直接存取設定表、補償表和內部 helpers。測試保留寬鬆 permissive policies，以證明 restrictive policies 能限制權限組合。合成 claims 僅驗證 PostgreSQL 邏輯。

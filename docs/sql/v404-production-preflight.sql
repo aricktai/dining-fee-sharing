@@ -56,6 +56,13 @@ BEGIN
   ) INTO counts;
   RAISE NOTICE 'Dining integrity counts: %', counts;
 
+  IF to_regclass('public.dining_shared_login') IS NULL THEN
+    RAISE NOTICE 'Dining shared login binding: schema not installed';
+  ELSE
+    SELECT jsonb_build_object('configured',(SELECT count(*)=1 FROM public.dining_shared_login)) INTO counts;
+    RAISE NOTICE 'Dining shared login binding: %', counts;
+  END IF;
+
   IF to_regclass('public.dining_wallet_manual_compensations') IS NULL THEN
     RAISE NOTICE 'Pre-migration: unresolved orphan settlements = %', (
       SELECT count(*) FROM public.wallet_transactions d
@@ -105,7 +112,7 @@ END $$;
 
 SELECT c.relname, pg_get_userbyid(c.relowner)=current_user AS is_owner, c.relrowsecurity
 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions','dining_wallet_manual_compensations');
+WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions','dining_wallet_manual_compensations','dining_shared_login');
 
 SELECT roles.role_name,c.relname,privileges.privilege,
   has_table_privilege(roles.role_name,c.oid,privileges.privilege) AS effective_table_access,
@@ -117,8 +124,13 @@ SELECT roles.role_name,c.relname,privileges.privilege,
 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
 CROSS JOIN (VALUES ('anon'::name),('authenticated'::name)) roles(role_name)
 CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) privileges(privilege)
-WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions','dining_wallet_manual_compensations')
+WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions','dining_wallet_manual_compensations','dining_shared_login')
 ORDER BY roles.role_name,c.relname,privileges.privilege;
+
+SELECT tablename,policyname,permissive,roles,cmd,qual,with_check
+FROM pg_policies WHERE schemaname='public'
+  AND tablename IN ('dining_records','wallets','wallet_transactions','dining_shared_login','dining_wallet_manual_compensations')
+ORDER BY tablename,policyname;
 
 SELECT signature,to_regprocedure(signature) IS NOT NULL AS exists,
   pg_get_userbyid(p.proowner)=current_user AS is_owner,p.prosecdef AS security_definer,
@@ -128,7 +140,8 @@ SELECT signature,to_regprocedure(signature) IS NOT NULL AS exists,
     WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execute
 FROM unnest(ARRAY['public.wallet_apply_change(text,text,numeric,text,text)',
   'public.settle_transfer_with_wallet(bigint,integer,text)','public.reverse_wallet_settlement(bigint,integer,text)',
-  'public.set_transfer_cash(bigint,integer,boolean,text)','auth.uid()','auth.jwt()']) signature
+  'public.set_transfer_cash(bigint,integer,boolean,text)','public.dining_is_shared_member()',
+  'public.dining_require_wallet_auth()','auth.uid()','auth.jwt()']) signature
 LEFT JOIN pg_proc p ON p.oid=to_regprocedure(signature);
 
 SELECT c.relname,t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid

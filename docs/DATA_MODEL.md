@@ -113,3 +113,5 @@ V4.0.4 候選 migration 新增 wallet_transactions.operation_record_id 及 walle
 ### 正式預檢後的 V4.0.4 補修
 
 歷史人工補償另存於 `public.dining_wallet_manual_compensations`。原扣款與調整各有唯一 FK，並保存原用餐 ID、分類、確認理由、時間與寫入者。RLS 無 client policy，anon 與 authenticated 無有效權限。用餐表 anon 僅 SELECT/INSERT，authenticated 另有 DELETE，結清走 RPC。
+
+`public.dining_shared_login` 只有一個可選的 singleton 列，保存由管理員核可的共用帳號 UUID。無 client 表權限或 policy。用餐與帳本的成員限定 RLS 以及四個公開寫入 RPC 共用同一伺服器端判定；未綁定時受限操作停止。

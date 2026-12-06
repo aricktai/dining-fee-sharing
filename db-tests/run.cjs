@@ -4,10 +4,11 @@ const assert = require('node:assert/strict');
 const { appendFileSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { connect } = require('./helpers/container.cjs');
-const { cases, quote, auth } = require('./cases/wallet.cjs');
+const { cases, quote, auth, memberSubject } = require('./cases/wallet.cjs');
 require('./cases/integrity.cjs');
 require('./cases/hardening.cjs');
 require('./cases/compensation.cjs');
+require('./cases/shared-login.cjs');
 const { scenarios, resetFixtures } = require('./cases/concurrency.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -20,6 +21,7 @@ const migrations = [
 const results = [];
 const candidate = 'supabase/migrations/20261206000000_v404_wallet_integrity_hardening.sql';
 const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+const bindSyntheticMember = 'INSERT INTO public.dining_shared_login(subject) VALUES ('+quote(memberSubject)+');';
 
 function report(group, name, status, detail = '', characterization = false) {
   results.push({ group, name, status, characterization });
@@ -41,6 +43,8 @@ async function run() {
     console.log('Apply fresh: '+candidate);
     await database.run(load(candidate));
     await database.run(load('db-tests/fixtures/assertions.sql'));
+    assert.equal(await database.run('SELECT count(*) FROM public.dining_shared_login;'),'0');
+    await database.run(bindSyntheticMember);
     report('Migration / Schema','fresh V4.0.4 installs all four original-source migrations','PASS');
 
     try {
@@ -60,6 +64,8 @@ async function run() {
       assert.equal(await instance.run(oldData),before);
       report('Migration / Schema','V4.0.3 upgrade and V4.0.4 rerun preserve every old wallet, ledger and dining field','PASS');
       await instance.run(load('db-tests/fixtures/assertions.sql'));
+      assert.equal(await instance.run('SELECT count(*) FROM public.dining_shared_login;'),'0');
+      await instance.run(bindSyntheticMember);
       await instance.run(`BEGIN; ${auth}
         SELECT dining_test.ok((SELECT COUNT(*) FROM public.dining_records)=6,'history, including unknown data, readable');
         SELECT dining_test.reject('DELETE FROM public.dining_records WHERE id=21','P0001','dining_wallet_delete_blocked');

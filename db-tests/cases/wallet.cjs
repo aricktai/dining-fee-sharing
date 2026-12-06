@@ -1,7 +1,8 @@
 'use strict';
 
+const memberSubject = '00000000-0000-4000-8000-000000000001';
 const auth = "SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claim.role = 'authenticated'; " +
-  "SET LOCAL request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001'; SET LOCAL request.jwt.claim.is_anonymous = 'false';";
+  "SET LOCAL request.jwt.claim.sub = '"+memberSubject+"'; SET LOCAL request.jwt.claim.is_anonymous = 'false';";
 const owner = 'RESET ROLE;';
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
 const assertion = (predicate, message) => 'SELECT dining_test.ok(' + predicate + ', ' + quote(message) + ');';
@@ -70,7 +71,12 @@ add('Migration / Schema', 'seed, additive defaults, amount precision, wallet RLS
   ${assertion("(SELECT format_type(atttypid,atttypmod) FROM pg_attribute WHERE attrelid='public.wallets'::regclass AND attname='balance')='numeric(14,2)'", 'wallet precision')}
   ${assertion("(SELECT bool_and(relrowsecurity) FROM pg_class WHERE oid IN ('public.wallets'::regclass,'public.wallet_transactions'::regclass))", 'wallet RLS enabled')}
   ${assertion("to_regclass('public.wallet_transactions_person_created_idx') IS NOT NULL AND to_regclass('public.wallet_transactions_record_idx') IS NOT NULL", 'ledger lookup indexes')}
-  ${assertion("(SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename IN ('wallets','wallet_transactions') AND cmd='SELECT')=2", 'wallet read policies')}
+  ${assertion(`(SELECT count(*) FROM pg_policies WHERE schemaname='public' AND cmd='SELECT'
+    AND permissive='PERMISSIVE' AND ((tablename='wallets' AND policyname='wallet balances readable')
+      OR (tablename='wallet_transactions' AND policyname='wallet transactions authenticated read')))=2`, 'original wallet read policies remain permissive')}
+  ${assertion(`EXISTS (SELECT FROM pg_policies WHERE schemaname='public' AND tablename='wallet_transactions'
+    AND policyname='dining_shared_member_required' AND permissive='RESTRICTIVE' AND cmd='SELECT'
+    AND roles=ARRAY['authenticated']::name[])`, 'wallet ledger SELECT also requires Dining membership')}
 `);
 
 for (const [name, sql, state] of [
@@ -259,4 +265,4 @@ add('Reversal', 'reject a ledger source belonging to a different transfer or rec
   ${assertion(`${rows}=1 AND ${balance('A')}=-200 AND ${balance('E')}=0`,'foreign metadata must not refund')}
 `);
 
-module.exports = { cases, add, auth, owner, assertion, reject, apply, settlement, reversal, select, status, transfers, rows, balance, quote, transfer, meal };
+module.exports = { cases, add, auth, memberSubject, owner, assertion, reject, apply, settlement, reversal, select, status, transfers, rows, balance, quote, transfer, meal };
