@@ -2,6 +2,13 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜文件 #14 合併後，Draft #13 同步主線
+
+- 使用者已將 [純文件 PR #14](https://github.com/aricktai/dining-fee-sharing/pull/14) 合併至 `main`（`ed996d94490b3b4f2fb3d8aa1adaa1c2673f4028`）。[Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 已納入該主線提交，最新候選 HEAD 為 `0a9831ce462cd4b03c80b0cef75bbd2d59335f84`。相對同步前 HEAD，差異只有 Markdown。
+- [新 HEAD 的 Dining Regression CI #16](https://github.com/aricktai/dining-fee-sharing/actions/runs/47635939417) 已成功；四個階段 Node.js、Mutation、Playwright 和 Docker PostgreSQL 都通過。[同 SHA 的 Vercel Preview](https://vercel.com/at-w-personal/dining-fee-sharing/CY6QCLm8qeXrWiQ3VgwL1tTarbW5) 為 READY，並非正式發布。
+- [候選 rollout](https://github.com/aricktai/dining-fee-sharing/blob/0a9831ce462cd4b03c80b0cef75bbd2d59335f84/docs/V4.0.4_ROLLOUT.md) 已把正式 Auth/JWT 與群組授權移到任何正式 DDL 之前。**正式群組登入與非成員拒絕、正式唯讀預檢及隔離環境的 iPhone Safari 實機驗收仍待驗證。** 未變更正式站、資料庫或錢包；未執行 migration、補償或觸及 Research。#13 維持 Draft。
+- 這筆任務紀錄只是在 GitHub 留下查核結果，沒有新增 #13 先行合併條件。
+
 ## 2026-12-06（台灣時間）｜GitHub 進度與發布關卡審查
 
 - 已重新核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) HEAD `3e049876aad3868a2ab931ade32b0b1d6bab4ec7`、[Regression CI #11](https://github.com/aricktai/dining-fee-sharing/actions/runs/47632482698) 與同一 SHA 的 Preview，並校正 PR 說明；沒有變更程式碼或 PR #13 HEAD。
