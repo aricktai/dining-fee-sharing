@@ -33,3 +33,5 @@ Pending user acceptance:
 
 ## 原則
 文件是共同專案記憶。不要只依賴聊天上下文。
+
+向 ChatGPT／Work 查詢最新任務結果時，請一併讀取 [Dot 任務紀錄](DOT_TASK_LOG.md)。其中的本機或隔離驗證不代表已合併、已部署或已通過正式 CI。
