@@ -2,6 +2,11 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜V4.0.4 授權關卡查核
+
+- 重新核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 的候選 HEAD `0a9831ce462cd4b03c80b0cef75bbd2d59335f84` 與同提交的 [Regression CI #16](https://github.com/aricktai/dining-fee-sharing/actions/runs/47635939417) 為成功。
+- 已完成正式 Dining 資料庫權限規則的唯讀審查。**發布關卡仍為 HOLD**：須完成群組身分設計及隔離驗收後，才考慮正式 Preflight 與 migration。此次未做正式登入驗收、未查帳號或交易資料、未寫入正式環境、未碰 Research。詳細稽核結果不記錄於公開 repo。
+
 ## 2026-12-06（台灣時間）｜文件 #14 合併後，Draft #13 同步主線
 
 - 使用者已將 [純文件 PR #14](https://github.com/aricktai/dining-fee-sharing/pull/14) 合併至 `main`（`ed996d94490b3b4f2fb3d8aa1adaa1c2673f4028`）。[Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 已納入該主線提交，最新候選 HEAD 為 `0a9831ce462cd4b03c80b0cef75bbd2d59335f84`。相對同步前 HEAD，差異只有 Markdown。
