@@ -2,6 +2,12 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜V4.0.4 正式 Dining 唯讀預檢完成
+
+- 核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) HEAD `4be2445dc5e6d73f677b9ed39da9aa8683b3a076` 未變，同提交的 [CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005) 成功。
+- 已獲核准查核正式 Dining 的表結構、權限及帳務完整性彙總。未擷取個別帳號、交易或餘額。詳細稽核留在私人交接，不寫入公開 repo。
+- **發布仍為 HOLD。** 正式共用登入相容性與隔離環境的 iPhone Safari 實機驗收仍未確認。未執行 migration、正式身分綁定、補償、帳務寫入、部署或合併；未查 Research。
+
 ## 2026-12-06（台灣時間）｜共用登入候選更新 Draft #13，CI 通過
 
 - 已依使用者授權將共用登入、台灣日界線及回歸測試提交至既有 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13)。獨立核對遠端 HEAD `4be2445dc5e6d73f677b9ed39da9aa8683b3a076` 和同 SHA 的 [CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005)：Node 73/73、Mutation 8/8、Playwright 90 項符合預期（含 2 項負向網路隔離驗證）、Docker PostgreSQL 17.11 145/145。
