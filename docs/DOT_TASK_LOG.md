@@ -2,6 +2,11 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜共用登入候選更新 Draft #13，CI 通過
+
+- 已依使用者授權將共用登入、台灣日界線及回歸測試提交至既有 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13)。獨立核對遠端 HEAD `4be2445dc5e6d73f677b9ed39da9aa8683b3a076` 和同 SHA 的 [CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005)：Node 73/73、Mutation 8/8、Playwright 90 項符合預期（含 2 項負向網路隔離驗證）、Docker PostgreSQL 17.11 145/145。
+- [同 SHA 的自動 Vercel Preview](https://vercel.com/at-w-personal/dining-fee-sharing/BV3Bk43q29WMXsHvJfSX4J69B8yU) 已 READY，只核對部署中繼資料。未合併、未執行正式 migration、補償或存取共用後端及 Research。正式 Auth、共用身分綁定、正式唯讀預檢與實機 Safari 仍是不同驗收關卡。
+
 ## 2026-12-06（台灣時間）｜隔離補測修正已整合回本機
 
 - Local Codex 已整合日期邊界與回歸測試修正，仍未提交。獨立校驗候選 migration 與隔離雲端通過 145/145 的版本一致；本機測試調整另經審閱，但須以此版本的新 CI 驗證，不能沿用雲端副本或舊 CI 結果。
