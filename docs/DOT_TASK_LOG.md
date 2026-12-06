@@ -2,6 +2,11 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜共用登入候選修正（本機，未推送）
+
+- 按使用者決策保留單一共用登入。Local Codex 已完成伺服器端成員授權的候選修正，尚留在本機。核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 遠端仍為 `0a9831ce462cd4b03c80b0cef75bbd2d59335f84`；[CI #16](https://github.com/aricktai/dining-fee-sharing/actions/runs/47635939417) 僅覆蓋該遠端提交，未覆蓋本機修改。
+- Codex 回報本機 Node 73/73、Mutation 8/8、語法及 diff 檢查通過；新增身分驗證案例尚未在隔離 PostgreSQL 跑過，Playwright 亦未實跑。本機缺少所需的測試環境；下一步先補隔離驗證。未提交本機修正、未更新候選 PR、未存取或變更正式環境。
+
 ## 2026-12-06（台灣時間）｜V4.0.4 授權關卡查核
 
 - 重新核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 的候選 HEAD `0a9831ce462cd4b03c80b0cef75bbd2d59335f84` 與同提交的 [Regression CI #16](https://github.com/aricktai/dining-fee-sharing/actions/runs/47635939417) 為成功。
