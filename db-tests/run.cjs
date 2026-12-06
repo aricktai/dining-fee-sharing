@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { appendFileSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { connect } = require('./helpers/container.cjs');
-const { cases, quote, auth, apply, select } = require('./cases/wallet.cjs');
+const { cases, quote, auth } = require('./cases/wallet.cjs');
 require('./cases/integrity.cjs');
 require('./cases/hardening.cjs');
 const { scenarios, resetFixtures } = require('./cases/concurrency.cjs');
@@ -49,6 +49,9 @@ async function run() {
         'meals',(SELECT jsonb_agg(to_jsonb(r) ORDER BY id) FROM public.dining_records r))::text;`;
       await instance.run(load('db-tests/fixtures/v403-upgrade.sql'));
       const before = await instance.run(oldData);
+      await instance.run('BEGIN;\n' + load(migrations[2]) + '\nCOMMIT;');
+      assert.equal(await instance.run(oldData),before);
+      report('Migration / Schema','historical wallet migration rerun preserves V4.0.3 wallet balance, ledger and dining rows','PASS');
       console.log('Apply V4.0.3 upgrade: '+candidate);
       await instance.run(load(candidate));
       assert.equal(await instance.run(oldData),before);
@@ -81,16 +84,6 @@ async function run() {
       const sql = `SELECT dining_test.run_case(${quote(name)},${quote(body)},${characterization});`;
       const result = JSON.parse(await database.run(sql));
       report(group, name, result.status, result.detail, characterization);
-    }
-
-    try {
-      await database.run('BEGIN;'+auth+select(apply('A','topup','13.25',null,'repeat-migration'))+'COMMIT;');
-      const before = await database.run('SELECT dining_test.snapshot(1)::text;');
-      await database.run('BEGIN;\n' + load(migrations[2]) + '\nCOMMIT;');
-      assert.equal(await database.run('SELECT dining_test.snapshot(1)::text;'),before);
-      report('Migration / Schema','rerun preserves wallet balance, ledger and legacy dining row','PASS');
-    } catch (error) {
-      report('Migration / Schema','rerun preserves wallet balance, ledger and legacy dining row','FAIL',error.message);
     }
 
     for (const scenario of scenarios) {
