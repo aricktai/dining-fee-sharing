@@ -2,6 +2,11 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜隔離補測修正已整合回本機
+
+- Local Codex 已整合日期邊界與回歸測試修正，仍未提交。獨立校驗候選 migration 與隔離雲端通過 145/145 的版本一致；本機測試調整另經審閱，但須以此版本的新 CI 驗證，不能沿用雲端副本或舊 CI 結果。
+- 本機 Node 73/73、Mutation 8/8、語法與 diff 檢查通過；缺 Docker，未重跑 PostgreSQL。核對 [Draft #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 遠端仍為 `0a9831ce462cd4b03c80b0cef75bbd2d59335f84`，其 [CI #16](https://github.com/aricktai/dining-fee-sharing/actions/runs/47635939417) 不含本機修正。待使用者核可提交到既有 Draft 分支並核對新 CI；未變更正式環境。
+
 ## 2026-12-06（台灣時間）｜共用登入隔離補測
 
 - 逐檔校驗本機候選的必要差異後，以 PostgreSQL 17.11 私有 loopback、合成資料補測。原差異 142/144 通過（8 項新授權案例皆過）；釐清兩個舊測試預期，另補臺灣日期邊界。雲端暫存修正版本 145/145 通過；需回到原本機分支整合，不能視為已提交。此次未使用 Docker，亦非正式 Auth／JWT 驗證。
