@@ -24,7 +24,7 @@ RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF auth.jwt()->>'role' IS DISTINCT FROM 'authenticated'
     OR auth.uid() IS NULL
-    OR auth.jwt()->>'is_anonymous' IS DISTINCT FROM 'false' THEN
+    OR auth.jwt()->'is_anonymous' IS DISTINCT FROM 'false'::jsonb THEN
     RAISE EXCEPTION 'authentication required' USING ERRCODE='42501';
   END IF;
 END $$;
@@ -157,6 +157,7 @@ CREATE OR REPLACE FUNCTION public.dining_matching_refund(
     AND p_source.id=p_refund.reverses_transaction_id AND p_source.person=p_refund.person
     AND public.dining_finite_amount(p_source.amount) AND p_source.amount<0
     AND p_refund.amount=-p_source.amount
+    AND p_source.dining_record_id IS NOT DISTINCT FROM p_refund.dining_record_id
     AND (coalesce(p_refund.operation_record_id,p_refund.dining_record_id)
         IS NOT DISTINCT FROM coalesce(p_source.operation_record_id,p_source.dining_record_id)
       OR (p_source.wallet_generation IS NULL AND p_source.dining_record_id IS NULL
@@ -205,7 +206,8 @@ BEGIN
     IF v_tx.type IS DISTINCT FROM v_type
       OR coalesce(v_tx.operation_record_id,v_tx.dining_record_id) IS DISTINCT FROM p_id
       OR v_tx.transfer_index IS DISTINCT FROM p_index
-      OR (v_record.id IS NULL AND v_tx.operation_record_id IS NULL) THEN
+      OR (v_record.id IS NULL AND v_tx.operation_record_id IS NULL)
+      OR NOT public.dining_finite_amount(v_tx.amount) THEN
       RAISE EXCEPTION 'reference key conflict';
     END IF;
     IF v_record.id IS NOT NULL THEN
@@ -215,7 +217,7 @@ BEGIN
       IF v_tx.person IS DISTINCT FROM v_transfer->>'from'
         OR v_tx.transfer_from IS DISTINCT FROM v_transfer->>'from'
         OR v_tx.transfer_to IS DISTINCT FROM v_transfer->>'to'
-        OR v_tx.amount IS DISTINCT FROM CASE WHEN p_reversal THEN v_amount ELSE -v_amount END
+        OR v_tx.amount IS DISTINCT FROM (CASE WHEN p_reversal THEN v_amount ELSE -v_amount END)
         OR v_tx.wallet_generation>v_cycle THEN RAISE EXCEPTION 'reference key conflict'; END IF;
     END IF;
     IF p_reversal THEN
@@ -223,11 +225,16 @@ BEGIN
       IF NOT public.dining_matching_refund(v_source,v_tx)
         OR (p_key LIKE 'wallet-reversal:%' AND p_key IS DISTINCT FROM 'wallet-reversal:'||v_source.id)
       THEN RAISE EXCEPTION 'reference key conflict'; END IF;
-    ELSIF v_tx.reverses_transaction_id IS NOT NULL
-      OR (v_tx.wallet_generation IS NULL AND v_transfer->>'wallet_transaction_id' IS DISTINCT FROM v_tx.id::text
-        AND NOT EXISTS (SELECT FROM public.wallet_transactions credit
-          WHERE credit.reverses_transaction_id=v_tx.id AND public.dining_matching_refund(v_tx,credit))) THEN
-      RAISE EXCEPTION 'reference key conflict';
+    ELSE
+      IF v_tx.reverses_transaction_id IS NOT NULL OR v_tx.amount>=0
+        OR (p_key LIKE 'wallet-settlement:%' AND v_tx.wallet_generation IS NOT NULL AND
+          p_key IS DISTINCT FROM format('wallet-settlement:%s:%s:%s:%s:%s:%s',p_id,p_index,
+            v_tx.transfer_from,v_tx.transfer_to,(-v_tx.amount*100)::bigint,v_tx.wallet_generation))
+        OR (v_record.id IS NOT NULL AND v_transfer->>'wallet_transaction_id' IS DISTINCT FROM v_tx.id::text
+          AND NOT EXISTS (SELECT FROM public.wallet_transactions credit
+            WHERE credit.reverses_transaction_id=v_tx.id AND public.dining_matching_refund(v_tx,credit))) THEN
+        RAISE EXCEPTION 'reference key conflict';
+      END IF;
     END IF;
     RETURN jsonb_build_object('already_processed',true,'transaction',to_jsonb(v_tx));
   END IF;
@@ -361,14 +368,22 @@ BEGIN
       RAISE EXCEPTION 'use settlement RPC; refresh Dining Record';
     END IF;
   ELSE
-    IF jsonb_typeof(NEW.transfers) IS DISTINCT FROM 'array' OR EXISTS (
+    IF jsonb_typeof(NEW.transfers) IS DISTINCT FROM 'array' THEN
+      RAISE EXCEPTION 'new records require a transfer array';
+    END IF;
+    IF EXISTS (
       SELECT FROM jsonb_array_elements(NEW.transfers) t
-      WHERE jsonb_typeof(t)<>'object' OR t->>'settled' IS DISTINCT FROM 'false'
+      WHERE jsonb_typeof(t)<>'object' OR t->'settled' IS DISTINCT FROM 'false'::jsonb
         OR t->>'settled_at' IS NOT NULL OR t->>'settlement_method' IS NOT NULL
         OR t ?| ARRAY['wallet_transaction_id','wallet_reference_key','wallet_cycle']
-    ) OR (NEW.settlement_status<>'unknown' AND NEW.settlement_status IS DISTINCT FROM
-        CASE WHEN NEW.transfers='[]'::jsonb THEN 'not_required' ELSE 'unsettled' END) THEN
+    ) THEN
       RAISE EXCEPTION 'new records cannot include settled transfers';
+    END IF;
+    IF NEW.settlement_status='unknown' THEN
+      NEW.settlement_status := CASE WHEN NEW.transfers='[]'::jsonb THEN 'not_required' ELSE 'unsettled' END;
+    ELSIF NEW.settlement_status IS DISTINCT FROM
+      (CASE WHEN NEW.transfers='[]'::jsonb THEN 'not_required' ELSE 'unsettled' END) THEN
+      RAISE EXCEPTION 'inconsistent settlement status for new record';
     END IF;
   END IF;
   RETURN NEW;
