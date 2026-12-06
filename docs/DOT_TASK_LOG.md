@@ -2,6 +2,13 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-07（台灣時間）｜四項手機與分攤改進：本機部分完成
+
+- A（主線基準 `ed996d94490b3b4f2fb3d8aa1adaa1c2673f4028`）：歷史頁可直達錢包管理，不失去頁首的「今日用餐」；首頁摘要只隱藏 P。Local Codex 回報 Node.js 72/72、Mutation 6/6。
+- B（候選基準 `4be2445dc5e6d73f677b9ed39da9aa8683b3a076`）：今日頁支援逐筆現金／錢包結清；登入後重新定位、須再確認，不自動扣款；取消和刪除留在歷史頁。新建平均分攤在單一付款模式向上取整，保留原餐費，明示進位差額。Local Codex 回報 Node.js 80/80、Mutation 8/8。
+- **多人付款尾差歸屬待決策。** 目前不擅自更改多人同時代墊時的分攤規則。Playwright 已列出案例，因本機缺測試瀏覽器未執行；B 的 PostgreSQL 未執行，本機缺 Docker。
+- 已核對兩個工作樹分開，未提交、推送、上線或改正式後端。[Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 仍是原候選，同提交 [CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005) 成功，**不涵蓋未提交的新功能**。
+
 ## 2026-12-06（台灣時間）｜手機操作與平均分攤：確認需求（開發中）
 
 | 項目 | 已確認需求與驗收條件 |
