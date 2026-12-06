@@ -142,3 +142,7 @@ Run the complete offline suite and the relevant manual checks before release. Re
 ## V4.0.4 候選版本
 
 V4.0.4 驗證 14 項 Phase 2D 重現、現金 RPC、方案 A、舊 PATCH／DELETE 防護、reference identity、撤銷來源、真實多連線與從 V4.0.3 upgrade。見 [DB 測試說明](../db-tests/README.md)。
+
+### 正式預檢後的 V4.0.4 補修
+
+合成帳務案例驗證補償的零帳務影響、無效或重複關聯、退款拒絕、目前 ACL 與歷史 ACL 的防護，以及合法 RLS／RPC 流程。正式 Auth/JWT 是獨立發布門檻。

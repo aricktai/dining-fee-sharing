@@ -181,6 +181,73 @@ RETURNS boolean LANGUAGE sql VOLATILE SET search_path = pg_catalog, pg_temp AS $
   )
 $$;
 
+CREATE TABLE IF NOT EXISTS public.dining_wallet_manual_compensations (
+  settlement_id bigint PRIMARY KEY REFERENCES public.wallet_transactions(id) ON DELETE RESTRICT,
+  adjustment_id bigint NOT NULL UNIQUE REFERENCES public.wallet_transactions(id) ON DELETE RESTRICT,
+  original_record_id bigint NOT NULL CHECK (original_record_id > 0),
+  classification text NOT NULL DEFAULT 'historical_manual_compensation'
+    CHECK (classification = 'historical_manual_compensation'),
+  confirmation_reason text NOT NULL CHECK (length(btrim(confirmation_reason)) > 0),
+  confirmed_at timestamptz NOT NULL,
+  recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  recorded_by name NOT NULL DEFAULT current_user,
+  CHECK (settlement_id <> adjustment_id)
+);
+
+ALTER TABLE public.dining_wallet_manual_compensations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.dining_wallet_manual_compensations FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.dining_valid_manual_compensation(
+  p_debit public.wallet_transactions,p_credit public.wallet_transactions,p_record_id bigint
+) RETURNS boolean LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp AS $$
+  SELECT coalesce(p_record_id>0 AND p_debit.type='settlement' AND p_credit.type='adjustment'
+    AND p_debit.person=p_credit.person AND p_debit.person=p_debit.transfer_from
+    AND p_debit.transfer_to IN ('A','S','E','J','P') AND p_debit.transfer_to<>p_debit.person
+    AND p_debit.transfer_index>=0
+    AND public.dining_finite_amount(p_debit.amount) AND p_debit.amount<0
+    AND public.dining_finite_amount(p_credit.amount) AND p_credit.amount>0
+    AND p_credit.amount=-p_debit.amount AND p_credit.created_at>=p_debit.created_at
+    AND p_credit.dining_record_id IS NULL AND p_credit.operation_record_id IS NULL
+    AND p_credit.transfer_index IS NULL AND p_credit.transfer_from IS NULL AND p_credit.transfer_to IS NULL
+    AND p_credit.wallet_generation IS NULL AND p_credit.reverses_transaction_id IS NULL
+    AND p_debit.dining_record_id IS NULL AND p_debit.reverses_transaction_id IS NULL
+    AND (p_debit.operation_record_id IS NULL OR p_debit.operation_record_id=p_record_id)
+    AND (p_debit.wallet_generation IS NULL OR p_debit.wallet_generation::text=split_part(p_debit.reference_key,':',7))
+    AND p_debit.reference_key=format('wallet-settlement:%s:%s:%s:%s:%s:%s',
+      p_record_id,p_debit.transfer_index,p_debit.transfer_from,p_debit.transfer_to,
+      CASE WHEN public.dining_finite_amount(p_debit.amount) THEN (-p_debit.amount*100)::bigint END,
+      substring(split_part(p_debit.reference_key,':',7) from '^(0|[1-9][0-9]{0,9})$'))
+    AND split_part(p_debit.reference_key,':',7) ~ '^(0|[1-9][0-9]{0,9})$'
+    AND NOT EXISTS (SELECT FROM public.dining_records WHERE id=p_record_id)
+    AND NOT EXISTS (SELECT FROM public.wallet_transactions WHERE reverses_transaction_id=p_debit.id),false)
+$$;
+
+CREATE OR REPLACE FUNCTION public.dining_check_manual_compensation()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
+DECLARE
+  v_debit public.wallet_transactions%ROWTYPE;
+  v_credit public.wallet_transactions%ROWTYPE;
+BEGIN
+  -- Lock the original settlement in the same way as the normal reversal.
+  SELECT * INTO STRICT v_debit FROM public.wallet_transactions WHERE id=NEW.settlement_id FOR UPDATE;
+  SELECT * INTO STRICT v_credit FROM public.wallet_transactions WHERE id=NEW.adjustment_id FOR KEY SHARE;
+  IF NOT public.dining_valid_manual_compensation(v_debit,v_credit,NEW.original_record_id)
+    OR NEW.confirmed_at<v_credit.created_at OR NEW.confirmed_at>clock_timestamp() THEN
+    RAISE EXCEPTION 'invalid historical manual compensation';
+  END IF;
+  NEW.recorded_at := clock_timestamp();
+  NEW.recorded_by := current_user;
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS dining_check_manual_compensation ON public.dining_wallet_manual_compensations;
+CREATE TRIGGER dining_check_manual_compensation BEFORE INSERT OR UPDATE ON public.dining_wallet_manual_compensations
+  FOR EACH ROW EXECUTE FUNCTION public.dining_check_manual_compensation();
+
+REVOKE ALL ON FUNCTION public.dining_check_manual_compensation(),
+  public.dining_valid_manual_compensation(public.wallet_transactions,public.wallet_transactions,bigint)
+  FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.dining_wallet_settlement(
   p_id bigint,p_index integer,p_key text,p_reversal boolean
 ) RETURNS jsonb LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
@@ -253,6 +320,9 @@ BEGIN
     SELECT * INTO v_source FROM public.wallet_transactions
       WHERE id=(v_transfer->>'wallet_transaction_id')::bigint AND type='settlement' FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'wallet settlement transaction not found'; END IF;
+    IF EXISTS (SELECT FROM public.dining_wallet_manual_compensations WHERE settlement_id=v_source.id) THEN
+      RAISE EXCEPTION 'wallet settlement already manually compensated';
+    END IF;
     v_expected := format('wallet-settlement:%s:%s:%s:%s:%s:%s',
       p_id,p_index,v_person,v_to,(v_amount*100)::bigint,v_cycle);
     IF v_source.person IS DISTINCT FROM v_person OR v_source.dining_record_id IS DISTINCT FROM p_id
@@ -423,5 +493,51 @@ REVOKE ALL ON FUNCTION public.wallet_apply_change(text,text,numeric,text,text),
 GRANT EXECUTE ON FUNCTION public.wallet_apply_change(text,text,numeric,text,text),
   public.settle_transfer_with_wallet(bigint,integer,text), public.reverse_wallet_settlement(bigint,integer,text),
   public.set_transfer_cash(bigint,integer,boolean,text) TO authenticated;
+
+-- The UI inserts and deletes meals. Settlement updates run with RPC owner privileges.
+REVOKE ALL ON TABLE public.dining_records FROM PUBLIC, anon, authenticated;
+DO $$
+DECLARE v_column name;
+BEGIN
+  FOR v_column IN SELECT attname FROM pg_attribute
+    WHERE attrelid='public.dining_records'::regclass AND attnum>0 AND NOT attisdropped
+  LOOP
+    EXECUTE format('REVOKE ALL PRIVILEGES (%I) ON TABLE public.dining_records FROM PUBLIC, anon, authenticated',v_column);
+  END LOOP;
+END $$;
+GRANT SELECT, INSERT ON TABLE public.dining_records TO anon, authenticated;
+GRANT DELETE ON TABLE public.dining_records TO authenticated;
+
+DO $$
+DECLARE
+  v_role name;
+  v_privilege text;
+  v_table text;
+  v_expected boolean;
+BEGIN
+  -- Reject unexpected grants inherited from existing roles before committing.
+  FOREACH v_role IN ARRAY ARRAY['anon','authenticated']::name[] LOOP
+    FOREACH v_table IN ARRAY ARRAY['public.dining_records','public.wallets',
+      'public.wallet_transactions','public.dining_wallet_manual_compensations'] LOOP
+      FOREACH v_privilege IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN'] LOOP
+        v_expected := CASE v_table
+          WHEN 'public.dining_records' THEN v_privilege IN ('SELECT','INSERT') OR (v_role='authenticated' AND v_privilege='DELETE')
+          WHEN 'public.wallets' THEN v_privilege='SELECT'
+          WHEN 'public.wallet_transactions' THEN v_role='authenticated' AND v_privilege='SELECT'
+          ELSE false END;
+        IF has_table_privilege(v_role,v_table,v_privilege) IS DISTINCT FROM v_expected
+          OR has_table_privilege(v_role,v_table,v_privilege||' WITH GRANT OPTION') THEN
+          RAISE EXCEPTION 'unexpected Dining effective privilege: % % %',v_role,v_table,v_privilege;
+        END IF;
+        IF v_privilege IN ('SELECT','INSERT','UPDATE','REFERENCES') THEN
+          IF (NOT v_expected AND has_any_column_privilege(v_role,v_table,v_privilege))
+            OR has_any_column_privilege(v_role,v_table,v_privilege||' WITH GRANT OPTION') THEN
+            RAISE EXCEPTION 'unexpected Dining effective column privilege: % % %',v_role,v_table,v_privilege;
+          END IF;
+        END IF;
+      END LOOP;
+    END LOOP;
+  END LOOP;
+END $$;
 
 COMMIT;

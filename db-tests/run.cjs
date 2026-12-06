@@ -7,6 +7,7 @@ const { connect } = require('./helpers/container.cjs');
 const { cases, quote, auth } = require('./cases/wallet.cjs');
 require('./cases/integrity.cjs');
 require('./cases/hardening.cjs');
+require('./cases/compensation.cjs');
 const { scenarios, resetFixtures } = require('./cases/concurrency.cjs');
 
 const root = path.resolve(__dirname, '..');

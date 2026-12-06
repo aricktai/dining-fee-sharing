@@ -15,8 +15,9 @@ CREATE TABLE public.dining_records (
   latitude double precision,
   longitude double precision
 );
-GRANT SELECT, INSERT ON public.dining_records TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.dining_records TO authenticated;
+-- Model the broad source ACLs and a stray column grant. The candidate must remove both.
+GRANT ALL ON public.dining_records TO anon, authenticated;
+GRANT UPDATE (restaurant) ON public.dining_records TO PUBLIC;
 GRANT USAGE ON SEQUENCE public.dining_records_id_seq TO anon, authenticated;
 ALTER TABLE public.dining_records ENABLE ROW LEVEL SECURITY;
 CREATE POLICY test_anon_today_read ON public.dining_records FOR SELECT TO anon USING (record_date = current_date);

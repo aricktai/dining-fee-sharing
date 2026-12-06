@@ -76,6 +76,7 @@ add('RLS / Grants','missing subject, anonymous sign-in and missing anonymous cla
 
 add('Delete / Cash-wallet consistency','legacy direct UPDATE and insert cannot forge settlement state or modify terms',`
   ${meal(10)}
+  GRANT UPDATE ON public.dining_records TO authenticated;
   ${auth}
   ${select(settlement(10,0,'active'))}
   SET LOCAL dining.settlement_internal='true';

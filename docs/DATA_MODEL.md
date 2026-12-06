@@ -109,3 +109,7 @@ V4.0 transfer：
 ## V4.0.4 候選版本
 
 V4.0.4 候選 migration 新增 wallet_transactions.operation_record_id 及 wallet_generation，保存新交易的不可變 scope。既有 FK 仍在安全刪除時 SET NULL。原帳本與欄位內容保留。用餐表的直接結清寫入和未撤銷扣款刪除由 Dining-specific triggers 防護。
+
+### 正式預檢後的 V4.0.4 補修
+
+歷史人工補償另存於 `public.dining_wallet_manual_compensations`。原扣款與調整各有唯一 FK，並保存原用餐 ID、分類、確認理由、時間與寫入者。RLS 無 client policy，anon 與 authenticated 無有效權限。用餐表 anon 僅 SELECT/INSERT，authenticated 另有 DELETE，結清走 RPC。

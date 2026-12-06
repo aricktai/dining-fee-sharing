@@ -73,3 +73,7 @@ Phase 2D 以[隔離 PostgreSQL 17.11](../db-tests/README.md) 驗證三份原始 
 ## V4.0.4 候選版本
 
 候選 V4.0.4 將現金、錢包結清及取消交由 database RPC；舊版直接改寫 transfers 會被拒。刪除有未撤銷錢包扣款的紀錄前須完成撤銷。正式 migration 待授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。
+
+### 正式預檢後的 V4.0.4 補修
+
+本機候選差異已收斂 Dining 表權限，並新增管理者限定的歷史人工補償關聯。正式預檢、執行與 Auth 相容性仍待各自核對及授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。

@@ -11,7 +11,7 @@ Auth 使用 Supabase password authentication。非今日紀錄的 INSERT 需要 
 
 V3.8 的新增紀錄 payload 包含 `side_dish_total`。目標環境需具備 [V3.8 additive migration](DATA_MODEL.md#v38-migration) 的欄位。查閱舊紀錄時，`null` 或缺少此欄位皆視為 0。
 
-V3.9 的新增紀錄（V4.0.3 以前亦包含結清更新）的 payload 包含擴充後的 `transfers` 與由其推導的 `settlement_status`。目標環境缺少 `settlement_status` 時，依共用資料庫規則處理 [V3.9 additive migration](DATA_MODEL.md#v39-migration)。若 PostgREST 回報欄位不存在或 schema cache 錯誤，前端會 retry 只寫 `transfers` 並顯示警告；此降級模式可保留結清明細，但資料庫無法以欄位快速查詢狀態。既有 authenticated UPDATE policy 已足夠，不需更改 RLS。
+V3.9 的新增紀錄（V4.0.3 以前亦包含結清更新）的 payload 包含擴充後的 `transfers` 與由其推導的 `settlement_status`。目標環境缺少 `settlement_status` 時，依共用資料庫規則處理 [V3.9 additive migration](DATA_MODEL.md#v39-migration)。若 PostgREST 回報欄位不存在或 schema cache 錯誤，前端會 retry 只寫 `transfers` 並顯示警告；此降級模式可保留結清明細，但資料庫無法以欄位快速查詢狀態。V4.0.4 保留既有 RLS，結清更新由 RPC 處理。
 
 ## OpenStreetMap / Overpass
 搜尋 restaurant / cafe，約 1200m 範圍。
@@ -52,3 +52,7 @@ Overpass QL 使用單一 `nwr["amenity"~"^(restaurant|cafe)$"]` selector、1200m
 ## V4.0.4 候選版本
 
 V4.0.4 現金使用 set_transfer_cash，傳紀錄 ID、transfer index、目標狀態；取消時另傳先前 settled_at。成功重新讀取歷史。舊直接 PATCH 結清安全拒絕，僅新增餐費仍可使用歷史欄位相容 fallback。Wallet RPC 原簽名保留，timeout 或遺失回應使用原 reference。
+
+### 正式預檢後的 V4.0.4 補修
+
+V4.0.4 候選版取消直接用餐 UPDATE 權限。舊客戶端的 cash PATCH 會被拒，新增及安全刪除維持支援。

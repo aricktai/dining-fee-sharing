@@ -245,6 +245,19 @@ const scenarios = [
     }),
 ];
 
+// Test the trigger under the former client ACL as defense in depth. The
+// normal-grant tests independently assert that production denies PATCH earlier.
+const legacyOverlap = scenarios.at(-1);
+const executeLegacyOverlap = legacyOverlap.execute;
+legacyOverlap.execute = async database => {
+  await database.run('GRANT UPDATE ON public.dining_records TO authenticated;');
+  try {
+    return await executeLegacyOverlap(database);
+  } finally {
+    await database.run('REVOKE UPDATE ON public.dining_records FROM authenticated;');
+  }
+};
+
 for (const [name, index, cancelCash] of [
   ['same-transfer stale cash settlement must preserve wallet metadata',0,false],
   ['different-transfer stale cash settlement must preserve wallet metadata',1,false],
@@ -270,7 +283,7 @@ for (const [name, index, cancelCash] of [
         const before = await readState(db);
         await cash.send(`SELECT dining_test.reject(format(
           'UPDATE public.dining_records SET transfers=%L::jsonb, settlement_status=%L WHERE id=100',
-          :'stale',${quote(cancelCash?'unsettled':'partial')}),'P0001','use settlement RPC'); COMMIT;`);
+          :'stale',${quote(cancelCash?'unsettled':'partial')}),'42501','permission denied'); COMMIT;`);
         assert.deepEqual(await readState(db),before,'rejected legacy PATCH changes nothing');
       } finally {
         await cash.end();

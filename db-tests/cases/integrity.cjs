@@ -156,10 +156,11 @@ add('RLS / Grants', 'documented dining baseline policies for today and authentic
   ${owner}
   ${auth}
   ${assertion('(SELECT count(*) FROM public.dining_records)=3','authenticated reads across dates')}
-  UPDATE public.dining_records SET restaurant='synthetic changed' WHERE id=10;
+  ${reject("UPDATE public.dining_records SET restaurant='synthetic changed' WHERE id=10",'42501')}
+  INSERT INTO public.dining_records(id,record_date,restaurant) VALUES (13,current_date-1,'synthetic history');
   DELETE FROM public.dining_records WHERE id=11;
-  ${assertion(`(SELECT restaurant FROM public.dining_records WHERE id=10)='synthetic changed'
-    AND NOT EXISTS (SELECT FROM public.dining_records WHERE id=11)`,'authenticated update and delete')}
+  ${assertion(`(SELECT restaurant FROM public.dining_records WHERE id=13)='synthetic history'
+    AND NOT EXISTS (SELECT FROM public.dining_records WHERE id=11)`,'authenticated history insert and delete')}
 `);
 
 for (const [name, initial, settleFirst, undoFirst, expectedBalance, typeCount] of [

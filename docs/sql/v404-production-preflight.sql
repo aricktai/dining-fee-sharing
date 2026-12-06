@@ -34,7 +34,7 @@ BEGIN
     'active_debit_without_matching_transfer',(SELECT count(*) FROM public.wallet_transactions d
       LEFT JOIN public.dining_records m ON m.id=d.dining_record_id
       LEFT JOIN LATERAL (SELECT m.transfers->d.transfer_index AS t) entry ON true
-      WHERE d.type='settlement' AND NOT EXISTS (SELECT FROM public.wallet_transactions r
+      WHERE d.type='settlement' AND d.dining_record_id IS NOT NULL AND NOT EXISTS (SELECT FROM public.wallet_transactions r
         WHERE r.type='reversal' AND r.reverses_transaction_id=d.id)
       AND (m.id IS NULL OR d.transfer_index IS NULL OR d.transfer_index<0 OR d.reference_key IS NULL
         OR t->'settled' IS DISTINCT FROM 'true'::jsonb OR t->>'settlement_method' IS DISTINCT FROM 'wallet'
@@ -55,11 +55,70 @@ BEGIN
           AND NOT EXISTS (SELECT FROM public.wallet_transactions r WHERE r.reverses_transaction_id=d.id AND r.type='reversal')))
   ) INTO counts;
   RAISE NOTICE 'Dining integrity counts: %', counts;
+
+  IF to_regclass('public.dining_wallet_manual_compensations') IS NULL THEN
+    RAISE NOTICE 'Pre-migration: unresolved orphan settlements = %', (
+      SELECT count(*) FROM public.wallet_transactions d
+      WHERE d.type='settlement' AND d.dining_record_id IS NULL
+        AND NOT EXISTS (SELECT FROM public.wallet_transactions r
+          WHERE r.type='reversal' AND r.reverses_transaction_id=d.id));
+    RETURN;
+  END IF;
+
+  -- The helper and association table are available only after candidate DDL.
+  WITH checked AS (
+    SELECT c.settlement_id,
+      public.dining_valid_manual_compensation(d,a,c.original_record_id)
+        AND c.classification='historical_manual_compensation'
+        AND c.confirmed_at>=a.created_at AND c.confirmed_at<=c.recorded_at
+        AND length(btrim(c.confirmation_reason))>0 AS is_valid
+    FROM public.dining_wallet_manual_compensations c
+    LEFT JOIN public.wallet_transactions d ON d.id=c.settlement_id
+    LEFT JOIN public.wallet_transactions a ON a.id=c.adjustment_id
+  ), settlement_states AS (
+    SELECT CASE
+      WHEN c.settlement_id IS NOT NULL AND c.is_valid IS NOT TRUE THEN 'invalid_compensation_association'
+      WHEN c.is_valid THEN 'confirmed_historical_manual_compensation'
+      WHEN r.id IS NOT NULL AND public.dining_matching_refund(d,r) THEN 'valid_reversal'
+      WHEN r.id IS NOT NULL THEN 'ledger_integrity_mismatch'
+      WHEN d.dining_record_id IS NULL THEN 'unresolved_orphan_settlement'
+      ELSE 'active_settlement'
+    END AS state
+    FROM public.wallet_transactions d
+    LEFT JOIN public.wallet_transactions r ON r.reverses_transaction_id=d.id
+    LEFT JOIN checked c ON c.settlement_id=d.id
+    WHERE d.type='settlement'
+  )
+  SELECT jsonb_build_object(
+    'settlements',coalesce((
+      SELECT jsonb_object_agg(state,total) FROM (
+        SELECT state,count(*) AS total FROM settlement_states GROUP BY state
+      ) grouped),'{}'::jsonb),
+    'invalid_compensation_associations',(SELECT count(*) FROM checked WHERE is_valid IS NOT TRUE),
+    'duplicate_compensation_groups',(SELECT count(*) FROM (
+      SELECT settlement_id FROM public.dining_wallet_manual_compensations GROUP BY settlement_id HAVING count(*)>1
+      UNION ALL
+      SELECT adjustment_id FROM public.dining_wallet_manual_compensations GROUP BY adjustment_id HAVING count(*)>1
+    ) duplicates)) INTO counts;
+  RAISE NOTICE 'Post-migration Dining settlement classification: %', counts;
 END $$;
 
 SELECT c.relname, pg_get_userbyid(c.relowner)=current_user AS is_owner, c.relrowsecurity
 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions');
+WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions','dining_wallet_manual_compensations');
+
+SELECT roles.role_name,c.relname,privileges.privilege,
+  has_table_privilege(roles.role_name,c.oid,privileges.privilege) AS effective_table_access,
+  has_table_privilege(roles.role_name,c.oid,privileges.privilege||' WITH GRANT OPTION') AS effective_table_grant_option,
+  CASE WHEN privileges.privilege IN ('SELECT','INSERT','UPDATE','REFERENCES')
+    THEN has_any_column_privilege(roles.role_name,c.oid,privileges.privilege) END AS effective_column_access,
+  CASE WHEN privileges.privilege IN ('SELECT','INSERT','UPDATE','REFERENCES')
+    THEN has_any_column_privilege(roles.role_name,c.oid,privileges.privilege||' WITH GRANT OPTION') END AS effective_column_grant_option
+FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+CROSS JOIN (VALUES ('anon'::name),('authenticated'::name)) roles(role_name)
+CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) privileges(privilege)
+WHERE n.nspname='public' AND c.relname IN ('dining_records','wallets','wallet_transactions','dining_wallet_manual_compensations')
+ORDER BY roles.role_name,c.relname,privileges.privilege;
 
 SELECT signature,to_regprocedure(signature) IS NOT NULL AS exists,
   pg_get_userbyid(p.proowner)=current_user AS is_owner,p.prosecdef AS security_definer,

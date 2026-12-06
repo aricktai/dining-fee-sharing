@@ -36,3 +36,7 @@ PR #13 的[首次 CI](https://github.com/aricktai/dining-fee-sharing/actions/run
 ## V4.0.4 候選驗證
 
 V4.0.4 加入第四份 candidate migration。在同一隔離 instance 分別測試 fresh 安裝及合成 V4.0.3 資料 upgrade，驗證資料未改寫、合法操作續用及異常資料的安全拒絕。上節 14 項原始重現與 GitHub Actions 記錄保留供比對。
+
+### 正式預檢後的 V4.0.4 補修
+
+本機補修新增 14 個案例，驗證人工補償、禁止重複退款和有效 grants。Bootstrap 模擬過寬 ACL 與 PUBLIC 欄位授權。過期 PATCH 驗證目前 ACL 拒絕，另在隔離庫暫用舊 ACL 驗證 trigger 的第二層防護。前一輪 CI 不代表本次變更已通過。
