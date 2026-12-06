@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test:e2e": "playwright test",
+    "test:db": "node db-tests/run.cjs",
     "test:all": "node --test && node tests/verify-mutations.cjs && npm run test:e2e"
   },
   "devDependencies": {

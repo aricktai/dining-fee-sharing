@@ -155,7 +155,7 @@ test('in-flight wallet settlement blocks repeat clicks and an API failure permit
     release();
     await pending;
   }
-  assert.match(app.alerts[0], /操作失敗.*未變更[\s\S]*Synthetic failure/);
+  assert.match(app.alerts[0], /操作結果待確認[\s\S]*Synthetic failure/);
   assert.ok(app.actionButtons.every((button) => !button.disabled));
   assert.equal(app.actionButtons[1].textContent, 'A 錢包');
   assert.equal(app.run('history[0].transfers[0].settled'), false);
@@ -172,4 +172,41 @@ test('wallet actions require a local auth session before a request is made', asy
   assert.equal(app.requests.length, 0);
   assert.equal(app.alerts.length, 3);
   assert.ok(app.alerts.every((message) => message.includes('登入管理')));
+});
+
+test('ambiguous topup keeps the original reference and does not render success', async (t) => {
+  const app = loadApp(t,{authenticated:true,prompts:['500']});
+  app.queue(
+    { method:'POST', route:changeRoute, status:503, body:{message:'Synthetic response lost'} },
+    { method:'POST', route:changeRoute, body:{id:1,balance_after:450} },
+    walletResponse({...initialBalances,A:450}),
+    { method:'GET',route:transactionRoute,body:[] },
+  );
+  await app.run("walletChange('A','topup')");
+  assert.equal(app.requests.length,1,'Unconfirmed operation must not fetch or render success');
+  assert.match(app.alerts[0],/操作結果待確認/);
+  assert.equal(app.run("JSON.parse(sessionStorage.getItem('dining_pending_wallet:A:topup')||'{}').p_reference_key"),
+    app.requests[0].body.p_reference_key);
+  await app.run("walletChange('A','topup')");
+  assert.deepEqual(app.requests[1].body,app.requests[0].body);
+  assert.equal(app.run('wallets.A'),450);
+});
+
+test('wallet deletion guard blocks locally and surfaces the database conflict for a stale record', async (t) => {
+  const app = loadApp(t,{authenticated:true});
+  const deleteRoute='/rest/v1/dining_records?id=eq.'+recordId;
+  app.queue(
+    historyResponse(record([settledTransfer])),
+    historyResponse(record([transfer()])),
+    {method:'DELETE',route:deleteRoute,status:400,body:{message:'dining_wallet_delete_blocked'}},
+  );
+  await app.run('loadHistory()');
+  await app.run('deleteRecord('+recordId+')');
+  assert.equal(app.confirmations.length,0,'Active wallet settlement must stop deletion before confirmation');
+  assert.equal(app.requests.length,1,'Active wallet settlement must stop deletion before any request');
+  assert.match(app.alerts[0],/請先取消相關結清/);
+  await app.run('loadHistory()');
+  await app.run('deleteRecord('+recordId+')');
+  assert.match(app.alerts[1],/請先取消相關結清/);
+  assert.equal(app.run('history.length'),1);
 });

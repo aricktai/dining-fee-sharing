@@ -57,3 +57,11 @@ participants 僅表示需分攤餐費的人；付款人獨立從固定 A/S/E/J/P
 
 ## D-019 Wallet RLS
 餘額可由 anon/authenticated 讀取供首頁 summary；交易明細只可由 authenticated 讀取。兩表均不授予直接寫入，authenticated 僅獲三個受驗證 RPC 的 execute。
+
+## V4.0.4 候選版本
+
+V4.0.4 採方案 A。先取消全部錢包結清才可刪除，維持 immutable ledger，避免刪除時自動退款。為安全拒絕舊版結清 PATCH，發布時須通知重新整理。
+
+### 正式預檢後的 V4.0.4 補修
+
+採用獨立的管理者限定補償關聯，兩筆 ledger FK 各自唯一。保留用餐 RLS 和結清 trigger，直接表授權收斂至前端讀取、新增與安全刪除。

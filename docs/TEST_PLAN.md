@@ -8,6 +8,10 @@
 - 本機可用靜態 HTTP server 預覽根目錄，並以 Node.js 檢查內嵌 JavaScript 語法。iPhone Safari 操作需另外驗收。
 - 以下清單亦包含人工驗收。iPhone Safari 的原生輸入與實際權限仍需在實機驗證。真正的 RLS、錢包交易、rollback、concurrency 與 idempotency 需在隔離的 PostgreSQL 環境測試。執行 Preview 或資料寫入案例時依 [測試資料規則](../AGENTS.md#142-preview-and-test-data)。
 
+## 隔離資料庫整合
+
+`npm run test:db` 驗證原始 wallet SQL、權限、故障回滾與多 session 一致性。用餐表的 RLS 測試依文件的 baseline。重現、限制與執行方式見 [DB Test 說明](../db-tests/README.md)。
+
 ## Record
 - 1～5 人
 - average
@@ -134,3 +138,11 @@ Run the complete offline suite and the relevant manual checks before release. Re
 - 一般文字核對中文、英文、日期與時間，並與結清篩選交叉測試。空白和無結果都要驗證。
 - Chromium 與 WebKit 在 375、390、430px 驗證今日和歷史的完整長名稱、特殊字元與日期時間，並量測文字外框及頁面水平寬度。
 - 相同寬度驗證正、負、零及 `numeric(14,2)` 邊界的錢包金額，確認數字完整而且位於小卡內。錢包管理的一般顯示一併回歸。
+
+## V4.0.4 候選版本
+
+V4.0.4 驗證 14 項 Phase 2D 重現、現金 RPC、方案 A、舊 PATCH／DELETE 防護、reference identity、撤銷來源、真實多連線與從 V4.0.3 upgrade。見 [DB 測試說明](../db-tests/README.md)。
+
+### 正式預檢後的 V4.0.4 補修
+
+合成帳務案例驗證補償的零帳務影響、無效或重複關聯、退款拒絕、目前 ACL 與歷史 ACL 的防護，以及合法 RLS／RPC 流程。正式 Auth/JWT 是獨立發布門檻。
