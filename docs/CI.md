@@ -18,3 +18,7 @@
 Playwright 失敗時，下載 **playwright-diagnostics** 並開啟其中的 HTML report，或用 `npx playwright show-trace <trace.zip>` 檢查重現。報告保存 7 天，成功時只保留 log 與 Summary，缺少診斷檔時原測試失敗仍會保留。若是安裝或啟動失敗，先查看該步驟的 log。
 
 測試使用 loopback 與合成 REST、Auth、RPC 和 Overpass。與 [Playwright 說明](../e2e/README.md#測試隔離) 相同的瀏覽器隔離適用。正式 Supabase 與任何部署網址均不作為測試目標，資料範圍依 [AGENTS.md §14.2](../AGENTS.md#142-preview-and-test-data)。
+
+## V4.0.4 候選版本
+
+V4.0.4 DB step 於同一個隔離 PostgreSQL 17.11 instance 的專用資料庫分別驗證 fresh schema 與 V4.0.3 upgrade。原 Required Check regression 不變。

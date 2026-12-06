@@ -5,7 +5,7 @@ const test = require('node:test');
 const { loadApp } = require('./helpers/load-app.cjs');
 const { historyRoute, recordId, timestamp, transfer, record } = require('./helpers/fixtures.cjs');
 
-const patchRoute = '/rest/v1/dining_records?id=eq.' + recordId;
+const cashRoute = '/rest/v1/rpc/set_transfer_cash';
 
 const statuses = [
   { expected: 'unknown', transfers: [{ from: 'A', to: 'S', amount: 200 }] },
@@ -49,28 +49,29 @@ test('legacy transfers stay unknown and out of the pending filter and summary', 
 test('first cash settlement upgrades legacy transfers and cash cancellation restores pending status', async (t) => {
   const app = loadApp(t, { authenticated: true });
   const legacy = record([{ from: 'A', to: 'S', amount: 200 }, { from: 'E', to: 'S', amount: 100 }]);
+  const cash = transfer({ settled: true, settled_at: timestamp, settlement_method: 'cash' });
+  const other = transfer({ from: 'E', amount: 100 });
   app.queue(
     { method: 'GET', route: historyRoute, body: [legacy] },
-    { method: 'PATCH', route: patchRoute, status: 204 },
-    { method: 'PATCH', route: patchRoute, status: 204 },
+    { method: 'POST', route: cashRoute, body: { already_processed: false } },
+    { method: 'GET', route: historyRoute, body: [record([cash,other], {settlement_status:'partial'})] },
+    { method: 'POST', route: cashRoute, body: { already_processed: false } },
+    { method: 'GET', route: historyRoute, body: [record([transfer(),other], {settlement_status:'unsettled'})] },
   );
   await app.run('loadHistory()');
   // Test buttons have the same interface as the elements passed by inline handlers.
   await app.run('settleTransferCash(101, 0, document.querySelectorAll("[data-wallet-action]")[0])');
-  const cash = app.requests[1].body;
-  assert.equal(cash.settlement_status, 'partial');
-  assert.match(cash.transfers[0].settled_at, /^\d{4}-\d{2}-\d{2}T.*Z$/);
-  assert.deepEqual(cash.transfers[0], transfer({
-    settled: true, settled_at: cash.transfers[0].settled_at, settlement_method: 'cash',
-  }));
-  assert.deepEqual(cash.transfers[1], transfer({ from: 'E', amount: 100 }));
+  assert.deepEqual(app.requests[1].body, {p_dining_record_id:recordId,p_transfer_index:0,p_settled:true});
+  assert.equal(app.run('history[0].settlement_status'), 'partial');
+  assert.deepEqual(app.read('history[0].transfers'),[cash,other]);
   assert.match(app.node('historyRecords').innerHTML, /已結清｜現金/);
   await app.run('unsetTransferSettlement(101, 0, document.querySelectorAll("[data-wallet-action]")[2])');
-  assert.equal(app.requests[2].body.settlement_status, 'unsettled');
-  assert.deepEqual(app.requests[2].body.transfers, [transfer(), transfer({ from: 'E', amount: 100 })]);
+  assert.deepEqual(app.requests[3].body, {p_dining_record_id:recordId,p_transfer_index:0,p_settled:false,p_expected_settled_at:timestamp});
+  assert.equal(app.run('history[0].settlement_status'), 'unsettled');
+  assert.deepEqual(app.read('history[0].transfers'), [transfer(), other]);
   assert.doesNotMatch(app.node('historyRecords').innerHTML, /已結清｜現金/);
   assert.deepEqual(app.requests.map(({ method, route }) => [method, route]), [
-    ['GET', historyRoute], ['PATCH', patchRoute], ['PATCH', patchRoute],
+    ['GET', historyRoute], ['POST', cashRoute], ['GET', historyRoute], ['POST', cashRoute], ['GET', historyRoute],
   ]);
 });
 
@@ -83,16 +84,16 @@ test('a settled legacy transfer renders its state with an unrecorded method', (t
   assert.doesNotMatch(card, /settleTransfer(?:Cash|Wallet)\(/);
 });
 
-test('cash settlement retries with transfers only when the status column is missing', async (t) => {
+test('cash RPC conflict refreshes state without retrying the old PATCH', async (t) => {
   const app = loadApp(t, { authenticated: true });
   app.queue(
     { method: 'GET', route: historyRoute, body: [record([transfer()])] },
-    { method: 'PATCH', route: patchRoute, status: 400, body: { message: 'settlement_status missing from schema cache' } },
-    { method: 'PATCH', route: patchRoute, status: 204 },
+    { method: 'POST', route: cashRoute, status: 409, body: { message: 'wallet settlement must be reversed' } },
+    { method: 'GET', route: historyRoute, body: [record([transfer({settled:true, settlement_method:'wallet'})])] },
   );
   await app.run('loadHistory()');
   await app.run('settleTransferCash(101, 0, document.querySelectorAll("[data-wallet-action]")[0])');
-  assert.equal(app.requests[1].body.settlement_status, 'settled');
-  assert.deepEqual(app.requests[2].body, { transfers: app.requests[1].body.transfers });
-  assert.match(app.node('cloudStatus').textContent, /結清明細已保存/);
+  assert.deepEqual(app.requests.map(r=>r.method), ['GET','POST','GET']);
+  assert.match(app.alerts[0], /操作遭拒[\s\S]*wallet settlement/);
+  assert.match(app.node('historyRecords').innerHTML, /已結清｜A 錢包/);
 });

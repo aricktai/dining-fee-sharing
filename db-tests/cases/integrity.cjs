@@ -57,7 +57,13 @@ for (const [name, expression, refunded] of collisions) {
     ${select(apply('A','topup',150,null,'top'))}
     ${select(settlement(10,0,'debit'))}
     ${refunded ? select(reversal(10,0,'refund')) : ''}
-    ${reject(select(expression),null)}
+    DO $body$
+    DECLARE before jsonb := dining_test.snapshot(10);
+      other jsonb := dining_test.snapshot(11);
+    BEGIN
+      PERFORM dining_test.reject(${quote(select(expression))},'P0001','reference key conflict');
+      PERFORM dining_test.ok(dining_test.snapshot(10)=before AND dining_test.snapshot(11)=other,'both records and accounting unchanged');
+    END $body$;
     ${assertion(`${rows}=${refunded?3:2} AND ${balance('A')}=${refunded?150:-50}`,'no accounting changes')}
   `);
 }
@@ -90,10 +96,12 @@ const signatures = [
   'public.wallet_apply_change(text,text,numeric,text,text)',
   'public.settle_transfer_with_wallet(bigint,integer,text)',
   'public.reverse_wallet_settlement(bigint,integer,text)',
+  'public.set_transfer_cash(bigint,integer,boolean,text)',
 ];
-const calls = [apply('A','topup',10,null,'perm'), settlement(10,0,'perm'), reversal(10,0,'perm')];
+const calls = [apply('A','topup',10,null,'perm'), settlement(10,0,'perm'), reversal(10,0,'perm'),
+  'public.set_transfer_cash(10,0,true,NULL)'];
 add('RLS / Grants', 'SECURITY DEFINER search_path and EXECUTE grants are limited', signatures.map(signature => `
-  ${assertion(`(SELECT prosecdef AND proconfig @> ARRAY['search_path=public, pg_temp'] FROM pg_proc WHERE oid=${quote(signature)}::regprocedure)`,'definer/search_path: '+signature)}
+  ${assertion(`(SELECT prosecdef AND proconfig @> ARRAY['search_path=pg_catalog, pg_temp'] FROM pg_proc WHERE oid=${quote(signature)}::regprocedure)`,'definer/search_path: '+signature)}
   ${assertion(`has_function_privilege('authenticated',${quote(signature)},'EXECUTE')
    AND NOT has_function_privilege('anon',${quote(signature)},'EXECUTE')
    AND NOT has_function_privilege('dining_no_grants',${quote(signature)},'EXECUTE')`,'EXECUTE grants: '+signature)}
@@ -157,7 +165,6 @@ add('RLS / Grants', 'documented dining baseline policies for today and authentic
 for (const [name, initial, settleFirst, undoFirst, expectedBalance, typeCount] of [
   ['unsettled meal deletion', transfer(), false, false, 0, 0],
   ['cash-settled meal deletion', transfer(200,{settled:true,settlement_method:'cash'}), false, false, 0, 0],
-  ['wallet-settled meal deletion leaves unreversible debit', transfer(), true, false, -200, 1],
   ['reversed meal deletion retains audit history', transfer(), true, true, 0, 2],
 ]) {
   add('Delete / Cash-wallet consistency', name, `
@@ -171,5 +178,5 @@ for (const [name, initial, settleFirst, undoFirst, expectedBalance, typeCount] o
       AND NOT EXISTS (SELECT FROM public.wallet_transactions WHERE dining_record_id IS NOT NULL)`,'balance and SET NULL ledger behavior')}
     ${settleFirst?reject(select(reversal(10,0,'after-delete')),'P0001','dining record not found'):''}
     ${undoFirst?assertion("EXISTS (SELECT FROM public.wallet_transactions r JOIN public.wallet_transactions s ON r.reverses_transaction_id=s.id WHERE s.reference_key='delete-debit')",'reversal audit link remains'):''}
-  `, true);
+  `);
 }

@@ -1,6 +1,7 @@
 'use strict';
 
-const auth = "SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claim.role = 'authenticated';";
+const auth = "SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claim.role = 'authenticated'; " +
+  "SET LOCAL request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001'; SET LOCAL request.jwt.claim.is_anonymous = 'false';";
 const owner = 'RESET ROLE;';
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
 const assertion = (predicate, message) => 'SELECT dining_test.ok(' + predicate + ', ' + quote(message) + ');';
@@ -22,8 +23,7 @@ function transfer(amount = 200, fields = {}) {
 }
 
 function meal(id, entries = [transfer()], state = 'unsettled') {
-  return `INSERT INTO public.dining_records(id,total,transfers,settlement_status)
-    VALUES (${id},400,${quote(JSON.stringify(entries))},${quote(state)});`;
+  return `SELECT dining_test.seed_meal(${id},${quote(JSON.stringify(entries))},${quote(state)});`;
 }
 
 const cases = [];
@@ -245,9 +245,17 @@ add('Reversal', 'reject a ledger source belonging to a different transfer or rec
   ${meal(10)}
   ${meal(11,[transfer(5,{from:'E',settled:true,settlement_method:'wallet'})],'settled')}
   ${select(settlement(10,0,'source'))}
-  UPDATE public.dining_records SET transfers=jsonb_set(transfers,'{0,wallet_transaction_id}',
-    (SELECT to_jsonb(id) FROM public.wallet_transactions WHERE reference_key='source')) WHERE id=11;
-  ${reject(select(reversal(11,0,'wrong-source')),null)}
+  ${owner}
+  UPDATE public.dining_records SET transfers=jsonb_set(jsonb_set(transfers,'{0,wallet_transaction_id}',
+    (SELECT to_jsonb(id) FROM public.wallet_transactions WHERE reference_key='source')),
+    '{0,wallet_reference_key}','"source"'::jsonb) WHERE id=11;
+  ${auth}
+  DO $body$
+  DECLARE before jsonb := dining_test.snapshot(11);
+  BEGIN
+    PERFORM dining_test.reject(${quote(select(reversal(11,0,'wrong-source')))},'P0001','source integrity conflict');
+    PERFORM dining_test.ok(dining_test.snapshot(11)=before,'foreign refund preserves record and all balances');
+  END $body$;
   ${assertion(`${rows}=1 AND ${balance('A')}=-200 AND ${balance('E')}=0`,'foreign metadata must not refund')}
 `);
 

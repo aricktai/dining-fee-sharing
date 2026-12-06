@@ -17,3 +17,7 @@ Windows Codex Local is the verified maintenance environment for this repository.
 For pull requests, verify the [Dining Regression CI](CI.md) `regression` check matches the latest PR commit. Report the run link and any failures or pending fork approval.
 
 [AGENTS.md](../AGENTS.md#5-versioning-rule) defines when the website version changes. Use the [handoff format](CHATGPT_HANDOFF.md) to report validation, the PR, Preview status, and any user acceptance still needed.
+
+## V4.0.4 候選版本
+
+V4.0.4 修改結清或錢包時，一同檢查舊 client 寫入、ledger identity 與方案 A。正式預檢與套用 SQL 都需要另外授權。

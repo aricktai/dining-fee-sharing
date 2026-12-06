@@ -33,3 +33,7 @@ BR-029：新 transfer 含 `settlement_method:null`；現金為 `cash`、錢包�
 BR-030：儲值與人工調整皆使用 server-side idempotency key；adjustment 必須填 note。金額以最多兩位小數的 numeric 與前端 cents 運算。
 
 BR-031：儲存用餐紀錄前，總餐費、小菜金額、個別分攤的主餐金額與多人付款的各筆金額必須是有限且非負的數值。多人付款須檢查固定 A/S/E/J/P 全員，包含未用餐的付款人。驗證失敗時顯示原因、保留表單並阻止送出。
+
+## V4.0.4 候選版本
+
+BR-030：所有結清變更透過資料庫原子操作，以鎖定後的 transfers 為準。BR-031：待退款扣款或來源無法確認時禁止刪除，刪除不得自動退款。BR-032：reference 重試必須比對操作識別，包含調整的去空白原因；錢包撤銷核對原扣款來源與 generation。

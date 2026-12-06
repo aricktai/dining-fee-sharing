@@ -41,6 +41,14 @@ CREATE FUNCTION dining_test.balance(member text) RETURNS numeric LANGUAGE sql ST
   SELECT balance FROM public.wallets WHERE person=member
 $$;
 
+CREATE FUNCTION dining_test.seed_meal(record_id bigint, entries jsonb, state text)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+  INSERT INTO public.dining_records(id,total,transfers,settlement_status)
+    VALUES (record_id,400,entries,state)
+$$;
+REVOKE ALL ON FUNCTION dining_test.seed_meal(bigint,jsonb,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION dining_test.seed_meal(bigint,jsonb,text) TO authenticated;
+
 CREATE FUNCTION dining_test.snapshot(record_id bigint) RETURNS jsonb LANGUAGE sql STABLE AS $$
   SELECT jsonb_build_object(
     'wallets',(SELECT jsonb_object_agg(person,to_jsonb(w)) FROM public.wallets AS w),

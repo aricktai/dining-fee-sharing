@@ -69,3 +69,7 @@
 - [ ] 使用者完成人工驗收並決定是否合併。涉及寫入時依 [Preview 與測試資料規則](../AGENTS.md#142-preview-and-test-data)。
 - [ ] 使用者合併後，確認 GitHub Pages 從 `main` 根目錄發布，以及 Vercel Production 從同一合併 commit 自動部署。
 - [ ] 對兩個正式入口執行唯讀 smoke test。
+
+## V4.0.4 候選版本
+
+V4.0.4 必須先完成 [migration review 和發布計畫](V4.0.4_ROLLOUT.md) 的唯讀預檢、群組 JWT 確認及正式授權，再由使用者決定合併。候選 PR 維持 Draft。

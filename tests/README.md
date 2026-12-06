@@ -39,3 +39,7 @@ V4.0.2 在 `saveRecord()` 送出前執行兩項驗證。原始案例保留為正
 ## 其餘驗收
 
 真實瀏覽器操作由獨立的 [Phase 2B Playwright suite](../e2e/README.md) 執行，仍以合成 API 為資料來源。iPhone Safari 的實機輸入與觸控依 [TEST_PLAN.md](../docs/TEST_PLAN.md) 驗收。實際 PostgreSQL 的 wallet 扣款、收款方餘額、交易原子性、rollback、RLS、concurrency 與 idempotency 留待隔離資料庫測試。測試資料使用規則見 [AGENTS.md](../AGENTS.md#142-preview-and-test-data)。
+
+## V4.0.4 候選版本
+
+V4.0.4 現金測試改查目標 RPC、取消時的 settled_at、成功後重新讀取、conflict 更新及拒用全量 PATCH。實際資料庫行為由獨立 DB suite 驗證。

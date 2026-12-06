@@ -32,3 +32,7 @@ PR #13 的[首次 CI](https://github.com/aricktai/dining-fee-sharing/actions/run
 重建環境中的刪除行為需要產品決策。刪除錢包已結清的餐費後，原帳本保留、`dining_record_id` 因 `ON DELETE SET NULL` 變成 NULL、錢包餘額維持扣款後金額，正常撤銷已無可查詢的餐費。需決定是否限制刪除、要求先撤銷，或保留可撤銷的來源。現金結清、已撤銷錢包結清及未結清紀錄的刪除也保留為行為觀察。
 
 重建的 dining baseline 可接受 V4.0.2 前端阻擋的部分金額。正式資料庫是否另有約束、dining RLS、Data API 或 Auth 防護仍待獨立驗證。
+
+## V4.0.4 候選驗證
+
+V4.0.4 加入第四份 candidate migration。在同一隔離 instance 分別測試 fresh 安裝及合成 V4.0.3 資料 upgrade，驗證資料未改寫、合法操作續用及異常資料的安全拒絕。上節 14 項原始重現與 GitHub Actions 記錄保留供比對。

@@ -6,6 +6,7 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const image = 'postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f';
 const identity = 'dining_phase2d';
+const freshIdentity = 'dining_phase2d_fresh';
 const password = 'dining-phase2d-synthetic-only';
 const dockerEnv = Object.fromEntries(
   ['PATH', 'PATHEXT', 'SystemRoot', 'windir', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP']
@@ -22,12 +23,12 @@ function docker(args) {
   return result.stdout.trim();
 }
 
-function psqlArgs(id, appName) {
+function psqlArgs(id, appName, database) {
   return ['exec', '-i', id, 'env', '-i', 'PATH=/usr/local/bin:/usr/bin:/bin',
     'PGOPTIONS=-c statement_timeout=15000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=20000',
     'PGAPPNAME=' + appName, 'PGCLIENTENCODING=UTF8',
     'psql', '-X', '-w', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose',
-    '-h', '/var/run/postgresql', '-p', '5432', '-U', identity, '-d', identity];
+    '-h', '/var/run/postgresql', '-p', '5432', '-U', identity, '-d', database];
 }
 
 async function connect() {
@@ -42,11 +43,11 @@ async function connect() {
   assert.match(id, /^[a-f0-9]{64}$/);
   const cleanup = () => { if (!provided) docker(['rm', '-f', id]); };
 
-  function processFor(appName = 'dining_phase2d') {
-    return spawn('docker', [...dockerTarget, ...psqlArgs(id, appName)], { env: dockerEnv });
-  }
-
-  function query(sql, appName) {
+  function client(database) {
+    function processFor(appName = 'dining_phase2d') {
+      return spawn('docker', [...dockerTarget, ...psqlArgs(id, appName, database)], { env: dockerEnv });
+    }
+    function query(sql, appName) {
     return new Promise((resolve, reject) => {
       const child = processFor(appName);
       let stdout = '', stderr = '';
@@ -57,13 +58,17 @@ async function connect() {
       child.on('close', code => resolve({ code, stdout: stdout.trim(), stderr: stderr.trim() }));
       child.stdin.end(sql + '\n');
     });
+    }
+    async function run(sql, appName) {
+      const result = await query(sql, appName);
+      assert.equal(result.code, 0, result.stderr);
+      return result.stdout;
+    }
+    return { run, query, processFor };
   }
 
-  async function run(sql, appName) {
-    const result = await query(sql, appName);
-    assert.equal(result.code, 0, result.stderr);
-    return result.stdout;
-  }
+  const base = client(identity);
+  const { run, query } = base;
 
   try {
     const [info] = JSON.parse(docker(['inspect', id]));
@@ -101,7 +106,19 @@ async function connect() {
     await run("COMMENT ON DATABASE dining_phase2d IS 'dining-phase2d:" + marker + "';");
     const recordedMarker = await run("SELECT shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database();");
     assert.equal(recordedMarker, 'dining-phase2d:' + marker);
-    return { run, query, processFor, cleanup };
+    async function createFreshCandidateDatabase() {
+      assert.equal(await run("SELECT shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database();"),
+        'dining-phase2d:' + marker);
+      await run('CREATE DATABASE ' + freshIdentity + ' TEMPLATE ' + identity + ';');
+      await run("COMMENT ON DATABASE " + freshIdentity + " IS 'dining-phase2d:" + marker + ":fresh';");
+      const fresh = client(freshIdentity);
+      assert.equal(await fresh.run(`SELECT current_database() || ':' || current_user || ':' ||
+        current_setting('server_version_num') || ':' || shobj_description(oid,'pg_database')
+        FROM pg_database WHERE datname=current_database();`),
+        freshIdentity + ':' + identity + ':170011:dining-phase2d:' + marker + ':fresh');
+      return fresh;
+    }
+    return { ...base, createFreshCandidateDatabase, cleanup };
   } catch (error) {
     cleanup();
     throw error;

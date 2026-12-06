@@ -44,3 +44,7 @@ Wallet balances 與 append-only ledger 儲存在 Supabase；前端只讀 summary
 
 ## 架構原則
 目前維持 single-file HTML；除非使用者明確要求，不改成 framework 或多檔 frontend。
+
+## V4.0.4 候選版本
+
+V4.0.4 將四種結清操作集中到資料庫交易。現金不寫 wallet ledger。所有 transfer 寫入以鎖定後的資料為準，拒絕從舊 client 傳送全量快照。

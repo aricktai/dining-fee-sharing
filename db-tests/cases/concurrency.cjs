@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const { auth, owner, apply, settlement, reversal, select, transfer, meal, quote } = require('./wallet.cjs');
+const { cash, remove } = require('./hardening.cjs');
 
 async function until(check, reason, timeout = 5000) {
   const deadline = Date.now() + timeout;
@@ -47,11 +48,12 @@ async function awaitLock(db, name) {
 async function overlap(db, lockSql, first, second) {
   const holder = session(db, 'dining_holder');
   const started = [];
+  const statement = operation => typeof operation==='string' ? select(operation) : operation.sql;
   try {
     await holder.send('BEGIN; ' + lockSql);
-    started.push(db.query('BEGIN; ' + auth + select(first) + 'COMMIT;', 'dining_first'));
+    started.push(db.query('BEGIN; ' + auth + statement(first) + 'COMMIT;', 'dining_first'));
     await awaitLock(db, 'dining_first');
-    started.push(db.query('BEGIN; ' + auth + select(second) + 'COMMIT;', 'dining_second'));
+    started.push(db.query('BEGIN; ' + auth + statement(second) + 'COMMIT;', 'dining_second'));
     await awaitLock(db, 'dining_second');
   } finally {
     const result = await holder.end();
@@ -66,6 +68,7 @@ async function resetFixtures(db) {
   await db.run(`
     DELETE FROM public.wallet_transactions WHERE reverses_transaction_id IS NOT NULL;
     DELETE FROM public.wallet_transactions;
+    UPDATE public.dining_records SET transfers='[]',settlement_status='not_required' WHERE id>=100;
     DELETE FROM public.dining_records WHERE id>=100;
     UPDATE public.wallets SET balance=0;`);
 }
@@ -193,6 +196,52 @@ const scenarios = [
       assert.equal(state.meals[100].transfers[0].wallet_cycle,1);
       return outcomes(result,/transfer is already settled/,[1,2]);
     }),
+  pair('cash and wallet compete on same transfer; only the winner changes state',
+    meal(100),diningLock,cash(100,0,true),settlement(100,0,'wallet'),(state,result)=>{
+      const walletWon = result[1].code===0;
+      verifyLedger(state,walletWon?-200:0,walletWon?[-200]:[]);
+      assert.equal(state.meals[100].status,'settled');
+      assert.equal(state.meals[100].transfers[0].settlement_method,walletWon?'wallet':'cash');
+      return outcomes(result,/already settled|must be reversed/,[1]);
+    }),
+  ...[true,false].map(settled=>pair(
+    settled?'concurrent cash and wallet settle distinct transfers':'cash cancellation preserves concurrent wallet settlement',
+    meal(100,[transfer(),transfer(25,{from:'E',settled:!settled,settlement_method:settled?null:'cash'})],
+      settled?'unsettled':'partial'),diningLock,settlement(100,0,'wallet'),cash(100,1,settled),(state,result)=>{
+      verifyLedger(state,-200,[-200]);
+      assert.equal(state.meals[100].status,settled?'settled':'partial');
+      assert.equal(state.meals[100].transfers[0].wallet_transaction_id,state.ledger[0].id);
+      assert.equal(state.meals[100].transfers[1].settlement_method,settled?'cash':null);
+      return outcomes(result,null,[2]);
+    })),
+  ...[true,false].map(walletFirst=>pair(
+    walletFirst?'wallet settlement queued before legacy delete':'legacy delete queued before wallet settlement',meal(100),diningLock,
+    ...(walletFirst?[settlement(100,0,'wallet'),{sql:remove(100)}]:[{sql:remove(100)},settlement(100,0,'wallet')]),
+    (state,result)=>{
+      const walletWon = !!state.meals[100];
+      verifyLedger(state,walletWon?-200:0,walletWon?[-200]:[]);
+      if (walletWon) verifyTransfer(state,100,true);
+      return outcomes(result,/dining record not found|dining_wallet_delete_blocked/,[1]);
+    })),
+  pair('wallet reversal and delete share the same meal lock',
+    meal(100)+select(settlement(100,0,'wallet')),diningLock,reversal(100,0,'refund'),{sql:remove(100)},(state,result)=>{
+      assert.equal(result[0].code,0,result[0].stderr);
+      assert.equal(state.wallets.A,0);
+      assert.deepEqual(state.ledger.map(t=>t.amount),[-200,200]);
+      assert.equal(state.ledger[1].reverses_transaction_id,state.ledger[0].id);
+      assert.ok(state.ledger.every(t=>t.operation_record_id===100));
+      if (state.meals[100]) verifyTransfer(state,100,false);
+      else assert.ok(state.ledger.every(t=>t.dining_record_id===null));
+      return outcomes(result,/dining_wallet_delete_blocked/,[1,2]);
+    }),
+  pair('legacy PATCH queued against the same row as wallet RPC cannot overwrite it',
+    meal(100),diningLock,settlement(100,0,'wallet'),
+    {sql:"UPDATE public.dining_records SET transfers='[]',settlement_status='not_required' WHERE id=100;"},(state,result)=>{
+      assert.equal(result[0].code,0,result[0].stderr);
+      verifyLedger(state,-200,[-200]);
+      verifyTransfer(state,100,true);
+      return outcomes(result,/use settlement RPC/,[1]);
+    }),
 ];
 
 for (const [name, index, cancelCash] of [
@@ -217,24 +266,22 @@ for (const [name, index, cancelCash] of [
           FROM public.dining_records WHERE id=100
           \\gset`);
         await setup(db,select(settlement(100,0,'wallet-debit')));
-        await cash.send(`UPDATE public.dining_records SET transfers=:'stale'::jsonb,
-          settlement_status=${quote(cancelCash?'unsettled':'partial')} WHERE id=100; COMMIT;`);
+        const before = await readState(db);
+        await cash.send(`SELECT dining_test.reject(format(
+          'UPDATE public.dining_records SET transfers=%L::jsonb, settlement_status=%L WHERE id=100',
+          :'stale',${quote(cancelCash?'unsettled':'partial')}),'P0001','use settlement RPC'); COMMIT;`);
+        assert.deepEqual(await readState(db),before,'rejected legacy PATCH changes nothing');
       } finally {
         await cash.end();
       }
       const state = await readState(db);
       verifyLedger(state,-200,[-200]);
       const first = state.meals[100].transfers[0];
-      if (first.settlement_method!=='wallet' || first.wallet_transaction_id!==state.ledger[0].id) {
-        const reversalResult = await db.query('BEGIN;'+auth+select(reversal(100,0,'recovery'))+'COMMIT;');
-        const after = await readState(db);
-        assert.equal(after.wallets.A,-200);
-        assert.equal(after.ledger.length,1);
-        assert.notEqual(reversalResult.code,0,'stale overwrite unexpectedly retained normal recovery');
-        assert.match(reversalResult.stderr,/transfer is not wallet-settled/);
-        assert.fail(`stale PATCH left balance=-200 and debit but transfer method=${first.settlement_method}, status=${state.meals[100].status}; reversal rejected`);
-      }
-      return 'wallet metadata preserved';
+      assert.equal(first.settlement_method,'wallet');
+      assert.equal(first.wallet_transaction_id,state.ledger[0].id);
+      await setup(db,select(reversal(100,0,'recovery')));
+      verifyLedger(await readState(db),0,[-200,200]);
+      return 'legacy PATCH rejected; wallet metadata, balance and reversal verified';
     },
   });
 }

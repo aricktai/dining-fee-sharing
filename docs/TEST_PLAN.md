@@ -138,3 +138,7 @@ Run the complete offline suite and the relevant manual checks before release. Re
 - 一般文字核對中文、英文、日期與時間，並與結清篩選交叉測試。空白和無結果都要驗證。
 - Chromium 與 WebKit 在 375、390、430px 驗證今日和歷史的完整長名稱、特殊字元與日期時間，並量測文字外框及頁面水平寬度。
 - 相同寬度驗證正、負、零及 `numeric(14,2)` 邊界的錢包金額，確認數字完整而且位於小卡內。錢包管理的一般顯示一併回歸。
+
+## V4.0.4 候選版本
+
+V4.0.4 驗證 14 項 Phase 2D 重現、現金 RPC、方案 A、舊 PATCH／DELETE 防護、reference identity、撤銷來源、真實多連線與從 V4.0.3 upgrade。見 [DB 測試說明](../db-tests/README.md)。

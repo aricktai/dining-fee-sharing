@@ -44,6 +44,21 @@ function createMockApi() {
     const record = data.records.find(item => item.id === body.p_dining_record_id);
     const transfer = record?.transfers[body.p_transfer_index];
     if (!transfer) return missing;
+    if (name === 'set_transfer_cash') {
+      const conflict = message => ({ status:409,json:{message} });
+      if (transfer.settlement_method === 'wallet') return conflict('wallet settlement must be reversed');
+      if (body.p_settled && transfer.settlement_method === 'cash') return success({ already_processed:true });
+      if (!body.p_settled && (!transfer.settled ||
+          (transfer.settled_at ?? null) !== body.p_expected_settled_at)) return conflict('cash settlement has changed');
+      for (const item of record.transfers) {
+        if (typeof item.settled !== 'boolean') Object.assign(item,{settled:false,settled_at:null,settlement_method:null});
+      }
+      Object.assign(transfer, { settled:body.p_settled, settled_at:body.p_settled?now:null,
+        settlement_method:body.p_settled?'cash':null });
+      const settled = record.transfers.filter(item=>item.settled).length;
+      record.settlement_status = settled===record.transfers.length?'settled':settled?'partial':'unsettled';
+      return success({ transfers:record.transfers, settlement_status:record.settlement_status });
+    }
     if (name === 'settle_transfer_with_wallet') {
       const tx = walletEntry(transfer.from, 'settlement', -transfer.amount, '合成錢包結清');
       Object.assign(transfer, { settled: true, settled_at: now,
@@ -94,16 +109,18 @@ function createMockApi() {
       data.records.push({ id: nextRecord++, ...body });
       return { status: 201 };
     }
-    if ((method === 'PATCH' || method === 'DELETE') &&
+    if (method === 'DELETE' &&
       new RegExp('^' + recordsPath + '\\?id=eq\\.\\d+$').test(endpoint)) {
       if (!signedIn) return denied;
       const record = data.records.findIndex(row => row.id === Number(url.searchParams.get('id').slice(3)));
       if (record === -1) return missing;
-      if (method === 'PATCH') Object.assign(data.records[record], body);
-      else data.records.splice(record, 1);
+      if (data.records[record].transfers.some(t=>t.settlement_method==='wallet')) {
+        return {status:400,json:{message:'dining_wallet_delete_blocked'}};
+      }
+      data.records.splice(record, 1);
       return noContent;
     }
-    if (method === 'POST' && ['wallet_apply_change', 'settle_transfer_with_wallet', 'reverse_wallet_settlement']
+    if (method === 'POST' && ['wallet_apply_change', 'settle_transfer_with_wallet', 'reverse_wallet_settlement', 'set_transfer_cash']
       .some(name => endpoint === rpcPath + name)) {
       return signedIn ? walletRequest(endpoint.slice(rpcPath.length), body) : denied;
     }

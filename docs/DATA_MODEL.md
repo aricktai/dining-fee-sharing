@@ -105,3 +105,7 @@ V4.0 transfer：
 
 ### RLS / Grants
 `wallets` 允許 anon/authenticated SELECT；`wallet_transactions` 僅 authenticated SELECT。無 client direct write grant；authenticated 只執行 `wallet_apply_change`、`settle_transfer_with_wallet`、`reverse_wallet_settlement`。
+
+## V4.0.4 候選版本
+
+V4.0.4 候選 migration 新增 wallet_transactions.operation_record_id 及 wallet_generation，保存新交易的不可變 scope。既有 FK 仍在安全刪除時 SET NULL。原帳本與欄位內容保留。用餐表的直接結清寫入和未撤銷扣款刪除由 Dining-specific triggers 防護。
