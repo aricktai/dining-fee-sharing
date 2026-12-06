@@ -2,6 +2,12 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜V4.0.4 上線關卡及切換順序複核
+
+- 重查 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13)，候選仍為 `4be2445dc5e6d73f677b9ed39da9aa8683b3a076`，[CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005) 成功。沒有新候選提交。
+- 正式唯讀預檢已完成。正式共用登入的相容性未驗證，沒有因完成預檢或現行登入操作而視為通過；不要求使用者解除瀏覽器防護。iPhone Safari 實機寫入驗收須用合成資料與已確認隔離的後端，不能沿用預設 Preview。歷史補償證據仍須私下核對。
+- 維持 **HOLD**。前置關卡完成後，另行審批正式 migration、共用帳號綁定與個別補償。正式切換需協調 migration、完成綁定、核對與前端版本：未綁定時受限操作會拒絕，舊前端不相容於新的現金結清介面。本輪不寫入正式環境、不部署、不合併。
+
 ## 2026-12-06（台灣時間）｜V4.0.4 正式 Dining 唯讀預檢完成
 
 - 核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) HEAD `4be2445dc5e6d73f677b9ed39da9aa8683b3a076` 未變，同提交的 [CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005) 成功。
