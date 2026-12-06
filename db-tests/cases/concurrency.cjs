@@ -229,7 +229,8 @@ const scenarios = [
       assert.equal(state.wallets.A,0);
       assert.deepEqual(state.ledger.map(t=>t.amount),[-200,200]);
       assert.equal(state.ledger[1].reverses_transaction_id,state.ledger[0].id);
-      assert.ok(state.ledger.every(t=>t.operation_record_id===100));
+      assert.deepEqual(state.ledger.map(t=>t.operation_record_id),[100,100],
+        'both original dining IDs remain after the foreign key clears');
       if (state.meals[100]) verifyTransfer(state,100,false);
       else assert.ok(state.ledger.every(t=>t.dining_record_id===null));
       return outcomes(result,/dining_wallet_delete_blocked/,[1,2]);
@@ -286,4 +287,4 @@ for (const [name, index, cancelCash] of [
   });
 }
 
-module.exports = { scenarios };
+module.exports = { scenarios, resetFixtures };

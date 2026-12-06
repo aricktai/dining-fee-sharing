@@ -7,7 +7,7 @@ const { connect } = require('./helpers/container.cjs');
 const { cases, quote, auth, apply, select } = require('./cases/wallet.cjs');
 require('./cases/integrity.cjs');
 require('./cases/hardening.cjs');
-const { scenarios } = require('./cases/concurrency.cjs');
+const { scenarios, resetFixtures } = require('./cases/concurrency.cjs');
 
 const root = path.resolve(__dirname, '..');
 const load = filename => readFileSync(path.join(root, filename), 'utf8');
@@ -101,8 +101,9 @@ async function run() {
       }
     }
 
+    await resetFixtures(database);
     for (const [name, test, anchor, replacement] of [
-      ['reference scope guard','settlement key from another record must be rejected',
+      ['reference scope guard','a reversed transaction reference belongs only to its original meal',
         'OR coalesce(v_tx.operation_record_id,v_tx.dining_record_id) IS DISTINCT FROM p_id','OR false'],
       ['delete guard reads outstanding ledger','single active debit blocks legacy or direct DELETE and never auto-refunds',
         'IF public.dining_outstanding_wallet(OLD.id,NULL) OR EXISTS','IF false OR EXISTS'],

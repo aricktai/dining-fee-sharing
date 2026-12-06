@@ -41,7 +41,7 @@ add('Settlement', 'untracked legacy cash cancellation needs a ledger-free transf
   ${blocked(select(cash(10,0,true)),'must be reversed')}
   ${blocked(select(cash(10,0,false)),'must be reversed')}
   ${owner}
-  UPDATE public.dining_records SET transfers=jsonb_build_array(transfers->0-'settlement_method'-'wallet_transaction_id'-'wallet_reference_key'-'settled_at')
+  UPDATE public.dining_records SET transfers=jsonb_build_array((transfers->0)-'settlement_method'-'wallet_transaction_id'-'wallet_reference_key'-'settled_at')
     WHERE id=10;
   ${auth}
   ${blocked(select(cash(10,0,false)),'must be reversed')}
@@ -154,6 +154,17 @@ add('Idempotency','adjustment note is part of operation identity',`
   ${blocked(select(apply('A','adjustment',15,'modified','note-key')),'reference key conflict')}
   ${assertion(`${rows}=1 AND ${balance('A')}=15 AND
     (SELECT note FROM public.wallet_transactions WHERE reference_key='note-key')='original'`,'audit note retained')}
+`);
+
+add('Idempotency','a reversed transaction reference belongs only to its original meal',`
+  ${meal(10)}
+  ${meal(11)}
+  ${auth}
+  ${select(settlement(11,0,'original'))}
+  ${select(reversal(11,0,'refund'))}
+  ${blocked(select(settlement(10,0,'original')),'reference key conflict')}
+  ${assertion(`${rows}=2 AND ${balance('A')}=0 AND ${status(10)}='unsettled' AND ${status(11)}='unsettled'`,
+    'competing meal cannot claim original debit')}
 `);
 
 module.exports = { cash, remove };
