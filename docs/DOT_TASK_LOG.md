@@ -2,6 +2,11 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-06（台灣時間）｜iPhone Safari 隔離實機驗收通過
+
+- 使用者回報三項皆通過：新增今日用餐紀錄、以合成帳號解鎖歷史、以預載合成紀錄完成現金結清並取消。新增紀錄與預載結清紀錄是不同資料，重新載入會重置測試資料。
+- 核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 候選仍為 `4be2445dc5e6d73f677b9ed39da9aa8683b3a076`、[CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005) 成功。本次只驗證 iPhone Safari 的操作，未驗證正式共用登入或執行正式寫入；發布仍維持 HOLD。
+
 ## 2026-12-06（台灣時間）｜iPhone Safari 私人隔離驗收環境就緒
 
 - 重查 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 仍為 `4be2445dc5e6d73f677b9ed39da9aa8683b3a076`，[CI #22](https://github.com/aricktai/dining-fee-sharing/actions/runs/47658521005) 成功，無新候選提交。
