@@ -2,13 +2,18 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-07（台灣時間）｜V4.0.4 正式共用帳號相容性通過
+
+- 已審查一次性本機工具，使用者私下操作正式 Auth 並回報 `compatible: true`；不需再驗證相同帳號。這是正式身分相容性證據，不代表新版資料庫已綁定或發布。
+- [發布檢查表](https://github.com/aricktai/dining-fee-sharing/blob/05e45e58fa47670cfed12efd624453eddb5a9176/docs/V4.0.4_RELEASE_READINESS.md)。接下來在獲准後重跑正式 Dining 唯讀預檢，確認發版前的狀態；Migration、綁定、補償與發布仍是分開核准的關卡。
+
 ## 2026-12-07（台灣時間）｜生效規格：V4.1 平均分攤捨去，尾差由 A 負擔
 
 - [V4.1 四項有效需求與驗收](V4.1_REQUIREMENTS.md) 取代所有較早的進位規則。100 元三人基本各 33；A 補 1 元，A 若有用餐則合計應付 34。單一／多人代墊一致，原始帳務值及歷史不重算。
 - 已由既有本機 Codex 整合兩支線，提交並推送 [V4.1 Draft PR #16](https://github.com/aricktai/dining-fee-sharing/pull/16)，HEAD `a719cb275256f673c362903f7ced6b6e44986cdb`，暫以 V4.0.4 Draft #13 為 base，功能差異獨立審閱。
 - [GitHub Actions #38](https://github.com/aricktai/dining-fee-sharing/actions/runs/47769852963) 對應相同 HEAD，四階段均通過：Node.js 89/89、Mutation 8/8、Playwright 96 項（94 項功能＋2 項預期的網路隔離負向驗證）、隔離 PostgreSQL 17.11 145/145。手機瀏覽器為自動化模擬，未做 V4.1 iPhone Safari 實機驗收。
 - 本次涵蓋歷史頁錢包管理入口、首頁只隱藏 P 的錢包卡、今日現金與錢包結清，以及新平均分攤；整除、單人、零元、小於人數、含小數、A 不在場／未代墊與原始帳務保留均列入規格與回歸。V4.0.4 仍先發布；待正式上線後將 #16 對齊當時的 `main` 並重跑完整 CI。不因此開放正式操作、合併或發布。
-- [V4.0.4 正式發布準備與安全驗證](V4.0.4_RELEASE_READINESS.md)：重核同 SHA 的候選 CI 與正式部署狀態；正式 Auth 仍未驗，預檢已完成但沒有進行正式操作。正式上線仍須另外授權。
+- [V4.0.4 正式發布準備與安全驗證](V4.0.4_RELEASE_READINESS.md)：重核同 SHA 的候選 CI 與正式部署狀態；後續正式 Auth 結果見上方，既有唯讀預檢未寫入。正式上線仍須另外授權。
 
 > 下方是歷史證據；與新版規則矛盾的內容或測試不可作為開發及發布口徑。
 
