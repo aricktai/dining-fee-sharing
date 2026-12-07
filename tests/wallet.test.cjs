@@ -35,15 +35,28 @@ test('wallet bootstrap consumes only the queued offline request', async (t) => {
   await app.run('loadWallets()');
 });
 
-test('wallet summary loads five independent decimal balances and marks negatives', async (t) => {
+test('wallet summary hides P while retaining all five balances and signs', async (t) => {
   const app = loadApp(t);
   app.queue(walletResponse());
   await app.run('loadWallets()');
   assert.deepEqual(app.read('wallets'), initialBalances);
   const summary = app.node('walletSummary').innerHTML;
+  assert.doesNotMatch(summary, /<b>P<\/b>/);
+  assert.match(app.node('walletManager').innerHTML, /<b>P<\/b>/);
   assert.match(summary, /wallet-negative"><b>J<\/b>.*NT\$ -12\.34/);
   assert.match(summary, /<b>E<\/b><br><span class="money">NT\$ 0/);
   assert.match(summary, /<b>S<\/b><br><span class="money">NT\$ 55\.25/);
+});
+
+test('wallet management from history reuses the current login', async t=>{
+  const app=loadApp(t,{authenticated:true});
+  app.queue(historyResponse(record([transfer()])),walletResponse());
+  await app.run('loadHistory()');
+  await app.run('unlockWallet()');
+  assert.equal(app.node('historySection').classList.contains('hidden'),true);
+  assert.equal(app.node('walletSection').classList.contains('hidden'),false);
+  assert.equal(app.node('loginTitle').textContent,'');
+  assert.ok(app.requests.every(r=>r.method==='GET'));
 });
 
 test('150 - 200 previews -50, dispatches debtor settlement and reloads wallet and history', async (t) => {

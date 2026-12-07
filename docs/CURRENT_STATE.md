@@ -1,7 +1,7 @@
 # Current State
 
 ## Version
-**V4.0.4** (candidate, production remains V4.0.3)
+**V4.1** (candidate, production remains V4.0.3)
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
@@ -77,3 +77,10 @@ Phase 2D 以[隔離 PostgreSQL 17.11](../db-tests/README.md) 驗證三份原始 
 ### 正式預檢後的 V4.0.4 補修
 
 本機候選差異已收斂 Dining 表權限，並新增管理者限定的歷史人工補償關聯。正式預檢、執行與 Auth 相容性仍待各自核對及授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。
+
+## V4.1 候選版本
+
+- 歷史以「錢包管理」取代內頁的「今日」，沿用登入；頁首「今日用餐」仍可返回。
+- 首頁錢包摘要隱藏 P 的卡片，P 仍可在錢包管理中操作。
+- 今日待付款可用受保護的 RPC 結清。解鎖後刷新並定位，須再操作一次。
+- 新建平均分攤的基本份額向下取整，尾差由 A 承擔，原始總餐費及實付照原值儲存。

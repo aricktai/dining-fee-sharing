@@ -1,7 +1,8 @@
 'use strict';
 
 const { test, expect, openApp, openHistory, login, answerDialogs } = require('./helpers/browser-fixture.cjs');
-const { recordsPath, transactionsPath, rpcPath } = require('./helpers/mock-api.cjs');
+const { authPath, recordsPath, transactionsPath, rpcPath } = require('./helpers/mock-api.cjs');
+const { today } = require('./fixtures/data.cjs');
 
 const changePath = rpcPath + 'wallet_apply_change';
 const settlePath = rpcPath + 'settle_transfer_with_wallet';
@@ -15,9 +16,40 @@ const walletButton = page => targetRecord(page).getByRole('button', { name: 'A �
 const cancel = page => targetRecord(page).getByRole('button', { name: '取消結清', exact: true }).click();
 const openManager = page => page.getByRole('button', { name: '錢包管理', exact: true }).click();
 
-test('wallet summary and manager show five balances and require authentication for changes', async ({ page, api }) => {
+test('today settlement focuses the fresh record after unlock and waits for a second click', async ({page,api})=>{
+  api.data.records.find(item=>item.id===2).record_date=today;
   await openApp(page);
-  await expect(page.locator('#walletSummary .wallet-chip b')).toHaveText(['A', 'S', 'E', 'J', 'P']);
+  const todayRecord=page.locator('#todayRecords .record').filter({hasText:'合成待結清'});
+  const cash=todayRecord.getByRole('button',{name:'現金',exact:true});
+  const endpoint=rpcPath+'set_transfer_cash';
+  await expect(todayRecord.getByRole('button',{name:/刪除/})).toHaveCount(0);
+  await cash.click();
+  await expect(page.locator('#loginTitle')).toContainText('解鎖今日結清');
+  await login(page);
+  await expect(cash).toBeFocused();
+  await expect(page.locator('#todaySection')).toBeVisible();
+  expect(api.on('POST',endpoint)).toHaveLength(0);
+  await cash.click();
+  await expect(todayRecord).toContainText('已結清｜現金');
+  expect(api.on('POST',endpoint)).toHaveLength(1);
+  await expect(todayRecord.getByRole('button',{name:'取消結清'})).toHaveCount(0);
+});
+
+test('history wallet management reuses the unlocked session', async ({ page, api }) => {
+  await openApp(page);
+  await openHistory(page);
+  await page.locator('#historySection').getByRole('button', { name: '錢包管理', exact: true }).click();
+  await expect(page.locator('#walletSection')).toBeVisible();
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(walletCard(page, 'P')).toBeVisible();
+  expect(api.on('POST', authPath)).toHaveLength(1);
+  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
+  await expect(page.locator('#todaySection')).toBeVisible();
+});
+
+test('home shows four balances while wallet management retains all five', async ({ page, api }) => {
+  await openApp(page);
+  await expect(page.locator('#walletSummary .wallet-chip b')).toHaveText(['A', 'S', 'E', 'J']);
   await expect(summaryChip(page, 'A')).toContainText('150');
   await expect(summaryChip(page, 'E')).toContainText('NT$ 0');
   await expect(summaryChip(page, 'J')).toHaveClass(/wallet-negative/);
@@ -26,6 +58,7 @@ test('wallet summary and manager show five balances and require authentication f
   expect(summary.y + summary.height).toBeLessThan(today.y);
   await openManager(page);
   await expect(walletCard(page, 'J')).toContainText('-12.5');
+  await expect(walletCard(page, 'P')).toBeVisible();
   const prompts = await answerDialogs(page, () => walletCard(page, 'A').getByRole('button', { name: '儲值' }).click(), [true]);
   expect(prompts[0]).toContain('請先使用「登入管理」');
   expect(api.on('POST', changePath)).toHaveLength(0);
@@ -50,7 +83,7 @@ test('wallet settlement previews negative balance then top-up and history show 4
   expect(api.on('POST', settlePath)[0].body).toEqual({
     p_dining_record_id: 2, p_transfer_index: 0, p_reference_key: 'wallet-settlement:2:0:A:S:20000:0',
   });
-  await page.locator('#historySection').getByRole('button', { name: '📅 今日' }).click();
+  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
   await expect(summaryChip(page, 'A')).toContainText('-50');
   await expect(summaryChip(page, 'S')).toContainText('75.25');
   await openManager(page);
@@ -66,7 +99,7 @@ test('wallet settlement previews negative balance then top-up and history show 4
 test('manual adjustment needs a reason and supports negative amounts', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
-  await page.locator('#historySection').getByRole('button', { name: '📅 今日' }).click();
+  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
   await openManager(page);
   const adjust = () => walletCard(page, 'A').getByRole('button', { name: '調整' }).click();
   const missingReason = await answerDialogs(page, adjust, ['-10', ' ', true]);

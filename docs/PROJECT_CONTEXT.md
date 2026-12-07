@@ -4,7 +4,7 @@
 Dining Record：固定五人群組的外出用餐紀錄與餐費結算 Web App。
 
 ## Current Baseline
-**V4.0.4** 候選版本（正式 V4.0.3）
+**V4.1** 候選版本（基於 V4.0.4 候選版本，正式 V4.0.3）
 
 版本規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
 

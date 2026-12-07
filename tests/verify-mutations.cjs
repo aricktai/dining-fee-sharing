@@ -23,8 +23,8 @@ const probes = [
     name: 'reject wallet settlement with a negative resulting balance',
     file: 'wallet.test.cjs',
     test: '^150 - 200 previews',
-    original: "after=(cents(balance)-cents(t.amount))/100;if(!confirm(",
-    replacement: "after=(cents(balance)-cents(t.amount))/100;if(after<0)return;if(!confirm(",
+    original: 'after=(cents(balance)-cents(t.amount))/100;',
+    replacement: 'after=(cents(balance)-cents(t.amount))/100;if(after<0)return;',
   },
   {
     name: 'send a wallet request to an unexpected external origin',

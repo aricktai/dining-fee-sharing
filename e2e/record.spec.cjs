@@ -66,3 +66,17 @@ test('single payer can be someone who did not dine', async ({ page, api }) => {
     participants: ['A'], owed: { A: 100 }, paid: { J: 100 }, transfers: [{ from: 'A', to: 'J', amount: 100 }],
   });
 });
+
+test('single-payer average assigns the precise remainder to A outside the meal', async ({page,api})=>{
+  await openApp(page);
+  await fillMeal(page,{total:'100.25',diners:['S','E','J']});
+  await page.getByLabel('付款人').selectOption('P');
+  await expect(page.locator('#result')).toContainText('尾差：NT$ 1.25，由 A 承擔');
+  await save(page);
+  await expect(page.locator('#todayRecords')).toContainText('A 承擔尾差：NT$ 1.25');
+  const payload=api.on('POST',recordsPath)[0].body;
+  expect(payload).toMatchObject({total:100.25,paid:{P:100.25},participants:['S','E','J'],owed:{A:1.25,S:33,E:33,J:33}});
+  expect(payload.transfers.map(({from,to,amount})=>[from,to,amount])).toEqual([
+    ['A','P',1.25],['S','P',33],['E','P',33],['J','P',33],
+  ]);
+});

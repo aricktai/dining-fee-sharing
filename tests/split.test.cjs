@@ -7,14 +7,15 @@ const { todayRoute } = require('./helpers/fixtures.cjs');
 
 const averageCases = [
   { count: 1, total: 10.03, expected: [1003] },
-  { count: 2, total: 10.03, expected: [502, 501] },
-  { count: 3, total: 10.04, expected: [335, 335, 334] },
+  { count: 2, total: 10.03, expected: [503, 500] },
+  { count: 3, total: 100, expected: [3400, 3300, 3300] },
+  { count: 3, total: 2, expected: [200, 0, 0] },
   { count: 4, total: 1000, expected: [25000, 25000, 25000, 25000] },
   { count: 5, total: 0.01, expected: [1, 0, 0, 0, 0] },
 ];
 
 for (const { count, total, expected } of averageCases) {
-  test('average split: ' + count + ' participant(s), including any remainder', (t) => {
+  test('average split: ' + count + ' participant(s) with A bearing the remainder of ' + total, (t) => {
     const app = loadApp(t);
     const sideDish = total === 1000 ? 200 : 0;
     app.configureMeal({ participants: people.slice(0, count).reverse(), total, sideDish });
@@ -22,12 +23,16 @@ for (const { count, total, expected } of averageCases) {
     assert.deepEqual(app.read('selectedPeople()'), people.slice(0, count));
     assert.deepEqual(owed, expected);
     assert.equal(owed.reduce((sum, value) => sum + value, 0), dollarsToCents(total));
+    if (dollarsToCents(total)%(count*100)) assert.match(app.node('result').innerHTML, /尾差：.*由 A 承擔/);
+    else assert.doesNotMatch(app.node('result').innerHTML, /尾差/);
   });
 }
 
 test('no participants have no side-dish division, transfers or save request', async (t) => {
   const app = loadApp(t);
   app.configureMeal({ participants: [], total: 10, sideDish: 1 });
+  assert.deepEqual(app.read('owingPeople()'), []);
+  assert.deepEqual(app.read('calculateTransfers()'), []);
   app.run("setSplit('individual')");
   assert.deepEqual(app.read('sideDishShares()'), {});
   assert.deepEqual(app.read('calculateTransfers()'), []);
