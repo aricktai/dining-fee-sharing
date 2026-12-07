@@ -6,7 +6,7 @@ const { test, expect, openApp, openHistory } = require('./helpers/browser-fixtur
 const { longName, past, people } = require('./fixtures/data.cjs');
 
 const state = fs.readFileSync(path.join(__dirname, '../docs/CURRENT_STATE.md'), 'utf8');
-const version = state.match(/^## Version\s+\*\*(V\d+\.\d+\.\d+)\*\*/m)?.[1];
+const version = state.match(/^## Version\s+\*\*(V\d+\.\d+(?:\.\d+)?)\*\*/m)?.[1];
 
 async function noHorizontalOverflow(page, width) {
   const metrics = await page.evaluate(() => ({
