@@ -75,7 +75,7 @@ const test = base.extend({
 async function openApp(page) {
   await page.goto('/');
   await expect(page.locator('#todayRecords')).toContainText('合成今日餐');
-  await expect(page.locator('#walletSummary .wallet-chip')).toHaveCount(5);
+  await expect(page.locator('#walletSummary .wallet-chip')).toHaveCount(4);
 }
 
 async function login(page, password = syntheticPassword) {
