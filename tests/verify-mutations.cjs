@@ -50,6 +50,21 @@ const probes = [
     replacement: "if(false&&payMode==='multi'&&PEOPLE.some(p=>invalidAmount",
     output: /Invalid dining amounts must be rejected before POST/,
   },
+  {
+    name: 'discard pending wallet operation after a lost response',
+    file: 'wallet.test.cjs',
+    test: '^ambiguous topup keeps',
+    original: 'if(e.status>=400&&e.status<500&&e.status!==408)sessionStorage.removeItem(storageKey);',
+    replacement: 'sessionStorage.removeItem(storageKey);',
+  },
+  {
+    name: 'allow a wallet-settled record to enter the delete flow',
+    file: 'wallet.test.cjs',
+    test: '^wallet deletion guard blocks',
+    original: 'if(record?.transfers?.some(t=>t?.settlement_method',
+    replacement: 'if(false&&record?.transfers?.some(t=>t?.settlement_method',
+    output: /Active wallet settlement must stop deletion/,
+  },
 ];
 
 function runProbe(probe, mutate) {

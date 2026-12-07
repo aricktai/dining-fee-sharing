@@ -3,7 +3,7 @@
 這是一套供 **ChatGPT + Codex + GitHub** 共用的 Dining Record 專案記憶文件。
 
 ## Baseline
-- Current version: **V4.0.3**，詳見 [Current State](docs/CURRENT_STATE.md)
+- Candidate version: **V4.0.4**（正式 V4.0.3），詳見 [Current State](docs/CURRENT_STATE.md)
 - Single-file HTML
 - Primary device: iPhone 16 Pro / Safari
 - Source of truth: [GitHub repository](https://github.com/aricktai/dining-fee-sharing)
@@ -44,7 +44,7 @@
 
 ## 回歸測試與 CI
 
-本機依 [Playwright 安裝說明](e2e/README.md) 準備環境後，執行 `npm run test:all`。GitHub 的 [Dining Regression CI](docs/CI.md) 在對 `main` 的 PR 和 `main` 更新時執行三套測試。
+本機依 [Playwright 安裝說明](e2e/README.md) 準備環境後，執行 `npm run test:all`。GitHub 的 [Dining Regression CI](docs/CI.md) 在對 `main` 的 PR 和 `main` 更新時執行前端回歸與[隔離 PostgreSQL 整合測試](db-tests/README.md)。
 
 ## 文件角色
 | 文件 | 主要用途 |

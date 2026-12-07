@@ -80,7 +80,7 @@ test('manual adjustment needs a reason and supports negative amounts', async ({ 
   });
 });
 
-test('cash settlement and cancellation only patch dining records', async ({ page, api }) => {
+test('cash settlement and cancellation send targeted RPCs without wallet writes', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
   await targetRecord(page).getByRole('button', { name: '現金', exact: true }).click();
@@ -88,11 +88,15 @@ test('cash settlement and cancellation only patch dining records', async ({ page
   await expect(targetRecord(page).locator('.transfer-methods')).toHaveCount(0);
   await answerDialogs(page, () => cancel(page), [true]);
   await expect(walletButton(page)).toBeEnabled();
-  expect(api.on('PATCH', recordsPath).map(({ body }) => body.settlement_status)).toEqual(['settled', 'unsettled']);
-  expect(api.on('PATCH', recordsPath)[1].body.transfers[0]).toMatchObject({
-    settled: false, settled_at: null, settlement_method: null,
-  });
-  expect(api.requests.filter(({ url }) => url.pathname.startsWith(rpcPath))).toHaveLength(0);
+  expect(api.on('PATCH', recordsPath)).toHaveLength(0);
+  const rpcCalls = api.requests.filter(({ url }) => url.pathname.startsWith(rpcPath));
+  expect(rpcCalls.map(({ url }) => url.pathname)).toEqual(Array(2).fill(rpcPath+'set_transfer_cash'));
+  expect(rpcCalls[0].body).toEqual({ p_dining_record_id:2,p_transfer_index:0,p_settled:true });
+  expect(rpcCalls[1].body).toEqual({ p_dining_record_id:2,p_transfer_index:0,p_settled:false,
+    p_expected_settled_at:expect.any(String) });
+  expect(api.data.records.find(r=>r.id===2).transfers[0]).toMatchObject({
+    settled:false,settled_at:null,settlement_method:null });
+  expect(api.data.wallets.A).toBe(150);
 });
 
 test('reversal targets the original wallet transaction and resettlement increments the reference cycle', async ({ page, api }) => {
@@ -110,6 +114,24 @@ test('reversal targets the original wallet transaction and resettlement incremen
   expect(api.on('POST', settlePath).map(({ body }) => body.p_reference_key)).toEqual([
     'wallet-settlement:2:0:A:S:20000:0', 'wallet-settlement:2:0:A:S:20000:1',
   ]);
+});
+
+test('wallet debit blocks deletion until an explicit reversal', async ({ page, api }) => {
+  await openApp(page);
+  await openHistory(page);
+  await answerDialogs(page, () => walletButton(page).click(), [true]);
+  await expect(targetRecord(page).locator('.settled-transfer')).toBeVisible();
+  const remove = () => targetRecord(page).getByRole('button', { name:/刪除此筆紀錄/ }).click();
+  const [message] = await answerDialogs(page,remove,[true]);
+  expect(message).toContain('請先取消相關結清');
+  expect(api.on('DELETE',recordsPath)).toHaveLength(0);
+  await answerDialogs(page, () => cancel(page), [true]);
+  await expect(walletButton(page)).toBeEnabled();
+  await answerDialogs(page,remove,[true]);
+  await expect(targetRecord(page)).toHaveCount(0);
+  expect(api.on('DELETE',recordsPath)).toHaveLength(1);
+  expect(api.data.wallets.A).toBe(150);
+  expect(api.data.transactions.filter(tx=>tx.type==='settlement'||tx.type==='reversal')).toHaveLength(2);
 });
 
 test('in-flight duplicate is suppressed and a failed wallet RPC enables retry', async ({ page, api }) => {

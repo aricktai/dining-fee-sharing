@@ -10,8 +10,14 @@ Windows Codex Local is the verified maintenance environment for this repository.
 - Run `node --test` and `node tests/verify-mutations.cjs` for application changes. Follow the [Playwright setup](../e2e/README.md) and run `npm run test:e2e` for browser changes. Use `npm run test:all` to run all three checks, and the [Test Plan](TEST_PLAN.md) for manual and isolated database checks.
 - Treat Vercel Preview as a separate deployment of the same frontend configuration. Follow the [shared Supabase scope](../AGENTS.md#141-shared-supabase-database) and [test data rules](../AGENTS.md#142-preview-and-test-data) for any database work.
 
+- Database regression uses the [disposable PostgreSQL suite](../db-tests/README.md) via `npm run test:db`. GitHub Actions can run it when local Docker is unavailable.
+
 ## Version and handoff
 
 For pull requests, verify the [Dining Regression CI](CI.md) `regression` check matches the latest PR commit. Report the run link and any failures or pending fork approval.
 
 [AGENTS.md](../AGENTS.md#5-versioning-rule) defines when the website version changes. Use the [handoff format](CHATGPT_HANDOFF.md) to report validation, the PR, Preview status, and any user acceptance still needed.
+
+## V4.0.4 候選版本
+
+V4.0.4 修改結清或錢包時，一同檢查舊 client 寫入、ledger identity 與方案 A。正式預檢與套用 SQL 都需要另外授權。

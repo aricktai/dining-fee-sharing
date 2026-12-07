@@ -1,7 +1,7 @@
 # Current State
 
 ## Version
-**V4.0.3**
+**V4.0.4** (candidate, production remains V4.0.3)
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
@@ -49,6 +49,8 @@ V4.0.3 修正歷史成員搜尋誤匹配，以及窄螢幕上的長餐廳名稱�
 
 Phase 2C 的 [Dining Regression CI](CI.md) 使用標準 GitHub-hosted Linux runner 執行三套既有回歸測試。`regression` check 供 PR 驗證與後續設定 Required Status Checks。
 
+Phase 2D 以[隔離 PostgreSQL 17.11](../db-tests/README.md) 驗證三份原始 migrations、錢包 RPC、並行與 rollback。首次 CI 共 92 項，78 PASS、14 FAIL，確認現金快照覆寫、撤銷來源、reference 碰撞、RPC 輸入與 NULL claim 問題。草稿 PR 保留阻擋合併的測試；刪除已結清紀錄需確認產品規則。Dining RLS baseline 依文件建立，正式 Supabase 與 Research 環境未納入。
+
 ## Version Sequence
 版本分類及純文件維護規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
 
@@ -67,3 +69,11 @@ Phase 2C 的 [Dining Regression CI](CI.md) 使用標準 GitHub-hosted Linux runn
 
 ## Deployment Requirement
 錢包功能依賴 `supabase/migrations/20260922000000_v4_wallets.sql` 所定義的 tables 和 RPC。正式環境的套用狀態需另行核對。若目標環境缺少 migration，依 [共用資料庫與授權規則](../AGENTS.md#141-shared-supabase-database) 處理。
+
+## V4.0.4 候選版本
+
+候選 V4.0.4 將現金、錢包結清及取消交由 database RPC；舊版直接改寫 transfers 會被拒。刪除有未撤銷錢包扣款的紀錄前須完成撤銷。正式 migration 待授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。
+
+### 正式預檢後的 V4.0.4 補修
+
+本機候選差異已收斂 Dining 表權限，並新增管理者限定的歷史人工補償關聯。正式預檢、執行與 Auth 相容性仍待各自核對及授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。

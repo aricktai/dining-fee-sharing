@@ -46,3 +46,7 @@ GitHub 的 [Dining Regression CI](../docs/CI.md) 用相同的三個 Playwright p
 | 375px 顯示 999,999,999.99 的合成錢包餘額 | 金額右側超出小卡約 10px | 小卡保留金額所需最小寬度，由外層重新換行 |
 
 Playwright 將網路負向驗證的預期失敗計入符合預期的案例。交付報告另列一般通過、預期失敗和非預期失敗。
+
+## V4.0.4 候選版本
+
+V4.0.4 wallet mock 使用現金結清 RPC；測試仍驗證未產生錢包異動與 UI 切換，並確認目標 payload、重新讀取和刪除保護。所有 browser network isolation 規則維持。

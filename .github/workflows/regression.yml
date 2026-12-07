@@ -24,6 +24,20 @@ jobs:
     name: regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+        env:
+          POSTGRES_DB: dining_phase2d
+          POSTGRES_USER: dining_phase2d
+          POSTGRES_PASSWORD: dining-phase2d-synthetic-only
+          DINING_DB_INSTANCE: ${{ github.run_id }}-${{ github.run_attempt }}
+        options: >-
+          --tmpfs /var/lib/postgresql/data
+          --health-cmd "pg_isready -h 127.0.0.1 -U dining_phase2d -d dining_phase2d"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - name: Check out the tested revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,12 +89,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: PostgreSQL Integration Testing
+        id: database
+        env:
+          DINING_DB_CONTAINER: ${{ job.services.postgres.id }}
+          DINING_DB_INSTANCE: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: npm run test:db
+
       - name: Summarize regression stages
         if: ${{ !cancelled() }}
         env:
           NODE_RESULT: ${{ steps.node_regression.outcome }}
           MUTATION_RESULT: ${{ steps.mutation.outcome }}
           PLAYWRIGHT_RESULT: ${{ steps.playwright.outcome }}
+          DATABASE_RESULT: ${{ steps.database.outcome }}
         run: |
           {
             printf '### Regression stages\n\n'
@@ -88,4 +110,5 @@ jobs:
             printf '| Node.js Regression | %s |\n' "${NODE_RESULT:-skipped}"
             printf '| Mutation Testing | %s |\n' "${MUTATION_RESULT:-skipped}"
             printf '| Playwright Browser Tests | %s |\n' "${PLAYWRIGHT_RESULT:-skipped}"
+            printf '| PostgreSQL Integration Testing | %s |\n' "${DATABASE_RESULT:-skipped}"
           } >> "$GITHUB_STEP_SUMMARY"
