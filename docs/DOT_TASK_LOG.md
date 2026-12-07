@@ -2,6 +2,12 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-08（台灣時間）｜V4.0.4 已正式發布
+
+- [PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) 合併提交 `af92d4df0ea562b5b8f3b20e97e604af688d5f88`；合併前 [CI #53](https://github.com/aricktai/dining-fee-sharing/actions/runs/47873794457) 完整通過。
+- 正式 Migration、共用登入綁定與單筆稽核關聯已核對；錢包及帳本未因補登變動。Vercel 已在同一提交正式部署，兩個正式公開網頁均讀回 V4.0.4。未在正式站寫入交易做測試。
+- [發布證據](https://github.com/aricktai/dining-fee-sharing/blob/0bb56388e7e20fb4e033d552c6d4260026731e30/docs/V4.0.4_RELEASE_READINESS.md)。V4.1 [PR #16](https://github.com/aricktai/dining-fee-sharing/pull/16) 仍是 Draft，不包含在本次發布。
+
 ## 2026-12-07（台灣時間）｜V4.0.4 正式共用帳號相容性通過
 
 - 已審查一次性本機工具，使用者私下操作正式 Auth 並回報 `compatible: true`；不需再驗證相同帳號。這是正式身分相容性證據，不代表新版資料庫已綁定或發布。
