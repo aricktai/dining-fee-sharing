@@ -1,7 +1,7 @@
 # Current State
 
 ## Version
-**V4.1** (candidate, production V4.0.4)
+**V4.1**（正式）
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
@@ -78,9 +78,16 @@ V4.0.4 將現金、錢包結清及取消交由 database RPC。舊版直接改寫
 
 V4.0.4 收斂 Dining 表權限，並新增管理者限定的歷史人工補償關聯。V4.1 不含 SQL 變更。見 [V4.0.4 發布計畫](V4.0.4_ROLLOUT.md)。
 
-## V4.1 候選版本
+## V4.1 已發布功能
 
 - 歷史以「錢包管理」取代內頁的「今日」，沿用登入；頁首「今日用餐」仍可返回。
 - 首頁錢包摘要隱藏 P 的卡片，P 仍可在錢包管理中操作。
 - 今日待付款可用受保護的 RPC 結清。解鎖後刷新並定位，須再操作一次。
 - 新建平均分攤的基本份額向下取整，尾差由 A 承擔，原始總餐費及實付照原值儲存。
+
+## 開發候選
+
+- **V4.2** 共用常用地點。見 [Draft PR #17](https://github.com/aricktai/dining-fee-sharing/pull/17)。
+- **V4.3** 歷史紀錄分頁與編輯。見 [Draft PR #18](https://github.com/aricktai/dining-fee-sharing/pull/18)。
+
+兩個候選各自以 V4.1 為基準。發布順序、模擬整合結果與 CI 見 [Dot 任務紀錄](DOT_TASK_LOG.md)。

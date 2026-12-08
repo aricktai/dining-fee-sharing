@@ -2,6 +2,20 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-08（台灣時間）｜V4.2 與 V4.3 發布前交接
+
+| 基準或候選 | 核對的 HEAD | 同一提交的 Dining Regression CI |
+| --- | --- | --- |
+| `main`／V4.1 | `4fcf0aaecb53fb0b872d0de673f296a7652b7217` | [#60 通過](https://github.com/aricktai/dining-fee-sharing/actions/runs/47971621526) |
+| [Draft PR #17](https://github.com/aricktai/dining-fee-sharing/pull/17)／V4.2 | `94df95f2d030746de5eaae72d91f9e171a5276b9` | [#61 通過](https://github.com/aricktai/dining-fee-sharing/actions/runs/47978823329) |
+| [Draft PR #18](https://github.com/aricktai/dining-fee-sharing/pull/18)／V4.3 | `a25773db2e3fe1ee09b61bbe8484adedc571658d` | [#62 通過](https://github.com/aricktai/dining-fee-sharing/actions/runs/47993018822) |
+| [Draft PR #15](https://github.com/aricktai/dining-fee-sharing/pull/15)／歷史交接 | `3c2830db5ea94d9f6397f737ea3909185f66da40` | [歷史 CI #57 通過](https://github.com/aricktai/dining-fee-sharing/actions/runs/47876075748) |
+
+- #17 和 #18 各自以目前的 V4.1 為共同基準。離線使用 `git merge-tree` 模擬整合，結束碼為 1，有 10 個衝突路徑。包括 `index.html`、`e2e/helpers/mock-api.cjs`、`db-tests/run.cjs`、`db-tests/cases/concurrency.cjs` 及六個文件 `AGENTS.md`、`README.md`、`docs/CHANGELOG.md`、`docs/CURRENT_STATE.md`、`docs/DOT_TASK_LOG.md`、`docs/PROJECT_CONTEXT.md`。兩個候選分支均保持原狀，#15 留作歷史交接。
+- 建議先發布 V4.2。先評審 `20261208000000_v42_shared_favorites.sql` 的公開名稱讀取、新增限制及群組改刪權限。本次比對未發現 #17 對目前主線的整合阻擋。V4.2 真正進入 `main` 後，讓 #18 同步該提交並整合兩套功能及測試，接續評審 `20261209000000_v43_history_edit.sql`。以更新後的候選重跑 Node.js、Mutation、Playwright、隔離 PostgreSQL 四階段 CI。
+- V4.2 前端可先獨立回退，保留新增的資料庫物件及已儲存的地點。共用清單暫不可用時，手動輸入餐廳及記餐仍可用。V4.3 若退回舊前端，保留伺服器端版本檢查，暫停舊前端對已重算紀錄的結清，直到相容前端恢復。避免重放舊 migration 或放開直接更新權限。
+- 候選 CI 沿用表中同一提交的證據，本輪未重跑。兩功能合併後的 CI、正式資料 API 與群組授權驗收尚未執行。實機 Safari 如需驗收，使用隔離資料。本次未存取正式 Supabase、共用正式後端的 Preview 或 Research。正式 migration、合併及發布均待獨立核准。
+
 ## 2026-12-08（台灣時間）｜V4.1 Draft 同步正式 V4.0.4
 
 - 基準為已合併 #13 的 main `af92d4df0ea562b5b8f3b20e97e604af688d5f88`。[主線 CI #54](https://github.com/aricktai/dining-fee-sharing/actions/runs/47874712018) 是 V4.0.4 的證據。V4.1 同步前 `a719cb275256f673c362903f7ced6b6e44986cdb` 的結果另見 [CI #38](https://github.com/aricktai/dining-fee-sharing/actions/runs/47769852963)。
