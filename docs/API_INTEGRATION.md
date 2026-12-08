@@ -1,5 +1,10 @@
 # API Integration
 
+## V4.2 共用地點
+
+- 公開讀取 `GET /rest/v1/dining_shared_favorites?select=name&order=name.asc`。公開新增使用 `dining_add_favorite(p_name)`。這兩項使用公開 key，避免過期的歷史 session 阻擋公開操作。
+- `dining_rename_favorite(p_current,p_name)` 與 `dining_delete_favorite(p_current)` 要求既有 Dining 登入，由資料庫核對成員。客戶端只送名稱。見 [公開新增與發布邊界](DOT_TASK_LOG.md#v42-共用常用地點)。
+
 ## Supabase
 
 共用專案的維護範圍與正式 migration 授權見 [AGENTS.md](../AGENTS.md#141-shared-supabase-database)。

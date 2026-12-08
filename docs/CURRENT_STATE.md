@@ -1,7 +1,9 @@
 # Current State
 
 ## Version
-**V4.1** (candidate, production V4.0.4)
+**V4.2** (candidate, production V4.1)
+
+V4.2 候選新增共用常用地點。共用清單失敗時仍可手動記餐。本機個人地點保留，須逐筆點選才共享名稱。見 [V4.2 交接與發布檢查](DOT_TASK_LOG.md#v42-共用常用地點)。
 
 ## Implemented Baseline
 - [x] A/S/E/J/P

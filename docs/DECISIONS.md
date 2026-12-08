@@ -13,7 +13,7 @@
 僅作為地圖/導航連結。
 
 ## D-005 Favorites
-目前使用 localStorage，不增加 Supabase table。
+V4.2 採 Dining 專用共用名稱清單。既有 localStorage 個人地點留在原裝置，只有明確點選加入共用才上傳名稱。
 
 ## D-006 Individual Split
 選擇個別金額即代表可能不平均，因此欄位保持空白。
