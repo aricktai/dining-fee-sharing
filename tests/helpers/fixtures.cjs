@@ -1,6 +1,11 @@
 'use strict';
 
-const historyRoute = '/rest/v1/dining_records?select=*&order=record_date.desc,meal_time.desc,created_at.desc';
+const historyRoute = '/rest/v1/dining_records?select=*&order=id.desc&limit=200';
+function historyResponses(...items) {
+  const rows = items.sort((a,b)=>b.id-a.id);
+  return [{ method:'GET',route:historyRoute,body:rows },
+    ...(rows.length?[{method:'GET',route:historyRoute+'&id=lt.'+rows.at(-1).id,body:[]}]:[])];
+}
 const walletsRoute = '/rest/v1/wallets?select=person,balance,updated_at&order=person';
 const settleRoute = '/rest/v1/rpc/settle_transfer_with_wallet';
 const reversalRoute = '/rest/v1/rpc/reverse_wallet_settlement';
@@ -29,5 +34,5 @@ function todayRoute(app) {
 
 module.exports = {
   historyRoute, walletsRoute, settleRoute, reversalRoute, changeRoute, recordId, timestamp,
-  transfer, record, todayRoute,
+  transfer, record, todayRoute, historyResponses,
 };

@@ -1,5 +1,7 @@
 # Release Checklist
 
+V4.3 歷史編輯與結清修訂號的分階段切換，見 [V4.3 發布順序與回退](V4.3_ROLLOUT.md)。
+
 ## Version
 - [ ] 確認目前版本及變更規模。
 - [ ] 依 [版本規則](../AGENTS.md#5-versioning-rule) 核對目標版本。純文件維護沿用目前網站版本。
