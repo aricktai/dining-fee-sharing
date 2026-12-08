@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#111827"><title>外出用餐紀錄 V4.1</title><style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111827;background:#f3f4f6}*{box-sizing:border-box}body{margin:0;padding:14px;max-width:760px;margin:auto}h1{font-size:24px;margin:6px 0 14px;white-space:nowrap}.version{font-size:.58em;color:#6b7280;font-weight:500}.card{background:#fff;border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 2px 10px #0001}label{display:block;font-weight:700;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff}button{border:0;border-radius:10px;padding:10px 13px;background:#e5e7eb;color:#111827;font-weight:700}button.primary{background:#111827;color:#fff}.danger{background:#fee2e2}.small{font-size:13px;color:#6b7280}.location-head{display:flex;align-items:center;justify-content:space-between}.icon-btn{width:42px;height:38px;padding:0;border-radius:10px;font-size:20px;flex:0 0 42px}.favorite-list{margin-top:8px}.favorite-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.favorite-item .name{flex:1}.favorite-item button{padding:7px 9px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.date-time-row,.amount-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.date-time-row>div,.amount-row>div{min-width:0}.date-time-row input[type="date"],.date-time-row input[type="time"]{display:block;width:100%;min-width:0;height:43px;min-height:43px;margin:0;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff;font:inherit;font-size:16px;line-height:20px;box-sizing:border-box;-webkit-appearance:none;appearance:none} .date-time-row input[type="date"]::-webkit-date-and-time-value{height:20px;text-align:left} .date-time-row input[type="date"]::-webkit-calendar-picker-indicator,.date-time-row input[type="time"]::-webkit-calendar-picker-indicator{margin:0;padding:0}.people{display:flex;gap:8px;flex-wrap:wrap}.person{min-width:54px;border:2px solid #d1d5db;background:#fff}.person.selected{background:#111827;color:#fff;border-color:#111827}.mode button.active{background:#111827;color:#fff}.individual-head,.individual-row{display:grid;grid-template-columns:26px minmax(0,1.25fr) minmax(68px,.8fr) minmax(76px,.9fr);gap:6px;align-items:center}.individual-head{margin-top:10px;font-size:12px;color:#6b7280;font-weight:700}.individual-row{margin:5px 0}.individual-row input{min-width:0;padding:9px}.calculated-amount{min-width:0;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.status{padding:9px 11px;border-radius:9px;background:#f3f4f6;margin-top:8px}.ok{background:#ecfdf5;color:#065f46}.err{background:#fef2f2;color:#991b1b}.record{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.record b{font-size:16px}.record>b:first-child{overflow-wrap:anywhere}.money{font-variant-numeric:tabular-nums}.hidden{display:none!important}hr{border:0;border-top:1px solid #e5e7eb;margin:14px 0}.tag{display:inline-block;background:#eef2ff;border-radius:99px;padding:3px 8px;margin:2px;font-size:13px}.settlement-status{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:99px;background:#f3f4f6;font-size:13px;font-weight:700}.pending-summary{margin-top:7px;color:#991b1b}.history-filter{display:flex;gap:6px;margin-top:10px}.history-filter button{min-height:44px;flex:1}.history-filter button.active{background:#111827;color:#fff}.transfer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f3f4f6}.transfer-main{min-width:0;overflow-wrap:anywhere}.settled-transfer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.settled-transfer .settlement-btn{min-height:36px;padding:6px 9px;font-size:13px;font-weight:600;color:#6b7280;background:transparent;text-decoration:underline}.transfer-methods{display:flex;gap:6px;flex-wrap:wrap}.transfer-methods button{min-height:44px}.wallet-summary-card{padding:11px 12px}.wallet-summary-card h2{font-size:17px;margin:0}.wallet-summary-card .location-head{gap:10px;flex-wrap:wrap}.wallet-summary-card .location-head button{min-height:44px}.wallet-summary{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wallet-chip{flex:1 1 92px;min-width:min-content;background:#f9fafb;border-radius:9px;padding:6px 8px;text-align:center}.wallet-negative{color:#b91c1c}.wallet-person{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.wallet-balance{font-size:20px;font-weight:800}.wallet-history-item{padding:9px 0;border-bottom:1px solid #eee}.wallet-history-amount{font-weight:800}.wallet-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.wallet-actions button{min-height:44px}.busy{opacity:.65;pointer-events:none}@media(max-width:430px){.wallet-chip{flex-basis:82px}}</style></head><body>
-<h1>🍽️ 外出用餐紀錄 <span class="version">V4.1</span></h1>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#111827"><title>外出用餐紀錄 V4.3</title><style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111827;background:#f3f4f6}*{box-sizing:border-box}body{margin:0;padding:14px;max-width:760px;margin:auto}h1{font-size:24px;margin:6px 0 14px;white-space:nowrap}.version{font-size:.58em;color:#6b7280;font-weight:500}.card{background:#fff;border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 2px 10px #0001}label{display:block;font-weight:700;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff}button{border:0;border-radius:10px;padding:10px 13px;background:#e5e7eb;color:#111827;font-weight:700}button.primary{background:#111827;color:#fff}.danger{background:#fee2e2}.small{font-size:13px;color:#6b7280}.location-head{display:flex;align-items:center;justify-content:space-between}.icon-btn{width:42px;height:38px;padding:0;border-radius:10px;font-size:20px;flex:0 0 42px}.favorite-list{margin-top:8px}.favorite-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.favorite-item .name{flex:1}.favorite-item button{padding:7px 9px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.date-time-row,.amount-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.date-time-row>div,.amount-row>div{min-width:0}.date-time-row input[type="date"],.date-time-row input[type="time"]{display:block;width:100%;min-width:0;height:43px;min-height:43px;margin:0;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff;font:inherit;font-size:16px;line-height:20px;box-sizing:border-box;-webkit-appearance:none;appearance:none} .date-time-row input[type="date"]::-webkit-date-and-time-value{height:20px;text-align:left} .date-time-row input[type="date"]::-webkit-calendar-picker-indicator,.date-time-row input[type="time"]::-webkit-calendar-picker-indicator{margin:0;padding:0}.people{display:flex;gap:8px;flex-wrap:wrap}.person{min-width:54px;border:2px solid #d1d5db;background:#fff}.person.selected{background:#111827;color:#fff;border-color:#111827}.mode button.active{background:#111827;color:#fff}.individual-head,.individual-row{display:grid;grid-template-columns:26px minmax(0,1.25fr) minmax(68px,.8fr) minmax(76px,.9fr);gap:6px;align-items:center}.individual-head{margin-top:10px;font-size:12px;color:#6b7280;font-weight:700}.individual-row{margin:5px 0}.individual-row input{min-width:0;padding:9px}.calculated-amount{min-width:0;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.status{padding:9px 11px;border-radius:9px;background:#f3f4f6;margin-top:8px}.ok{background:#ecfdf5;color:#065f46}.err{background:#fef2f2;color:#991b1b}.record{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.record b{font-size:16px}.record>b:first-child{overflow-wrap:anywhere}.money{font-variant-numeric:tabular-nums}.hidden{display:none!important}hr{border:0;border-top:1px solid #e5e7eb;margin:14px 0}.tag{display:inline-block;background:#eef2ff;border-radius:99px;padding:3px 8px;margin:2px;font-size:13px}.settlement-status{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:99px;background:#f3f4f6;font-size:13px;font-weight:700}.pending-summary{margin-top:7px;color:#991b1b}.history-filter{display:flex;gap:6px;margin-top:10px}.history-filter button{min-height:44px;flex:1}.history-filter button.active{background:#111827;color:#fff}.transfer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f3f4f6}.transfer-main{min-width:0;overflow-wrap:anywhere}.settled-transfer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.settled-transfer .settlement-btn{min-height:36px;padding:6px 9px;font-size:13px;font-weight:600;color:#6b7280;background:transparent;text-decoration:underline}.transfer-methods{display:flex;gap:6px;flex-wrap:wrap}.transfer-methods button{min-height:44px}.wallet-summary-card{padding:11px 12px}.wallet-summary-card h2{font-size:17px;margin:0}.wallet-summary-card .location-head{gap:10px;flex-wrap:wrap}.wallet-summary-card .location-head button{min-height:44px}.wallet-summary{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wallet-chip{flex:1 1 92px;min-width:min-content;background:#f9fafb;border-radius:9px;padding:6px 8px;text-align:center}.wallet-negative{color:#b91c1c}.wallet-person{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.wallet-balance{font-size:20px;font-weight:800}.wallet-history-item{padding:9px 0;border-bottom:1px solid #eee}.wallet-history-amount{font-weight:800}.wallet-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.wallet-actions button{min-height:44px}.busy{opacity:.65;pointer-events:none}@media(max-width:430px){.wallet-chip{flex-basis:82px}}#historyEditor textarea{display:block;width:100%;font:inherit}.history-member{display:flex;gap:8px;flex-wrap:wrap}.history-member input[type=checkbox],#historyFinance{width:auto}#historyMore{min-height:44px;margin:8px 0}</style></head><body>
+<h1>🍽️ 外出用餐紀錄 <span class="version">V4.3</span></h1>
 <div class="card"><div class="row"><button class="primary" onclick="showToday()">📅 今日用餐</button><button onclick="unlockHistory()">🔐 歷史紀錄</button></div><div id="cloudStatus" class="status">尚未連線雲端</div></div>
 <section id="todaySection"><div class="card"><h2>新增今日用餐</h2><div class="date-time-row"><div><label>日期</label><input id="date" type="date"></div><div><label>時間</label><input id="time" type="time"></div></div><div class="location-head"><label style="margin:10px 0 5px">餐廳</label><button class="icon-btn" type="button" title="常用地點" aria-label="常用地點" onclick="toggleFavorites()">⭐</button></div><input id="restaurant" placeholder="例如：鼎泰豐"><div class="row" style="margin-top:8px"><button onclick="getLocation()">📍 取得目前位置</button><button id="nearbySearchButton" onclick="nearbyRestaurants()">🔎 搜尋附近餐廳</button></div><div id="locationStatus" class="small"></div><div id="favoriteArea" class="favorite-list hidden"></div><div id="nearby"></div><label>用餐人員</label><div id="people" class="people"></div><div class="small">點選加入本次用餐的人。</div><div class="amount-row"><div><label>總餐費</label><input id="total" type="number" min="0" step="1" inputmode="decimal" placeholder="例如：1200"></div><div><label>小菜</label><input id="sideDishTotal" type="number" min="0" step="1" inputmode="decimal" placeholder="例如：200"></div></div><div class="small">總餐費已包含小菜，請勿重複加總。</div><label>分攤方式</label><div class="row mode" id="splitMode"><button data-v="average" class="active" onclick="setSplit('average')">平均分攤</button><button data-v="individual" onclick="setSplit('individual')">個別金額</button></div><div id="owedArea"></div><label>付款方式</label><div class="row mode"><button id="singleBtn" class="active" onclick="setPay('single')">單一付款人</button><button id="multiBtn" onclick="setPay('multi')">多人付款</button></div><div id="paidArea"></div><div id="result" class="card" style="background:#f9fafb"></div><button class="primary" style="width:100%" onclick="saveRecord()">☁️ 儲存今日紀錄</button></div><div class="card wallet-summary-card" id="walletSummaryCard"><div class="location-head"><h2>💰 錢包</h2><button type="button" onclick="openWalletManager()">錢包管理</button></div><div id="walletSummary" class="wallet-summary"><div class="small">載入中…</div></div></div><div class="card"><h2>📅 今日紀錄</h2><div id="todayRecords"><div class="small">載入中…</div></div></div></section>
 <section id="walletSection" class="hidden"><div class="card"><div class="row"><button onclick="showToday()">📅 今日</button><button onclick="unlockWallet()">🔐 登入管理</button></div><h2>💰 錢包管理</h2><p class="small">每人錢包獨立；允許負餘額。交易操作需先登入。</p><div id="walletManager"></div></div><div class="card"><h2 id="walletHistoryTitle">交易明細</h2><div id="walletHistory" class="small">請選擇成員查看最近 50 筆交易。</div></div></section>
-<section id="historySection" class="hidden"><div class="card"><div class="row"><button type="button" onclick="unlockWallet()">錢包管理</button><button class="danger" onclick="lockHistory()">🔒 鎖定歷史</button></div><label>搜尋歷史紀錄</label><input id="historySearch" placeholder="日期、餐廳、人員…" oninput="renderHistory()"><div class="history-filter" role="group" aria-label="結清狀態篩選"><button class="active" data-filter="all" onclick="setHistoryFilter('all')">全部</button><button data-filter="pending" onclick="setHistoryFilter('pending')">待結清</button><button data-filter="completed" onclick="setHistoryFilter('completed')">已結清</button></div></div><div class="card"><h2>📚 歷史紀錄</h2><div id="historyRecords"></div></div></section><footer>V4.1 · GitHub Pages + Supabase</footer>
+<section id="historySection" class="hidden"><div class="card"><div class="row"><button type="button" onclick="unlockWallet()">錢包管理</button><button class="danger" onclick="lockHistory()">🔒 鎖定歷史</button></div><label>搜尋歷史紀錄</label><input id="historySearch" placeholder="日期、餐廳、人員…" oninput="renderHistory()"><div class="history-filter" role="group" aria-label="結清狀態篩選"><button class="active" data-filter="all" onclick="setHistoryFilter('all')">全部</button><button data-filter="pending" onclick="setHistoryFilter('pending')">待結清</button><button data-filter="completed" onclick="setHistoryFilter('completed')">已結清</button></div></div><section id="historyEditor" class="card hidden" aria-labelledby="historyEditTitle"><h2 id="historyEditTitle">編輯歷史紀錄</h2><form id="historyEditForm" onsubmit="event.preventDefault();submitHistoryEdit()"><label for="historyRestaurant">餐廳名稱</label><input id="historyRestaurant" maxlength="200" required><label for="historyNote">備註</label><textarea id="historyNote" maxlength="500" rows="3"></textarea><label id="historyFinanceOption"><input type="checkbox" id="historyFinance" onchange="toggleHistoryFinance()"> 編輯餐費、用餐人員與分攤</label><p id="historyFinanceLocked" class="small">這筆紀錄只可編輯名稱與備註。財務編輯須能確認從未結清。</p><fieldset id="historyFinanceFields" class="hidden" disabled><legend>餐費與分攤</legend><div class="amount-row"><div><label for="historyTotal">總餐費</label><input id="historyTotal" type="number" min="0" step="0.01" inputmode="decimal" required></div><div><label for="historySide">小菜</label><input id="historySide" type="number" min="0" step="0.01" inputmode="decimal" required></div></div><label for="historySplit">分攤方式</label><select id="historySplit" onchange="updateHistoryEditFields()"><option value="average">平均分攤</option><option value="individual">個別金額</option></select><label for="historyPay">付款方式</label><select id="historyPay" onchange="updateHistoryEditFields()"><option value="single">單一付款人</option><option value="multi">多人付款</option></select><div id="historySinglePayer"><label for="historyPayer">本筆代墊成員</label><select id="historyPayer"></select></div><div id="historyMemberFields"></div></fieldset><p id="historyEditStatus" role="status" aria-live="polite"></p><div class="row"><button id="historyEditSubmit" type="submit" class="primary">儲存修改</button><button type="button" onclick="closeHistoryEdit()">取消編輯</button></div></form></section><div class="card"><h2>📚 歷史紀錄</h2><div id="historyRecords"></div></div></section><footer>V4.3 · GitHub Pages + Supabase</footer>
 <div id="modal" class="hidden"><div><h2 id="loginTitle">🔐 解鎖歷史紀錄</h2><p id="loginDescription" class="small">輸入群組密碼。解鎖後，本次瀏覽期間不需重複輸入。</p><input id="historyPassword" type="password" placeholder="群組密碼" autocomplete="current-password"><div class="row" style="margin-top:12px"><button onclick="closeModal()">取消</button><button id="loginSubmit" class="primary" onclick="doHistoryLogin()">解鎖</button></div><div id="loginMsg" class="small" style="margin-top:8px"></div></div></div>
 <script>
 // ===== ① Supabase 設定：完成 Supabase 後只修改這 3 個值 =====
@@ -133,9 +133,10 @@ function outsideAverageRemainder(record){
   const value=record.owed?.A,amount=typeof value==='number'||typeof value==='string'?Number(value):0;
   return Number.isFinite(amount)&&amount>0?amount:0;
 }
-function recordText(r,allowDelete=false,source='history'){const people=(Array.isArray(r.participants)?r.participants:[]).join('、'),transfers=Array.isArray(r.transfers)?r.transfers:[],status=deriveSettlementStatus(transfers),sideDish=Number(r.side_dish_total||0),pending=transfers.filter(t=>t?.settled===false).map(t=>`${esc(t.from)} → ${esc(t.to)} ${money(t.amount)}`).join('；'),canSettle=(allowDelete||source==='today')&&transfers.length>0,remainder=outsideAverageRemainder(r);return `<div class="record" data-record-id="${Number(r.id)}" tabindex="-1"><b>${esc(r.restaurant||'未填餐廳')}</b>　<span class="small">${esc(r.record_date)} ${esc(r.meal_time||'')}</span><br><span class="tag">${esc(people)}</span> <span class="tag">${r.split_mode==='average'?'平均':'個別'}</span> <span class="tag">${r.pay_mode==='single'?'單一付款':'多人付款'}</span><br>總餐費：<b>${money(r.total)}</b>　小菜：<b>${money(sideDish)}</b><br>${remainder?`<div class="small">A 承擔尾差：${money(remainder)}</div>`:''}<span class="settlement-status">${settlementLabel(status)}</span>${pending?`<div class="small pending-summary">待付款：${pending}</div>`:''}${transfers.length?`<hr><div class="small">轉帳結算</div>${transferRows(r,canSettle,source)}`:''}${allowDelete?`<hr><button class="danger" onclick="deleteRecord(${Number(r.id)})">🗑️ 刪除此筆紀錄</button>`:''}</div>`}
+function recordText(r,allowDelete=false,source='history'){const people=(Array.isArray(r.participants)?r.participants:[]).join('、'),transfers=Array.isArray(r.transfers)?r.transfers:[],status=deriveSettlementStatus(transfers),sideDish=Number(r.side_dish_total||0),pending=transfers.filter(t=>t?.settled===false).map(t=>`${esc(t.from)} → ${esc(t.to)} ${money(t.amount)}`).join('；'),canSettle=(allowDelete||source==='today')&&transfers.length>0,remainder=outsideAverageRemainder(r);return `<div class="record" data-record-id="${Number(r.id)}" tabindex="-1"><b>${esc(r.restaurant||'未填餐廳')}</b>　<span class="small">${esc(r.record_date)} ${esc(r.meal_time||'')}</span><br><span class="tag">${esc(people)}</span> <span class="tag">${r.split_mode==='average'?'平均':'個別'}</span> <span class="tag">${r.pay_mode==='single'?'單一付款':'多人付款'}</span><br>總餐費：<b>${money(r.total)}</b>　小菜：<b>${money(sideDish)}</b><br>${remainder?`<div class="small">A 承擔尾差：${money(remainder)}</div>`:''}<span class="settlement-status">${settlementLabel(status)}</span>${pending?`<div class="small pending-summary">待付款：${pending}</div>`:''}${transfers.length?`<hr><div class="small">轉帳結算</div>${transferRows(r,canSettle,source)}`:''}${allowDelete&&Number.isSafeInteger(r.history_revision)?`<hr><button type="button" onclick="openHistoryEdit(${Number(r.id)})">編輯紀錄</button>`:''}${allowDelete?`<hr><button class="danger" onclick="deleteRecord(${Number(r.id)})">🗑️ 刪除此筆紀錄</button>`:''}</div>`}
 function renderRecords(a,e,allowDelete=false,source='history'){e.innerHTML=a.length?a.map(r=>recordText(r,allowDelete,source)).join(''):'<div class="small">目前沒有紀錄。</div>'}
 function walletOperationError(error){
+  if(error.message==='DINING_SETTLEMENT_STALE')return '餐費已更新，請重新讀取並確認結清金額。';
   const known=error.status>=400&&error.status<500&&error.status!==408;
   return (known?'操作遭拒，請確認最新狀態。':'操作結果待確認，請確認最新狀態後再試。')+'\n'+error.message;
 }
@@ -165,6 +166,7 @@ function settlementTransfer(target){
   const records=source==='today'?todayMeals:history;
   if(source==='history'&&!requireWalletAuth())return null;
   const transfer=records.find(record=>Number(record.id)===Number(id))?.transfers?.[index];
+  target.revision=records.find(record=>Number(record.id)===Number(id))?.settlement_revision??0;
   if(!transfer||transfer.settled===true||(source==='today'&&transfer.settled!==false))return null;
   if(source==='today'&&!sessionStorage.getItem('history_access_token')){
     requestTodaySettlementLogin(target);
@@ -205,7 +207,7 @@ async function runSettlementAction(name,payload,button,changesWallet,target=null
 async function settleTransferCash(id,index,button,source='history'){
   const target={id,index,source,kind:'cash'};
   if(!settlementTransfer(target))return;
-  await runSettlementAction('set_transfer_cash',{p_dining_record_id:Number(id),p_transfer_index:index,p_settled:true},button,false,target);
+  await runSettlementAction(target.revision>0?'dining_cash_at_revision':'set_transfer_cash',{p_dining_record_id:Number(id),p_transfer_index:index,p_settled:true,...(target.revision>0?{p_revision:target.revision}:{})},button,false,target);
 }
 async function settleTransferWallet(id,index,button,source='history'){
   const target={id,index,source,kind:'wallet'};
@@ -213,23 +215,26 @@ async function settleTransferWallet(id,index,button,source='history'){
   if(!t)return;
   const balance=Number(wallets[t.from]||0),after=(cents(balance)-cents(t.amount))/100;
   if(!confirm(`${t.from} 目前錢包餘額：${money(balance)}\n本次扣款：${money(t.amount)}\n扣款後餘額：${money(after)}${after<0?'\n\n提醒：扣款後錢包餘額將為負數，但仍可結清。':''}\n\n確認以 ${t.from} 錢包結清？`))return;
-  await runSettlementAction('settle_transfer_with_wallet',{
+  await runSettlementAction(target.revision>0?'dining_wallet_at_revision':'settle_transfer_with_wallet',{
+    ...(target.revision>0?{p_revision:target.revision,p_reverse:false}:{}),
     p_dining_record_id:Number(id),p_transfer_index:index,
     p_reference_key:`wallet-settlement:${id}:${index}:${t.from}:${t.to}:${cents(t.amount)}:${Number(t.wallet_cycle||0)}`,
   },button,true,target);
 }
 async function unsetTransferSettlement(id,index,button){
   if(walletBusy||!requireWalletAuth())return;
-  const t=history.find(r=>Number(r.id)===Number(id))?.transfers?.[index];
+  const record=history.find(r=>Number(r.id)===Number(id));
+  const t=record?.transfers?.[index];
   if(!t)return;
   const wallet=t.settlement_method==='wallet';
   if(!confirm(wallet?'取消後會建立 reversal 並將扣款加回錢包。確定繼續？':'確定取消此筆現金結清？'))return;
-  const target={p_dining_record_id:Number(id),p_transfer_index:index};
+  const revision=record.settlement_revision??0;
+  const target={p_dining_record_id:Number(id),p_transfer_index:index,...(revision>0?{p_revision:revision}:{})};
   if(wallet){
     if(!t.wallet_transaction_id)return alert('缺少 wallet transaction reference');
-    await runSettlementAction('reverse_wallet_settlement',{...target,p_reference_key:'wallet-reversal:'+t.wallet_transaction_id},button,true);
+    await runSettlementAction(revision>0?'dining_wallet_at_revision':'reverse_wallet_settlement',{...target,...(revision>0?{p_reverse:true}:{}),p_reference_key:'wallet-reversal:'+t.wallet_transaction_id},button,true);
   }else{
-    await runSettlementAction('set_transfer_cash',{...target,p_settled:false,p_expected_settled_at:t.settled_at??null},button,false);
+    await runSettlementAction(revision>0?'dining_cash_at_revision':'set_transfer_cash',{...target,p_settled:false,p_expected_settled_at:t.settled_at??null},button,false);
   }
 }
 async function saveRecord(){
@@ -272,7 +277,42 @@ async function saveRecord(){
 function openLogin(intent='history',message=''){loginIntent=intent;$('loginTitle').textContent=intent==='save'?'🔐 登入後補登':intent==='wallet'?'🔐 解鎖錢包管理':intent==='today-settlement'?'🔐 解鎖今日結清':'🔐 解鎖歷史紀錄';$('loginDescription').textContent=message||(intent==='save'?'非今日紀錄需要登入。登入成功後會自動繼續儲存，表單內容不會遺失。':'輸入群組密碼。解鎖後，本次瀏覽期間不需重複輸入。');$('loginSubmit').textContent=intent==='save'?'登入並儲存':'解鎖';$('modal').classList.remove('hidden');$('historyPassword').focus()}
 function unlockHistory(){if(sessionStorage.getItem('history_access_token'))return loadHistory();openLogin('history')}function closeModal(){$('modal').classList.add('hidden');$('loginMsg').textContent='';$('historyPassword').value='';loginIntent='history';pendingTodaySettlement=null}
 async function doHistoryLogin(){const pw=$('historyPassword').value;if(!pw)return;$('loginMsg').textContent='驗證中…';const intent=loginIntent,target=pendingTodaySettlement;try{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:HISTORY_LOGIN_EMAIL,password:pw})});const d=await r.json();if(!r.ok)throw Error(d.error_description||d.msg||'密碼錯誤');sessionStorage.setItem('history_access_token',d.access_token);closeModal();if(intent==='save')await saveRecord();else if(intent==='wallet')openWalletManager();else if(intent==='today-settlement'&&target){await refreshTodaySettlement(target);if(target.kind==='wallet')await loadWallets();focusTodaySettlement(target)}else loadHistory()}catch(e){$('loginMsg').textContent='❌ '+e.message}}
-async function loadHistory(){$('walletSection').classList.add('hidden');$('todaySection').classList.add('hidden');$('historySection').classList.remove('hidden');$('historyRecords').innerHTML='<div class="small">載入歷史紀錄中…</div>';try{history=await api('/rest/v1/dining_records?select=*&order=record_date.desc,meal_time.desc,created_at.desc');renderHistory()}catch(e){$('historyRecords').innerHTML=`<div class="err">歷史載入失敗：${esc(e.message)}</div>`}}
+let historyLoad=0;
+const revealedHistory=new Set();
+const historyRoute='/rest/v1/dining_records?select=*&order=id.desc&limit=200';
+
+async function loadHistory(){
+  const request=++historyLoad;
+  $('walletSection').classList.add('hidden');
+  $('todaySection').classList.add('hidden');
+  $('historySection').classList.remove('hidden');
+  $('historyRecords').innerHTML='<div class="small">載入歷史紀錄中…</div>';
+  try{
+    const rows=[];
+    let cursor=Infinity;
+    while(request===historyLoad){
+      const page=await api(historyRoute+(Number.isFinite(cursor)?'&id=lt.'+cursor:''));
+      if(request!==historyLoad)return;
+      if(!Array.isArray(page))throw Error('歷史資料格式不正確');
+      if(!page.length){
+        history=rows.sort(compareHistoryRecords);
+        renderHistory();
+        return;
+      }
+      for(const record of page){
+        const id=Number(record.id);
+        if(!Number.isSafeInteger(id)||id>=cursor)throw Error('無法確認歷史資料順序');
+        cursor=id;
+        rows.push(record);
+      }
+    }
+  }catch(e){
+    if(request===historyLoad){
+      history=[];
+      $('historyRecords').innerHTML='<div class="err">歷史載入失敗：'+esc(e.message)+'</div>';
+    }
+  }
+}
 function setHistoryFilter(value){historyFilter=value;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===value));renderHistory()}function matchesHistorySearch(record,query){
   const text=query.trim().toLowerCase();
   if(!text)return true;
@@ -287,14 +327,163 @@ function setHistoryFilter(value){historyFilter=value;document.querySelectorAll('
   if(Number.isFinite(amount)&&amount!==0)return true;
   return Array.isArray(record.transfers)&&record.transfers.some(transfer=>transfer?.from===member||transfer?.to===member);
 }
-function renderHistory(){
+function compareHistoryRecords(left,right){
+  const date=String(right.record_date??'').localeCompare(String(left.record_date??''));
+  const time=String(right.meal_time??'').localeCompare(String(left.meal_time??''));
+  const created=String(right.created_at??'').localeCompare(String(left.created_at??''));
+  return date||time||created||Number(right.id)-Number(left.id);
+}
+function historyMonthBounds(now=new Date()){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit'}).formatToParts(now);
+  const year=Number(parts.find(part=>part.type==='year').value);
+  const month=Number(parts.find(part=>part.type==='month').value);
+  const format=(y,m)=>String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0');
+  return { current:format(year,month),previous:month===1?format(year-1,12):format(year,month-1) };
+}
+function historyDisplay(records,query,filter,expanded,now){
+  const { current,previous }=historyMonthBounds(now);
+  const complete=status=>status==='settled'||status==='not_required';
+  const items=records.map(record=>({record,status:deriveSettlementStatus(record.transfers),
+    month:/^\d{4}-\d{2}-\d{2}$/.test(record.record_date)?record.record_date.slice(0,7):null}));
+  const previousOpen=items.some(item=>item.month===previous&&!complete(item.status));
+  const boundary=previousOpen?previous:current;
+  const visible=[],folded=[];
+  for(const {record,status,month} of items){
+    if(filter==='pending'&&!['unsettled','partial'].includes(status)||filter==='completed'&&!complete(status)
+      ||!matchesHistorySearch(record,query))continue;
+    const fold=!query.trim()&&month&&month<boundary&&complete(status)&&!expanded.has(record.id);
+    (fold?folded:visible).push(record);
+  }
+  return {visible:visible.sort(compareHistoryRecords),folded:folded.sort(compareHistoryRecords)};
+}
+function renderHistory(expand=false){
   const query=$('historySearch').value||'';
-  renderRecords(history.filter(record=>{
-    const status=deriveSettlementStatus(record.transfers);
-    const matchesFilter=historyFilter==='all'||historyFilter==='pending'&&['unsettled','partial'].includes(status)||historyFilter==='completed'&&['settled','not_required'].includes(status);
-    return matchesFilter&&matchesHistorySearch(record,query);
-  }),$('historyRecords'),true);
-}async function deleteRecord(id){
+  let view=historyDisplay(history,query,historyFilter,revealedHistory);
+  if(expand){
+    for(const row of view.folded.slice(0,5))revealedHistory.add(row.id);
+    view=historyDisplay(history,query,historyFilter,revealedHistory);
+  }
+  const container=$('historyRecords');
+  renderRecords(view.visible,container,true);
+  if(view.folded.length)container.innerHTML+='<button type="button" id="historyMore" onclick="renderHistory(true)">往前查詢紀錄…</button>';
+  if(expand)$('historyMore')?.focus();
+}
+let editingHistory=null,historyEditBusy=false,historyNoteReady=false;
+async function openHistoryEdit(id){
+  if(historyEditBusy)return;
+  const record=history.find(row=>Number(row.id)===id);
+  if(!record||!Number.isSafeInteger(record.history_revision)||!sessionStorage.getItem('history_access_token'))return;
+  editingHistory=record;
+  $('historyRestaurant').value=record.restaurant??'';
+  historyNoteReady=false;
+  $('historyNote').value='';
+  $('historyNote').disabled=true;
+  $('historyEditSubmit').disabled=true;
+  $('historyFinance').checked=false;
+  $('historyFinanceOption').classList.toggle('hidden',record.history_finance_open!==true);
+  $('historyFinanceLocked').classList.toggle('hidden',record.history_finance_open===true);
+  $('historyTotal').value=record.total??'';
+  $('historySide').value=record.side_dish_total??0;
+  $('historySplit').value=record.split_mode==='individual'?'individual':'average';
+  $('historyPay').value=record.pay_mode==='multi'?'multi':'single';
+  $('historyPayer').innerHTML=PEOPLE.map(p=>'<option>'+p+'</option>').join('');
+  $('historyPayer').value=PEOPLE.find(p=>Object.hasOwn(record.paid??{},p))??'S';
+  $('historyMemberFields').innerHTML=PEOPLE.map(p=>'<div class="history-member"><label><input type="checkbox" id="historyDiner'+p+'" onchange="updateHistoryEditFields()"> '+p+' 用餐</label><label id="historyMealLabel'+p+'">主餐 '+p+'<input id="historyMeal'+p+'" type="number" min="0" step="0.01" inputmode="decimal"></label><label id="historyPaidLabel'+p+'">實付 '+p+'<input id="historyPaid'+p+'" type="number" min="0" step="0.01" inputmode="decimal"></label></div>').join('');
+  const diners=PEOPLE.filter(p=>record.participants?.includes(p));
+  const side=cents(record.side_dish_total);
+  for(const p of PEOPLE){
+    $('historyDiner'+p).checked=diners.includes(p);
+    const position=diners.indexOf(p);
+    const portion=position<0?0:Math.floor(side/diners.length)+(position<side%diners.length?1:0);
+    $('historyMeal'+p).value=record.split_mode==='individual'&&position>=0?(cents(record.owed?.[p])-portion)/100:'';
+    $('historyPaid'+p).value=record.paid?.[p]??0;
+  }
+  $('historyEditStatus').textContent='';
+  toggleHistoryFinance();
+  $('historyEditor').classList.remove('hidden');
+  $('historyEditor').scrollIntoView?.({block:'nearest'});
+  try{
+    const notes=await api('/rest/v1/dining_history_notes?select=note&record_id=eq.'+id);
+    if(editingHistory!==record)return;
+    if(!Array.isArray(notes))throw Error('備註資料格式不正確');
+    $('historyNote').value=notes[0]?.note??'';
+    historyNoteReady=true;
+  }catch{
+    if(editingHistory===record)$('historyEditStatus').textContent='無法載入備註，請重新開啟編輯。';
+  }finally{
+    if(editingHistory===record){
+      $('historyNote').disabled=!historyNoteReady;
+      $('historyEditSubmit').disabled=!historyNoteReady;
+    }
+  }
+}
+function toggleHistoryFinance(){
+  const active=$('historyFinance').checked&&editingHistory?.history_finance_open===true;
+  $('historyFinanceFields').classList.toggle('hidden',!active);
+  $('historyFinanceFields').disabled=!active;
+  $('historyEditSubmit').textContent=active?'預覽並確認':'儲存修改';
+  updateHistoryEditFields();
+}
+function updateHistoryEditFields(){
+  const single=$('historyPay').value==='single';
+  $('historySinglePayer').classList.toggle('hidden',!single);
+  for(const p of PEOPLE){
+    const meal=$('historySplit').value==='individual'&&$('historyDiner'+p).checked;
+    $('historyMealLabel'+p).classList.toggle('hidden',!meal);
+    $('historyMeal'+p).disabled=!meal;
+    $('historyPaidLabel'+p).classList.toggle('hidden',single);
+    $('historyPaid'+p).disabled=single;
+  }
+}
+function closeHistoryEdit(){
+  editingHistory=null;
+  historyNoteReady=false;
+  $('historyEditor').classList.add('hidden');
+}
+async function submitHistoryEdit(){
+  if(!editingHistory||historyEditBusy||!historyNoteReady)return;
+  if(!sessionStorage.getItem('history_access_token'))return closeHistoryEdit();
+  const record=editingHistory;
+  const payload={p_id:record.id,p_revision:record.history_revision,
+    p_restaurant:$('historyRestaurant').value,p_note:$('historyNote').value};
+  if($('historyFinance').checked&&record.history_finance_open===true){
+    const participants=PEOPLE.filter(p=>$('historyDiner'+p).checked);
+    const number=id=>$(id).value===''?null:Number($(id).value);
+    payload.p_finance={participants,total:number('historyTotal'),side_dish_total:number('historySide'),
+      split_mode:$('historySplit').value,pay_mode:$('historyPay').value,payer:$('historyPayer').value,
+      meals:Object.fromEntries(participants.map(p=>[p,number('historyMeal'+p)])),
+      paid:Object.fromEntries(PEOPLE.map(p=>[p,number('historyPaid'+p)??0]))};
+  }
+  historyEditBusy=true;
+  $('historyEditSubmit').disabled=true;
+  $('historyEditStatus').textContent='';
+  try{
+    if(payload.p_finance){
+      const preview=await rpc('dining_edit_history',{...payload,p_preview:true});
+      if(editingHistory!==record||!sessionStorage.getItem('history_access_token'))return;
+      if(!Array.isArray(preview?.transfers))throw Error('DINING_HISTORY_PREVIEW_REQUIRED');
+      const lines=preview.transfers.map(t=>t.from+' → '+t.to+'：'+money(t.amount));
+      if(!confirm('重算後的付款明細\n'+(lines.length?lines.join('\n'):'不需要轉帳')+'\n\n確認儲存？'))return;
+      payload.p_confirmed_transfers=preview.transfers;
+    }
+    const result=await rpc('dining_edit_history',payload);
+    if(result?.saved!==true)throw Error('無法確認修改');
+    closeHistoryEdit();
+    if(!$('historySection').classList.contains('hidden'))await loadHistory();
+  }catch(error){
+    const messages={DINING_HISTORY_STALE:'紀錄已變更，請重新開啟編輯。',
+      DINING_HISTORY_FINANCE_LOCKED:'付款已有結清紀錄或無法確認，僅可編輯餐廳與備註。',
+      DINING_HISTORY_INVALID_TEXT:'請填入餐廳名稱，備註最多 500 字。',
+      DINING_HISTORY_INVALID_AMOUNT:'請確認各金額非負、最多兩位小數且小菜不超過總餐費。',
+      DINING_HISTORY_INVALID_SPLIT:'請確認用餐人員與分攤資料。',
+      DINING_HISTORY_INVALID_PAYMENT:'請確認付款人與付款方式。',
+      DINING_HISTORY_OWED_TOTAL:'應付合計須等於總餐費。',
+      DINING_HISTORY_PAID_TOTAL:'實付合計須等於總餐費。',
+      DINING_HISTORY_PREVIEW_REQUIRED:'請重新預覽後再確認。'};
+    $('historyEditStatus').textContent=messages[error.message]||'未能儲存修改，請確認登入與最新紀錄。';
+  }finally{historyEditBusy=false;$('historyEditSubmit').disabled=false;}
+}
+async function deleteRecord(id){
   if(walletBusy)return;
   if(!sessionStorage.getItem('history_access_token'))return alert('請先解鎖歷史紀錄。');
   const explanation='此筆用餐紀錄包含尚未取消的錢包結清，請先取消相關結清，再刪除此筆紀錄。';
@@ -309,7 +498,7 @@ function renderHistory(){
   }catch(e){
     alert(e.message.includes('dining_wallet_delete_blocked')?explanation:'刪除失敗：'+e.message);
   }finally{walletBusy=false}
-}function lockHistory(){sessionStorage.removeItem('history_access_token');history=[];$('historySection').classList.add('hidden');$('walletSection').classList.add('hidden');$('todaySection').classList.remove('hidden')}function showToday(){$('walletSection').classList.add('hidden');$('historySection').classList.add('hidden');$('todaySection').classList.remove('hidden');loadToday()}
+}function lockHistory(){++historyLoad;revealedHistory.clear();closeHistoryEdit();sessionStorage.removeItem('history_access_token');history=[];$('historySection').classList.add('hidden');$('walletSection').classList.add('hidden');$('todaySection').classList.remove('hidden')}function showToday(){closeHistoryEdit();$('walletSection').classList.add('hidden');$('historySection').classList.add('hidden');$('todaySection').classList.remove('hidden');loadToday()}
 function getLocation(){if(!navigator.geolocation){$('locationStatus').textContent='此瀏覽器不支援定位';return}$('locationStatus').textContent='定位中…';navigator.geolocation.getCurrentPosition(p=>{myLocation={lat:p.coords.latitude,lng:p.coords.longitude};$('locationStatus').textContent=`已取得位置：${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`},e=>$('locationStatus').textContent='定位失敗：'+e.message,{enableHighAccuracy:true,timeout:10000})}
 async function fetchOverpass(q){
   let lastError=null;

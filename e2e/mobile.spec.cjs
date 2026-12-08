@@ -82,7 +82,8 @@ for (const width of [375, 390, 430]) {
 
     await openHistory(page);
     await expect(page.locator('#historySection')).toBeVisible();
-    const settled = page.locator('#historyRecords .settled-transfer').first();
+    const settled = page.locator('#historyRecords .record').filter({ hasText: '合成已結清' })
+      .locator('.settled-transfer');
     await expect(settled).toContainText('已結清｜現金｜');
     expect((await settled.boundingBox()).height, 'compact settled row').toBeLessThanOrEqual(72);
     await controlsFit(page, width, ['#historySearch', '#historySection [data-filter="pending"]']);

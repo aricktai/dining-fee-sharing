@@ -53,11 +53,11 @@ test('member and text queries combine with settlement filters', async ({ page })
   const titles = historyRecords(page).locator('.record > b:first-child');
   await query.fill(' s ');
   await filter(page, '待結清').click();
-  await expect(titles).toHaveText(['合成待結清', '合成部分結清']);
+  await expect(titles).toHaveText(['合成部分結清', '合成待結清']);
   await filter(page, '已結清').click();
-  await expect(titles).toHaveText(['合成今日餐', '合成已結清', '合成舊方式']);
+  await expect(titles).toHaveText(['合成今日餐', '合成舊方式', '合成已結清']);
   await query.fill('2026-01-14');
-  await expect(titles).toHaveText(['合成已結清', '合成舊方式']);
+  await expect(titles).toHaveText(['合成舊方式', '合成已結清']);
   await query.fill(' 12:00 ');
   await expect(titles).toHaveCount(3);
   await query.fill('no matching restaurant');
@@ -77,9 +77,9 @@ test('history filters keep unknown outside pending/completed and show settled me
     .toContainText('已結清｜未記錄｜');
   await expect(records.getByRole('button', { name: '全部以現金結清' })).toHaveCount(0);
   await filter(page, '待結清').click();
-  await expect(records.locator('.record > b:first-child')).toHaveText(['合成待結清', '合成部分結清']);
+  await expect(records.locator('.record > b:first-child')).toHaveText(['合成部分結清', '合成待結清']);
   await filter(page, '已結清').click();
-  await expect(records.locator('.record > b:first-child')).toHaveText(['合成今日餐', '合成已結清', '合成舊方式']);
+  await expect(records.locator('.record > b:first-child')).toHaveText(['合成今日餐', '合成舊方式', '合成已結清']);
   await filter(page, '全部').click();
   await expect(records.locator('.record')).toHaveCount(6);
   await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();

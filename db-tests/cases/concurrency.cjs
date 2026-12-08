@@ -300,4 +300,54 @@ for (const [name, index, cancelCash] of [
   });
 }
 
+const historyRaceTerms = quote(JSON.stringify({
+  participants:['A','S'],total:80,side_dish_total:0,split_mode:'average',pay_mode:'single',payer:'S',
+}));
+const historyRaceEdit = id => {
+  const operation = 'public.dining_edit_history('+id+',0,\'Race edit\',\'\','+historyRaceTerms;
+  return operation+",false,("+operation+",true)->'transfers'))";
+};
+for(const [name, id, operations, error, revision] of [
+  ['financial edit wins and stale cash cannot settle its newer terms',160,
+    [historyRaceEdit(160),cash(160,0,true)],'DINING_SETTLEMENT_STALE','1'],
+  ['wallet settlement wins and denies a concurrent financial edit',161,
+    [settlement(161,0,'history-race-debit'),historyRaceEdit(161)],'DINING_HISTORY_FINANCE_LOCKED','0'],
+]) {
+  scenarios.push({
+    group:'History edit',name,
+    async execute(db){
+      await resetFixtures(db);
+      // Insert tracked data using the same legacy fields the frontend sends.
+      await db.run('INSERT INTO public.dining_records(id,restaurant,transfers,settlement_status) VALUES ('+
+        id+",'Race original',"+quote(JSON.stringify([transfer(20)]))+",'unsettled');");
+      const [first,second]=await overlap(db,'SELECT id FROM public.dining_records WHERE id='+id+' FOR UPDATE;',...operations);
+      assert.equal(first.code,0,first.stderr);
+      assert.notEqual(second.code,0);
+      assert.ok(second.stderr.includes(error),second.stderr);
+      assert.equal(await db.run('SELECT settlement_revision FROM public.dining_records WHERE id='+id+';'),revision);
+      const count=await db.run('SELECT count(*) FROM public.wallet_transactions;');
+      assert.equal(count,revision==='1'?'0':'1');
+      return 'row lock serializes the two attempts';
+    },
+  });
+}
+
+scenarios.push({
+  group:'History edit',
+  name:'delete wins and the queued text edit cannot recreate the meal or write a note',
+  async execute(db){
+    await resetFixtures(db);
+    await db.run("INSERT INTO public.dining_records(id,restaurant,transfers,settlement_status) VALUES(162,'Race original','[]','not_required');");
+    const [deleted,edited]=await overlap(db,'SELECT id FROM public.dining_records WHERE id=162 FOR UPDATE;',
+      {sql:'DELETE FROM public.dining_records WHERE id=162;'},
+      "public.dining_edit_history(162,0,'Race edit','No orphan')");
+    assert.equal(deleted.code,0,deleted.stderr);
+    assert.notEqual(edited.code,0);
+    assert.ok(edited.stderr.includes('DINING_HISTORY_STALE'),edited.stderr);
+    assert.equal(await db.run('SELECT count(*) FROM public.dining_records WHERE id=162;'),'0');
+    assert.equal(await db.run('SELECT count(*) FROM public.dining_history_notes WHERE record_id=162;'),'0');
+    return 'record deletion and edit are serialized';
+  },
+});
+
 module.exports = { scenarios, resetFixtures };

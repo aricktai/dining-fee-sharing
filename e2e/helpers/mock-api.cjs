@@ -26,6 +26,7 @@ function createMockApi() {
   const overpassResponses = [success({ elements: data.elements })];
   let nextRecord = 100;
   let nextTransaction = 1000;
+  const notes = new Map();
 
   function walletEntry(person, type, amount, note, fields) {
     const balance = Math.round((data.wallets[person] + amount) * 100) / 100;
@@ -96,8 +97,35 @@ function createMockApi() {
       '&select=*&order=meal_time.desc,created_at.desc') {
       return success(data.records.filter(record => record.record_date === today).slice().reverse());
     }
-    if (method === 'GET' && endpoint === recordsPath + '?select=*&order=record_date.desc,meal_time.desc,created_at.desc') {
-      return signedIn ? success(data.records) : denied;
+    const historyPage = endpoint.match(/^\/rest\/v1\/dining_records\?select=\*&order=id\.desc&limit=200(?:&id=lt\.(\d+))?$/);
+    if (method === 'GET' && historyPage) {
+      const cursor = historyPage[1] ? Number(historyPage[1]) : Infinity;
+      return signedIn ? success(data.records.filter(row=>row.id<cursor).sort((a,b)=>b.id-a.id).slice(0,3)) : denied;
+    }
+    const noteId = endpoint.match(/^\/rest\/v1\/dining_history_notes\?select=note&record_id=eq\.(\d+)$/);
+    if (method === 'GET' && noteId) {
+      const note = notes.get(Number(noteId[1]));
+      return signedIn ? success(note?[{note}]:[]) : denied;
+    }
+    if (method === 'POST' && endpoint === rpcPath + 'dining_edit_history') {
+      if (!signedIn) return denied;
+      const record = data.records.find(item=>item.id===body.p_id);
+      if (!record || record.history_revision!==body.p_revision) return { status:409, json:{message:'DINING_HISTORY_STALE'} };
+      if (body.p_finance && !record.history_finance_open) return { status:409, json:{message:'DINING_HISTORY_FINANCE_LOCKED'} };
+      // Contract fixture; the actual calculations and write guards run in PostgreSQL integration tests.
+      const preview = { transfers:['A','E'].map((from,i)=>({
+        from,to:'S',amount:i===0?34:33,settled:false,settled_at:null,settlement_method:null,
+      })) };
+      if (body.p_preview) return success(preview);
+      record.restaurant=body.p_restaurant;
+      notes.set(record.id,body.p_note);
+      record.history_revision++;
+      if (body.p_finance) {
+        record.total=body.p_finance.total;
+        record.transfers=body.p_confirmed_transfers;
+        record.settlement_revision++;
+      }
+      return success({saved:true});
     }
     if (method === 'GET' && new RegExp('^' + transactionsPath +
       '\\?person=eq\\.[ASEJP]&select=\\*&order=created_at\\.desc,id\\.desc&limit=50$').test(endpoint)) {
@@ -120,9 +148,19 @@ function createMockApi() {
       data.records.splice(record, 1);
       return noContent;
     }
-    if (method === 'POST' && ['wallet_apply_change', 'settle_transfer_with_wallet', 'reverse_wallet_settlement', 'set_transfer_cash']
+    if (method === 'POST' && ['wallet_apply_change', 'settle_transfer_with_wallet', 'reverse_wallet_settlement', 'set_transfer_cash',
+      'dining_wallet_at_revision','dining_cash_at_revision']
       .some(name => endpoint === rpcPath + name)) {
-      return signedIn ? walletRequest(endpoint.slice(rpcPath.length), body) : denied;
+      if (!signedIn) return denied;
+      const name = endpoint.slice(rpcPath.length);
+      if(name==='wallet_apply_change')return walletRequest(name,body);
+      const row=data.records.find(item=>item.id===body.p_dining_record_id);
+      if(row&&(row.settlement_revision??0)!==(body.p_revision??0)){
+        return {status:409,json:{message:'DINING_SETTLEMENT_STALE'}};
+      }
+      const core=name==='dining_cash_at_revision'?'set_transfer_cash':name==='dining_wallet_at_revision'?
+        (body.p_reverse?'reverse_wallet_settlement':'settle_transfer_with_wallet'):name;
+      return walletRequest(core,body);
     }
   }
 

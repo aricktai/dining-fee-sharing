@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { loadApp } = require('./helpers/load-app.cjs');
-const { historyRoute, walletsRoute, settleRoute, reversalRoute, changeRoute, recordId,
+const { historyResponses, walletsRoute, settleRoute, reversalRoute, changeRoute, recordId,
   timestamp, transfer, record } = require('./helpers/fixtures.cjs');
 
 const initialBalances = { A: 150, S: 55.25, E: 0, J: -12.34, P: 0 };
@@ -21,10 +21,6 @@ function walletResponse(balances = initialBalances) {
     method: 'GET', route: walletsRoute,
     body: Object.entries(balances).map(([person, balance]) => ({ person, balance: String(balance) })),
   };
-}
-
-function historyResponse(item) {
-  return { method: 'GET', route: historyRoute, body: [item] };
 }
 
 test('wallet bootstrap consumes only the queued offline request', async (t) => {
@@ -50,7 +46,7 @@ test('wallet summary hides P while retaining all five balances and signs', async
 
 test('wallet management from history reuses the current login', async t=>{
   const app=loadApp(t,{authenticated:true});
-  app.queue(historyResponse(record([transfer()])),walletResponse());
+  app.queue(...historyResponses(record([transfer()])),walletResponse());
   await app.run('loadHistory()');
   await app.run('unlockWallet()');
   assert.equal(app.node('historySection').classList.contains('hidden'),true);
@@ -63,9 +59,9 @@ test('150 - 200 previews -50, dispatches debtor settlement and reloads wallet an
   const app = loadApp(t, { authenticated: true });
   const after = { ...initialBalances, A: -50 };
   app.queue(
-    walletResponse(), historyResponse(record([transfer()])),
+    walletResponse(), ...historyResponses(record([transfer()])),
     { method: 'POST', route: settleRoute, body: { transfers: [settledTransfer], settlement_status: 'settled' } },
-    walletResponse(after), historyResponse(record([settledTransfer])),
+    walletResponse(after), ...historyResponses(record([settledTransfer])),
   );
   await app.run('loadWallets()');
   await app.run('loadHistory()');
@@ -73,10 +69,11 @@ test('150 - 200 previews -50, dispatches debtor settlement and reloads wallet an
   assert.match(app.confirmations[0], /A 目前錢包餘額：NT\$ 150/);
   assert.match(app.confirmations[0], /扣款後餘額：NT\$ -50/);
   assert.match(app.confirmations[0], /負數，但仍可結清/);
-  assert.deepEqual(app.requests[2].body, {
+  const request = app.requests.find(r=>r.route===settleRoute);
+  assert.deepEqual(request.body, {
     p_dining_record_id: recordId, p_transfer_index: 0, p_reference_key: 'wallet-settlement:101:0:A:S:20000:0',
   });
-  assert.equal(app.requests[2].authorization, 'Bearer synthetic-session');
+  assert.equal(request.authorization, 'Bearer synthetic-session');
   assert.deepEqual(app.requests.filter(({ method }) => method !== 'GET').map(({ route }) => route), [settleRoute]);
   assert.deepEqual(app.read('wallets'), after, 'Bind and render the distinct mocked balances, including the unchanged receiver');
   assert.match(app.node('historyRecords').innerHTML, /已結清｜A 錢包/);
@@ -128,21 +125,21 @@ test('wallet reversal uses the original transaction reference and the next settl
   const reopened = transfer({ wallet_cycle: 1 });
   const resettled = { ...settledTransfer, wallet_cycle: 1, wallet_transaction_id: 812 };
   app.queue(
-    historyResponse(record([settledTransfer])),
+    ...historyResponses(record([settledTransfer])),
     { method: 'POST', route: reversalRoute, body: { transfers: [reopened], settlement_status: 'unsettled' } },
-    walletResponse(), historyResponse(record([reopened])),
+    walletResponse(), ...historyResponses(record([reopened])),
     { method: 'POST', route: settleRoute, body: { transfers: [resettled], settlement_status: 'settled' } },
-    walletResponse({ ...initialBalances, A: -50 }), historyResponse(record([resettled])),
+    walletResponse({ ...initialBalances, A: -50 }), ...historyResponses(record([resettled])),
   );
   await app.run('loadHistory()');
   await app.run(reversalCall);
-  assert.deepEqual(app.requests[1].body, {
+  assert.deepEqual(app.requests.find(r=>r.route===reversalRoute).body, {
     p_dining_record_id: recordId, p_transfer_index: 0, p_reference_key: 'wallet-reversal:811',
   });
   assert.equal(app.run('history[0].transfers[0].settled'), false);
   assert.match(app.node('historyRecords').innerHTML, /未結清/);
   await app.run(settlementCall);
-  assert.equal(app.requests[4].body.p_reference_key, 'wallet-settlement:101:0:A:S:20000:1');
+  assert.equal(app.requests.find(r=>r.route===settleRoute).body.p_reference_key, 'wallet-settlement:101:0:A:S:20000:1');
   assert.equal(app.run('history[0].transfers[0].wallet_transaction_id'), 812);
 });
 
@@ -151,10 +148,10 @@ test('in-flight wallet settlement blocks repeat clicks and an API failure permit
   let release;
   const wait = new Promise((resolve) => { release = resolve; });
   app.queue(
-    walletResponse(), historyResponse(record([transfer()])),
+    walletResponse(), ...historyResponses(record([transfer()])),
     { method: 'POST', route: settleRoute, wait, status: 500, body: { message: 'Synthetic failure' } },
     { method: 'POST', route: settleRoute, body: { transfers: [settledTransfer], settlement_status: 'settled' } },
-    walletResponse({ ...initialBalances, A: -50 }), historyResponse(record([settledTransfer])),
+    walletResponse({ ...initialBalances, A: -50 }), ...historyResponses(record([settledTransfer])),
   );
   await app.run('loadWallets()');
   await app.run('loadHistory()');
@@ -174,7 +171,9 @@ test('in-flight wallet settlement blocks repeat clicks and an API failure permit
   assert.equal(app.run('history[0].transfers[0].settled'), false);
   assert.deepEqual(app.read('wallets'), initialBalances);
   await app.run(settlementCall);
-  assert.deepEqual(app.requests[2].body, app.requests[3].body);
+  const attempts=app.requests.filter(r=>r.route===settleRoute);
+  assert.equal(attempts.length,2);
+  assert.deepEqual(attempts[0].body,attempts[1].body);
 });
 
 test('wallet actions require a local auth session before a request is made', async (t) => {
@@ -209,14 +208,14 @@ test('wallet deletion guard blocks locally and surfaces the database conflict fo
   const app = loadApp(t,{authenticated:true});
   const deleteRoute='/rest/v1/dining_records?id=eq.'+recordId;
   app.queue(
-    historyResponse(record([settledTransfer])),
-    historyResponse(record([transfer()])),
+    ...historyResponses(record([settledTransfer])),
+    ...historyResponses(record([transfer()])),
     {method:'DELETE',route:deleteRoute,status:400,body:{message:'dining_wallet_delete_blocked'}},
   );
   await app.run('loadHistory()');
   await app.run('deleteRecord('+recordId+')');
   assert.equal(app.confirmations.length,0,'Active wallet settlement must stop deletion before confirmation');
-  assert.equal(app.requests.length,1,'Active wallet settlement must stop deletion before any request');
+  assert.equal(app.requests.filter(r=>r.method==='DELETE').length,0,'Active wallet settlement must stop deletion before any request');
   assert.match(app.alerts[0],/請先取消相關結清/);
   await app.run('loadHistory()');
   await app.run('deleteRecord('+recordId+')');

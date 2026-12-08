@@ -1,7 +1,9 @@
 # Current State
 
 ## Version
-**V4.1** (candidate, production V4.0.4)
+**V4.3** (candidate, production V4.1)
+
+V4.3 候選提供台北月份分組、較早已結清資料逐次展開、餐廳名稱與私有備註編輯，以及經伺服器確認從未結清的財務編輯。見 [V4.3 交接與發布檢查](DOT_TASK_LOG.md#v43-歷史分頁與編輯)。
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
