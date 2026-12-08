@@ -82,7 +82,7 @@ test('history filters keep unknown outside pending/completed and show settled me
   await expect(records.locator('.record > b:first-child')).toHaveText(['合成今日餐', '合成已結清', '合成舊方式']);
   await filter(page, '全部').click();
   await expect(records.locator('.record')).toHaveCount(6);
-  await page.locator('#historySection').getByRole('button', { name: '📅 今日' }).click();
+  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
   await expect(page.locator('#todaySection')).toBeVisible();
 });
 
@@ -125,7 +125,7 @@ test('retroactive login can be canceled without losing the form and can then res
 test('expired retroactive session prompts again and resumes with the same payload', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
-  await page.locator('#historySection').getByRole('button', { name: '📅 今日' }).click();
+  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
   await fillMeal(page, { total: '125', sideDish: '5' });
   await page.locator('#date').fill(past);
   api.override('POST', recordsPath, denied);

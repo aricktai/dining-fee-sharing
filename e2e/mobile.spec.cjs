@@ -6,7 +6,7 @@ const { test, expect, openApp, openHistory } = require('./helpers/browser-fixtur
 const { longName, past, people } = require('./fixtures/data.cjs');
 
 const state = fs.readFileSync(path.join(__dirname, '../docs/CURRENT_STATE.md'), 'utf8');
-const version = state.match(/^## Version\s+\*\*(V\d+\.\d+\.\d+)\*\*/m)?.[1];
+const version = state.match(/^## Version\s+\*\*(V\d+\.\d+(?:\.\d+)?)\*\*/m)?.[1];
 
 async function noHorizontalOverflow(page, width) {
   const metrics = await page.evaluate(() => ({
@@ -174,8 +174,9 @@ for (const width of [375, 390, 430]) {
       for (const [index, [value]] of balances.entries()) api.data.wallets[people[index]] = value;
       await openApp(page);
       const amounts = page.locator('#walletSummary .wallet-chip .money');
-      await expect(amounts).toHaveText(balances.map(([, value]) => 'NT$ ' + value));
-      for (const [index, [value]] of balances.entries()) {
+      const homeBalances = balances.slice(0, 4);
+      await expect(amounts).toHaveText(homeBalances.map(([, value]) => 'NT$ ' + value));
+      for (const [index, [value]] of homeBalances.entries()) {
         const money = amounts.nth(index);
         const tile = money.locator('..');
         if (value < 0) await expect(tile).toHaveClass(/wallet-negative/);

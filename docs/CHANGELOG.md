@@ -1,11 +1,16 @@
 # Changelog
 
-## V4.0.4 — Wallet Integrity & Settlement Hardening（候選）
+## V4.1（候選）
+
+- 平均分攤的基本份額向下取整元，精確尾差加到 A 的應付。保留原總餐費、實際代墊及舊紀錄。
+- 今日待付款可安全結清，解鎖後需要再次確認。歷史頁提供錢包管理入口，首頁摘要只隱藏 P 卡片。
+
+## V4.0.4 — Wallet Integrity & Settlement Hardening
 
 - 現金結清與取消改為資料庫 RPC，拒絕舊版全量結清 PATCH。
 - 驗證 wallet reference、錢包撤銷來源、有限金額、有效收付款成員與非匿名 claim。
 - 方案 A 禁止刪除仍有錢包扣款的紀錄，全部撤銷後仍保留 ledger。
-- 使用隔離 17.11 驗證 fresh 與 V4.0.3 upgrade。正式 migration 尚未執行。
+- 使用隔離 PostgreSQL 17.11 驗證全新安裝與 V4.0.3 升級。V4.0.4 由 PR #13 發布。
 
 
 ## V4.0.3

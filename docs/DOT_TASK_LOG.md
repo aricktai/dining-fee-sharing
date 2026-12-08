@@ -2,6 +2,13 @@
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 
+## 2026-12-08（台灣時間）｜V4.1 Draft 同步正式 V4.0.4
+
+- 基準為已合併 #13 的 main `af92d4df0ea562b5b8f3b20e97e604af688d5f88`。[主線 CI #54](https://github.com/aricktai/dining-fee-sharing/actions/runs/47874712018) 是 V4.0.4 的證據。V4.1 同步前 `a719cb275256f673c362903f7ced6b6e44986cdb` 的結果另見 [CI #38](https://github.com/aricktai/dining-fee-sharing/actions/runs/47769852963)。
+- 保留 V4.1 的四項候選變更。歷史頁「鎖定歷史」旁為沿用登入的「錢包管理」，頁首「今日用餐」和錢包管理頁自己的「今日」保留。首頁摘要只隱藏 P。今日現金與錢包結清在解鎖後重讀原紀錄，等待再次操作。新建平均分攤先捨去至整元，精確尾差由 A 承擔，原餐費、實付、舊紀錄與個別分攤維持原值。
+- V4.1 的同提交 CI 與精確 head SHA 見 [Draft PR #16](https://github.com/aricktai/dining-fee-sharing/pull/16) 驗證區與 [Dining Regression CI](https://github.com/aricktai/dining-fee-sharing/actions/workflows/regression.yml)。差異限 V4.1，已發布 migration、正式資料與部署設定未變更。
+- iPhone Safari 實機仍待驗收。使用者有可用且經核對只連合成後端的隔離網址時，依 [V4.1 實機檢查](../e2e/README.md#v41-iphone-safari-實機驗收) 執行；現有 Vercel Preview 共用正式後端。合併及發布待另行核准。
+
 ## 2026-12-06（台灣時間）｜GitHub 進度與發布關卡審查
 
 - 已重新核對 [Draft PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13) HEAD `3e049876aad3868a2ab931ade32b0b1d6bab4ec7`、[Regression CI #11](https://github.com/aricktai/dining-fee-sharing/actions/runs/47632482698) 與同一 SHA 的 Preview，並校正 PR 說明；沒有變更程式碼或 PR #13 HEAD。

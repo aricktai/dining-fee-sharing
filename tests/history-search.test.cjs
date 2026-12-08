@@ -64,3 +64,15 @@ test('history matching and rendering tolerate missing or incomplete legacy field
   assert.match(cards[0], /合成舊餐廳/);
   assert.match(cards[1], /未記錄/);
 });
+
+test('history shows and matches A owing an outside remainder even when it nets to no transfer', t=>{
+  const app=loadApp(t);
+  const row={id:101,record_date:'2026-01-14',restaurant:'合成店',participants:['S','E','J'],
+    split_mode:'average',pay_mode:'multi',total:100.25,owed:{A:1.25,S:33,E:33,J:33},paid:{A:1.25,P:99},
+    transfers:['S','E','J'].map(from=>({from,to:'P',amount:33,settled:false}))};
+  assert.equal(matches(app,'A',row),true);
+  assert.equal(matches(app,'A',{...row,paid:{P:99}}),true);
+  assert.equal(matches(app,'A',{...row,paid:{P:99},owed:{A:0}}),false);
+  assert.equal(matches(app,'A',{...row,paid:{P:99},owed:{A:true}}),false);
+  assert.match(app.run('recordText('+JSON.stringify(row)+',true)'),/A 承擔尾差：NT\$ 1\.25/);
+});
