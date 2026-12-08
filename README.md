@@ -3,7 +3,7 @@
 這是一套供 **ChatGPT + Codex + GitHub** 共用的 Dining Record 專案記憶文件。
 
 ## Baseline
-- Candidate version: **V4.1**（正式 V4.0.3），詳見 [Current State](docs/CURRENT_STATE.md)
+- Candidate version: **V4.1**（正式 V4.0.4），詳見 [Current State](docs/CURRENT_STATE.md)
 - Single-file HTML
 - Primary device: iPhone 16 Pro / Safari
 - Source of truth: [GitHub repository](https://github.com/aricktai/dining-fee-sharing)

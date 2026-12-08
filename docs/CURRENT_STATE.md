@@ -1,7 +1,7 @@
 # Current State
 
 ## Version
-**V4.1** (candidate, production remains V4.0.3)
+**V4.1** (candidate, production V4.0.4)
 
 ## Implemented Baseline
 - [x] A/S/E/J/P
@@ -70,13 +70,13 @@ Phase 2D 以[隔離 PostgreSQL 17.11](../db-tests/README.md) 驗證三份原始 
 ## Deployment Requirement
 錢包功能依賴 `supabase/migrations/20260922000000_v4_wallets.sql` 所定義的 tables 和 RPC。正式環境的套用狀態需另行核對。若目標環境缺少 migration，依 [共用資料庫與授權規則](../AGENTS.md#141-shared-supabase-database) 處理。
 
-## V4.0.4 候選版本
+## V4.0.4 正式基準
 
-候選 V4.0.4 將現金、錢包結清及取消交由 database RPC；舊版直接改寫 transfers 會被拒。刪除有未撤銷錢包扣款的紀錄前須完成撤銷。正式 migration 待授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。
+V4.0.4 將現金、錢包結清及取消交由 database RPC。舊版直接改寫 transfers 會被拒。刪除有未撤銷錢包扣款的紀錄前須完成撤銷。V4.1 沿用這個已發布的基準。見 [PR #13](https://github.com/aricktai/dining-fee-sharing/pull/13)。
 
 ### 正式預檢後的 V4.0.4 補修
 
-本機候選差異已收斂 Dining 表權限，並新增管理者限定的歷史人工補償關聯。正式預檢、執行與 Auth 相容性仍待各自核對及授權。見 [發布計畫](V4.0.4_ROLLOUT.md)。
+V4.0.4 收斂 Dining 表權限，並新增管理者限定的歷史人工補償關聯。V4.1 不含 SQL 變更。見 [V4.0.4 發布計畫](V4.0.4_ROLLOUT.md)。
 
 ## V4.1 候選版本
 

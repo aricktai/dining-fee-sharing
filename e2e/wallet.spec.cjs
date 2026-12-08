@@ -35,15 +35,42 @@ test('today settlement focuses the fresh record after unlock and waits for a sec
   await expect(todayRecord.getByRole('button',{name:'取消結清'})).toHaveCount(0);
 });
 
-test('history wallet management reuses the unlocked session', async ({ page, api }) => {
+test('today wallet settlement requires another click and confirmation after unlock', async ({ page, api }) => {
+  api.data.records.find(item => item.id === 2).record_date = today;
+  await openApp(page);
+  const record = page.locator('#todayRecords .record').filter({ hasText: '合成待結清' });
+  const wallet = record.getByRole('button', { name: 'A 錢包', exact: true });
+  await wallet.click();
+  await expect(page.locator('#loginTitle')).toContainText('解鎖今日結清');
+  await login(page);
+  await expect(wallet).toBeFocused();
+  expect(api.on('POST', settlePath)).toHaveLength(0);
+  await answerDialogs(page, () => wallet.click(), [false]);
+  expect(api.on('POST', settlePath)).toHaveLength(0);
+  const [message] = await answerDialogs(page, () => wallet.click(), [true]);
+  expect(message).toContain('扣款後餘額：NT$ -50');
+  await expect(record).toContainText('已結清｜A 錢包');
+  await expect(summaryChip(page, 'A')).toContainText('-50');
+  expect(api.on('POST', settlePath)).toHaveLength(1);
+  await expect(record.getByRole('button', { name: /取消結清|刪除/ })).toHaveCount(0);
+});
+
+test('history wallet management replaces its today shortcut and reuses the session', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
-  await page.locator('#historySection').getByRole('button', { name: '錢包管理', exact: true }).click();
+  const history = page.locator('#historySection');
+  const controls = history.locator('.row').filter({ has: page.getByRole('button', { name: /鎖定歷史/ }) });
+  const topToday = page.getByRole('button', { name: '📅 今日用餐', exact: true });
+  await expect(controls.getByRole('button')).toHaveText(['錢包管理', '🔒 鎖定歷史']);
+  await expect(history.getByRole('button', { name: /今日/ })).toHaveCount(0);
+  await expect(topToday).toBeVisible();
+  await controls.getByRole('button', { name: '錢包管理', exact: true }).click();
   await expect(page.locator('#walletSection')).toBeVisible();
+  await expect(page.locator('#walletSection').getByRole('button', { name: '📅 今日', exact: true })).toBeVisible();
   await expect(page.locator('#modal')).toBeHidden();
   await expect(walletCard(page, 'P')).toBeVisible();
   expect(api.on('POST', authPath)).toHaveLength(1);
-  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
+  await topToday.click();
   await expect(page.locator('#todaySection')).toBeVisible();
 });
 
