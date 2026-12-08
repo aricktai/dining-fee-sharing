@@ -300,4 +300,18 @@ for (const [name, index, cancelCash] of [
   });
 }
 
+scenarios.push({
+  group: 'Shared favorites',
+  name: 'concurrent equivalent public names insert once and cost one addition',
+  async execute(db) {
+    const first = { sql: "SET LOCAL ROLE anon; SELECT public.dining_add_favorite('Cafe');" };
+    const second = { sql: "SET LOCAL ROLE anon; SELECT public.dining_add_favorite('  cafe ');" };
+    const results = await overlap(db, 'SELECT * FROM public.dining_favorite_add_budget FOR UPDATE;', first, second);
+    for (const result of results) assert.equal(result.code,0,result.stderr || result.errors);
+    assert.equal(await db.run('SELECT count(*) FROM public.dining_shared_favorites;'), '1');
+    assert.equal(await db.run('SELECT used FROM public.dining_favorite_add_budget;'), '1');
+    return 'two overlapping callers, one stored name';
+  },
+});
+
 module.exports = { scenarios, resetFixtures };

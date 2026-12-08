@@ -9,6 +9,7 @@ require('./cases/integrity.cjs');
 require('./cases/hardening.cjs');
 require('./cases/compensation.cjs');
 require('./cases/shared-login.cjs');
+require('./cases/shared-favorites.cjs');
 const { scenarios, resetFixtures } = require('./cases/concurrency.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -20,6 +21,7 @@ const migrations = [
 ];
 const results = [];
 const candidate = 'supabase/migrations/20261206000000_v404_wallet_integrity_hardening.sql';
+const favoritesMigration = 'supabase/migrations/20261208000000_v42_shared_favorites.sql';
 const summaryFile = process.env.GITHUB_STEP_SUMMARY;
 const bindSyntheticMember = 'INSERT INTO public.dining_shared_login(subject) VALUES ('+quote(memberSubject)+');';
 
@@ -46,6 +48,8 @@ async function run() {
     assert.equal(await database.run('SELECT count(*) FROM public.dining_shared_login;'),'0');
     await database.run(bindSyntheticMember);
     report('Migration / Schema','fresh V4.0.4 installs all four original-source migrations','PASS');
+    console.log('Apply fresh: '+favoritesMigration);
+    await database.run(load(favoritesMigration));
 
     try {
       const oldData = `SELECT jsonb_build_object(
@@ -63,6 +67,9 @@ async function run() {
       await instance.run(load(candidate));
       assert.equal(await instance.run(oldData),before);
       report('Migration / Schema','V4.0.3 upgrade and V4.0.4 rerun preserve every old wallet, ledger and dining field','PASS');
+      await instance.run(load(favoritesMigration));
+      assert.equal(await instance.run(oldData),before);
+      report('Shared favorites','V4.2 upgrade preserves every dining, wallet and ledger field','PASS');
       await instance.run(load('db-tests/fixtures/assertions.sql'));
       assert.equal(await instance.run('SELECT count(*) FROM public.dining_shared_login;'),'0');
       await instance.run(bindSyntheticMember);

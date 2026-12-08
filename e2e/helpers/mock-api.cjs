@@ -6,6 +6,7 @@ const { mockConfig } = require('./server.cjs');
 const recordsPath = '/rest/v1/dining_records';
 const walletsPath = '/rest/v1/wallets';
 const transactionsPath = '/rest/v1/wallet_transactions';
+const favoritesPath = '/rest/v1/dining_shared_favorites?select=name&order=name.asc';
 const authPath = '/auth/v1/token';
 const rpcPath = '/rest/v1/rpc/';
 const overpass = [
@@ -26,6 +27,7 @@ function createMockApi() {
   const overpassResponses = [success({ elements: data.elements })];
   let nextRecord = 100;
   let nextTransaction = 1000;
+  const favorites = [];
 
   function walletEntry(person, type, amount, note, fields) {
     const balance = Math.round((data.wallets[person] + amount) * 100) / 100;
@@ -89,6 +91,30 @@ function createMockApi() {
     const routeOverride = overrides.findIndex(item => item.method === method && item.endpoint === endpoint);
     if (routeOverride !== -1) return await overrides.splice(routeOverride, 1)[0].response;
 
+    if (method === 'GET' && endpoint === favoritesPath) {
+      return success(favorites.map(name => ({ name })));
+    }
+    if (method === 'POST' && endpoint === rpcPath + 'dining_add_favorite') {
+      const name = body.p_name.trim().replace(/\s+/g, ' ');
+      const existing = favorites.find(item => item.toLowerCase() === name.toLowerCase());
+      if (!existing) favorites.push(name);
+      return success(existing ?? name);
+    }
+    if (method === 'POST' && [rpcPath + 'dining_rename_favorite', rpcPath + 'dining_delete_favorite'].includes(endpoint)) {
+      if (!signedIn) return denied;
+      const index = favorites.indexOf(body.p_current);
+      if (index < 0) return missing;
+      if (endpoint.endsWith('dining_delete_favorite')) {
+        favorites.splice(index, 1);
+        return success(true);
+      }
+      if (favorites.some((name, i) => i !== index && name.toLowerCase() === body.p_name.toLowerCase())) {
+        return { status: 409, json: { message: 'DINING_FAVORITE_DUPLICATE' } };
+      }
+      favorites[index] = body.p_name;
+      return success(body.p_name);
+    }
+
     if (method === 'GET' && endpoint === walletsPath + '?select=person,balance,updated_at&order=person') {
       return success(Object.entries(data.wallets).map(([person, balance]) => ({ person, balance })));
     }
@@ -135,4 +161,4 @@ function createMockApi() {
   };
 }
 
-module.exports = { createMockApi, recordsPath, walletsPath, transactionsPath, authPath, rpcPath, overpass, denied, success };
+module.exports = { createMockApi, recordsPath, walletsPath, transactionsPath, favoritesPath, authPath, rpcPath, overpass, denied, success };
