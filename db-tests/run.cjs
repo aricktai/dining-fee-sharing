@@ -9,6 +9,7 @@ require('./cases/integrity.cjs');
 require('./cases/hardening.cjs');
 require('./cases/compensation.cjs');
 require('./cases/shared-login.cjs');
+require('./cases/shared-favorites.cjs');
 require('./cases/history-edit.cjs');
 const { scenarios, resetFixtures } = require('./cases/concurrency.cjs');
 
@@ -21,6 +22,7 @@ const migrations = [
 ];
 const results = [];
 const candidate = 'supabase/migrations/20261206000000_v404_wallet_integrity_hardening.sql';
+const favoritesMigration = 'supabase/migrations/20261208000000_v42_shared_favorites.sql';
 const historyMigration = 'supabase/migrations/20261209000000_v43_history_edit.sql';
 const summaryFile = process.env.GITHUB_STEP_SUMMARY;
 const bindSyntheticMember = 'INSERT INTO public.dining_shared_login(subject) VALUES ('+quote(memberSubject)+');';
@@ -48,6 +50,8 @@ async function run() {
     assert.equal(await database.run('SELECT count(*) FROM public.dining_shared_login;'),'0');
     await database.run(bindSyntheticMember);
     report('Migration / Schema','fresh V4.0.4 installs all four original-source migrations','PASS');
+    console.log('Apply fresh: '+favoritesMigration);
+    await database.run(load(favoritesMigration));
     await database.run(load(historyMigration));
 
     try {
@@ -67,13 +71,19 @@ async function run() {
       await instance.run(load(candidate));
       assert.equal(await instance.run(oldData),before);
       report('Migration / Schema','V4.0.3 upgrade and V4.0.4 rerun preserve every old wallet, ledger and dining field','PASS');
+      await instance.run(load(favoritesMigration));
+      assert.equal(await instance.run(oldData),before);
+      report('Shared favorites','V4.2 upgrade preserves every dining, wallet and ledger field','PASS');
       await instance.run(load('db-tests/fixtures/assertions.sql'));
       assert.equal(await instance.run('SELECT count(*) FROM public.dining_shared_login;'),'0');
       await instance.run(bindSyntheticMember);
+      await instance.run("SET ROLE anon; SELECT public.dining_add_favorite('V4.2 synthetic favorite');");
       await instance.run(load(historyMigration));
       assert.equal(await instance.run(oldData),before);
       assert.equal(await instance.run('SELECT count(*) FROM public.dining_records WHERE history_finance_open;'),'0');
-      report('History edit','V4.1 data remains unchanged and begins with finance closed','PASS');
+      report('History edit','pre-V4.3 dining and wallet data remains unchanged and finance begins closed','PASS');
+      assert.equal(await instance.run('SET ROLE anon; SELECT name FROM public.dining_shared_favorites;'), 'V4.2 synthetic favorite');
+      report('Shared favorites','V4.3 upgrade preserves the V4.2 favorite and its anonymous read','PASS');
       await instance.run(`BEGIN; ${auth}
         SELECT dining_test.ok((SELECT COUNT(*) FROM public.dining_records)=6,'history, including unknown data, readable');
         SELECT dining_test.reject('DELETE FROM public.dining_records WHERE id=21','P0001','dining_wallet_delete_blocked');

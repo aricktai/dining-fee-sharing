@@ -1,5 +1,9 @@
 # Data Model
 
+## V4.2 共用常用地點
+
+`public.dining_shared_favorites` 只保存 `name`，由 RLS 與欄位 grants 提供公開讀取。大小寫不敏感的索引確保同名不可重複。`public.dining_favorite_add_budget` 保留一筆全站計數及時間起點，只供新增 RPC 使用。沒有來源個資、位置或用餐／帳務關聯。見 [公開新增邊界](DOT_TASK_LOG.md#v42-共用常用地點)。
+
 本文件描述 Dining 的資料模型。共用 Supabase 專案的物件歸屬、Research 保護範圍與 migration 授權見 [AGENTS.md](../AGENTS.md#141-shared-supabase-database)。
 
 Table: `public.dining_records`

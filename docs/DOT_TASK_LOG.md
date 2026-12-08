@@ -2,12 +2,21 @@
 
 ## V4.3 歷史分頁與編輯
 
-- 基於已發布 V4.1 的 main `4fcf0aaecb53fb0b872d0de673f296a7652b7217`。V4.2 與其 migration 已由獨立 PR #17 使用。本支線只含歷史功能。若 #17 先合併，先同步主線並重跑 CI；若 V4.3 先發布，須同步並調整 #17 的版本順序。
+- [Draft PR #18](https://github.com/aricktai/dining-fee-sharing/pull/18) 已同步實際發布的 V4.2 main `f1d1f725e27880f99fb404b2ca76f8d49b864c82`。該 main 與 #17 核准候選的檔案樹一致，沿用本機演練中已驗證的十個衝突解法。兩份 migration 均保留原始內容。新候選的同提交 CI 見 [#18 Checks](https://github.com/aricktai/dining-fee-sharing/pull/18/checks)。
 - 歷史 API 仍由原有授權保護。以 ID 游標讀到空頁，不能把 API 上限當成全部。畫面以台北月份判定是否折疊已結清紀錄。上月仍有未結清、部分結清或不明時完整顯示；更早的這三種狀態也直接顯示。已結清或無需結清的較早紀錄維持日期、時間、ID 順序，逐次展開五筆。明確搜尋可比對全部歷史。
 - Dining 成員可改餐廳名稱及私有備註。現金取消在既有資料不一定留下證據，所以 migration 前的紀錄只開文字編輯。migration 後由資料庫追蹤可證明從未結清的紀錄，首次結清或任何既往證據均永久封閉財務編輯。財務變更由伺服器以 V4.1 整數分、A 承擔尾差及個別小菜規則重算，前端顯示方向和金額並回送確認結果。
 - 編輯與結清鎖住同一筆餐費資料，刪除沿用既有列鎖與保護。財務修改增加結清修訂號；舊用戶端的固定修訂號與過時頁面不能結清改過的條件。沒有當前修訂前的新函式呼叫不能直接改帳，備註由獨立 RLS 保護。發布前請核對有效權限、RPC schema cache、iPhone Safari、跨版本結清與合成並行。未改錢包商業邏輯、Research 或部署設定。
-- 發布由 owner 另行批准後，先應用 Dining 專用 migration，驗證權限與 schema cache，再切換前端並通知重新整理。V4.1 對未編輯付款條件的紀錄仍可用。若須退回前端，可保留伺服器的修訂防護，已變更條件的結清需暫停至恢復新版。禁止以重跑較舊 migration 或直接重開 UPDATE 權限解除保護。正式資料與 iPhone 實機未納入本地測試。同提交的標準 CI 以 Draft PR Checks 為準。
-- Windows 本機 Node 92/92、前端 Mutation 8/8、localhost 合成 PostgreSQL 17.12 為 153/153，包含升級、編輯與結清／刪除的競爭。Edge 桌面與手機尺寸 55 項符合預期，含一項預期網路攔截；瀏覽器覆蓋月界、五筆展開、仍未結清列、只改文字、取消預覽與改過餐費的結清修訂號。
+- 正式唯讀預檢、migration、後檢、合併與發布均待各自核准。遷移後 V4.2 可繼續結清修訂號為 0 的紀錄。退回 V4.2 前端時保留伺服器端修訂防護，再依 [V4.3 發布順序與回退](V4.3_ROLLOUT.md) 恢復已重算紀錄的結清能力。
+- 同步至實際 V4.2 主線後，Windows 本機 Node 92/92、Mutation 8/8、Chromium 與 WebKit 的 Playwright 110 項符合預期（含 2 項隔離負向驗證）、loopback PostgreSQL 17.12 為 163/163。共用登入可從地點管理延續至歷史，歷史改名不影響共用地點。獨立的 metadata SQL 合成驗證在遷移前通過 10 項、遷移後通過 21 項，也偵測到權限偏差。正式資料、正式 Data API 與 iPhone Safari 實機未納入此輪測試。
+
+## V4.2 共用常用地點
+
+- V4.2 從已發布 V4.1 的 main `4fcf0aaecb53fb0b872d0de673f296a7652b7217` 開發。沿用常用地點清單。未登入可讀取、選取、手打新增或按 OSM 星號加入；改名與刪除使用原歷史登入，伺服器以 Dining 共用帳號綁定驗證。
+- [PR #17](https://github.com/aricktai/dining-fee-sharing/pull/17) 已在台灣時間 2026-12-08 合併，正式 main 為 `f1d1f725e27880f99fb404b2ca76f8d49b864c82`。[合併前 CI #64 第二次執行](https://github.com/aricktai/dining-fee-sharing/actions/runs/48087040028/attempts/2) 和 [合併後主線 CI #65](https://github.com/aricktai/dining-fee-sharing/actions/runs/48095656976) 均通過。Vercel 正式 alias 由發布交接核對對應此 SHA，GitHub 的 [Vercel 部署狀態](https://vercel.com/at-w-personal/dining-fee-sharing/8y5JkZMrFWSs2WyhjrpLPmZUoZLb) 為成功。GitHub Pages 待另行核對。
+- 共用資料只有名稱，無地址、座標、來源帳號或 IP。去除前後空白並合併連續空白後限 1 至 80 字，以不分大小寫唯一索引去重。全站共用新增每個一分鐘時段最多 10 個，清單最多 250 個。重複新增不計額；達上限仍能讀取與記餐。既有個人地點保留在裝置，只有逐筆明確加入才送名稱。
+- 公開讀走欄位 grants 與 RLS。公開新增走單一受限 RPC，由一筆私有計數器序列化，免記錄來源個資。改名與刪除走受限 RPC，判定 Dining 成員。手打餐廳、歷史名稱、分攤與錢包維持原行為。
+- 交接檢查以同 SHA 的 Draft PR 與 CI 為準，包含合成 PostgreSQL、Node 與離線瀏覽器。正式發布前先確認既有 Dining 成員函式、實際 ACL 及 API 路由，安排另行核准的 Dining-only migration，再用隔離資料驗收兩種身分與降級行為。Vercel Preview 共用正式後端，功能驗收留在合成環境。
+- 本機 Node 回歸 89/89、前端 Mutation 8/8、Edge 桌面與手機尺寸的地點流程 18/18 通過。Windows 免安裝 PostgreSQL 17.12 的拋棄式 loopback 實例跑完整 DB suite 154/154 通過。真正的 iPhone Safari 及正式 PostgREST 尚未驗證。
 
 本檔彙整由 Dot 發起、交辦或驗收的 Dining 任務，供 ChatGPT／Work／Codex 接手時查閱。每筆結果應註明日期、版本、工作範圍、證據、實際驗證環境、未驗證項目及下一步。先看 [CURRENT_STATE.md](CURRENT_STATE.md) 確認主線基準，再看本檔的候選變更；**未提交的本機結果不等於 GitHub CI、已合併或已發布**。不記錄正式交易明細、帳號資料、憑證或私人對話連結。
 

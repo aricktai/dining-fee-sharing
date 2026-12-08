@@ -38,7 +38,7 @@ Browser
 - wallets
 
 Authentication token：sessionStorage。
-Favorites：localStorage。
+共用地點由 Dining Supabase 提供。既有個人地點留在 localStorage。
 
 Wallet balances 與 append-only ledger 儲存在 Supabase；前端只讀 summary/history，所有 balance mutation 透過 database-side RPC 完成。餐費錢包結清與 reversal 會在同一 PostgreSQL transaction 內同步更新 dining record。
 

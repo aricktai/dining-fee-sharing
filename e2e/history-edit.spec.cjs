@@ -1,7 +1,37 @@
 'use strict';
-const { test, expect, openApp, openHistory, answerDialogs } = require('./helpers/browser-fixture.cjs');
+const { test, expect, openApp, openHistory, login, answerDialogs } = require('./helpers/browser-fixture.cjs');
 const { rpcPath } = require('./helpers/mock-api.cjs');
 const editRoute=rpcPath+'dining_edit_history';
+
+test('favorites login also unlocks history and restaurant edits do not rename the favorite', async ({ page, api }) => {
+  const name = '合成部分結清';
+  const record = api.data.records.find(row => row.restaurant === name);
+  Object.assign(record, { history_revision: 0, history_finance_open: false });
+  await openApp(page);
+  await page.getByRole('button', { name: '常用地點' }).click();
+  await page.getByRole('button', { name: '管理常用地點' }).click();
+  await page.locator('#favoriteName').fill(name);
+  await page.getByRole('button', { name: '新增共用地點' }).click();
+  const favorites = page.locator('#sharedFavoriteRows');
+  const pickFavorite = favorites.getByRole('button', { name, exact: true });
+  await expect(pickFavorite).toBeVisible();
+  await favorites.getByRole('button', { name: '改名' }).click();
+  await expect(page.locator('#loginTitle')).toContainText('解鎖共用地點管理');
+  await login(page);
+  await expect(page.locator('#modal')).toBeHidden();
+  await page.getByRole('button', { name: /歷史紀錄/ }).click();
+  const history = page.locator('#historyRecords');
+  await history.locator('.record').filter({ hasText: name }).getByRole('button', { name: '編輯紀錄' }).click();
+  await expect(page.locator('#modal')).toBeHidden();
+  await page.locator('#historyRestaurant').fill('合成歷史名稱已修改');
+  await page.getByRole('button', { name: '儲存修改' }).click();
+  await expect(history).toContainText('合成歷史名稱已修改');
+  expect(api.on('POST', editRoute)).toHaveLength(1);
+  expect(api.on('POST', rpcPath + 'dining_rename_favorite')).toHaveLength(0);
+  await page.getByRole('button', { name: /今日用餐/ }).click();
+  await pickFavorite.click();
+  await expect(page.locator('#restaurant')).toHaveValue(name);
+});
 
 test('old complete history opens in batches and never hides much older unresolved rows',async({ page,api })=>{
   const original=api.data.records[0];
