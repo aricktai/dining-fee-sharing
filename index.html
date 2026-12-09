@@ -1,10 +1,47 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#111827"><title>外出用餐紀錄 V4.3</title><style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111827;background:#f3f4f6}*{box-sizing:border-box}body{margin:0;padding:14px;max-width:760px;margin:auto}h1{font-size:24px;margin:6px 0 14px;white-space:nowrap}.version{font-size:.58em;color:#6b7280;font-weight:500}.card{background:#fff;border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 2px 10px #0001}label{display:block;font-weight:700;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff}button{border:0;border-radius:10px;padding:10px 13px;background:#e5e7eb;color:#111827;font-weight:700}button.primary{background:#111827;color:#fff}.danger{background:#fee2e2}.small{font-size:13px;color:#6b7280}.location-head{display:flex;align-items:center;justify-content:space-between}.icon-btn{width:42px;height:38px;padding:0;border-radius:10px;font-size:20px;flex:0 0 42px}.favorite-list{margin-top:8px}.favorite-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.favorite-item .name{flex:1;min-width:0;overflow-wrap:anywhere}.favorite-item button{padding:7px 9px;min-height:44px}#favoriteManager button{margin-top:8px;min-height:44px}#localFavoriteSection{margin-top:12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.date-time-row,.amount-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.date-time-row>div,.amount-row>div{min-width:0}.date-time-row input[type="date"],.date-time-row input[type="time"]{display:block;width:100%;min-width:0;height:43px;min-height:43px;margin:0;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff;font:inherit;font-size:16px;line-height:20px;box-sizing:border-box;-webkit-appearance:none;appearance:none} .date-time-row input[type="date"]::-webkit-date-and-time-value{height:20px;text-align:left} .date-time-row input[type="date"]::-webkit-calendar-picker-indicator,.date-time-row input[type="time"]::-webkit-calendar-picker-indicator{margin:0;padding:0}.people{display:flex;gap:8px;flex-wrap:wrap}.person{min-width:54px;border:2px solid #d1d5db;background:#fff}.person.selected{background:#111827;color:#fff;border-color:#111827}.mode button.active{background:#111827;color:#fff}.individual-head,.individual-row{display:grid;grid-template-columns:26px minmax(0,1.25fr) minmax(68px,.8fr) minmax(76px,.9fr);gap:6px;align-items:center}.individual-head{margin-top:10px;font-size:12px;color:#6b7280;font-weight:700}.individual-row{margin:5px 0}.individual-row input{min-width:0;padding:9px}.calculated-amount{min-width:0;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.status{padding:9px 11px;border-radius:9px;background:#f3f4f6;margin-top:8px}.ok{background:#ecfdf5;color:#065f46}.err{background:#fef2f2;color:#991b1b}.record{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.record b{font-size:16px}.record>b:first-child{overflow-wrap:anywhere}.money{font-variant-numeric:tabular-nums}.hidden{display:none!important}hr{border:0;border-top:1px solid #e5e7eb;margin:14px 0}.tag{display:inline-block;background:#eef2ff;border-radius:99px;padding:3px 8px;margin:2px;font-size:13px}.settlement-status{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:99px;background:#f3f4f6;font-size:13px;font-weight:700}.pending-summary{margin-top:7px;color:#991b1b}.history-filter{display:flex;gap:6px;margin-top:10px}.history-filter button{min-height:44px;flex:1}.history-filter button.active{background:#111827;color:#fff}.transfer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f3f4f6}.transfer-main{min-width:0;overflow-wrap:anywhere}.settled-transfer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.settled-transfer .settlement-btn{min-height:36px;padding:6px 9px;font-size:13px;font-weight:600;color:#6b7280;background:transparent;text-decoration:underline}.transfer-methods{display:flex;gap:6px;flex-wrap:wrap}.transfer-methods button{min-height:44px}.wallet-summary-card{padding:11px 12px}.wallet-summary-card h2{font-size:17px;margin:0}.wallet-summary-card .location-head{gap:10px;flex-wrap:wrap}.wallet-summary-card .location-head button{min-height:44px}.wallet-summary{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wallet-chip{flex:1 1 92px;min-width:min-content;background:#f9fafb;border-radius:9px;padding:6px 8px;text-align:center}.wallet-negative{color:#b91c1c}.wallet-person{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.wallet-balance{font-size:20px;font-weight:800}.wallet-history-item{padding:9px 0;border-bottom:1px solid #eee}.wallet-history-amount{font-weight:800}.wallet-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.wallet-actions button{min-height:44px}.busy{opacity:.65;pointer-events:none}@media(max-width:430px){.wallet-chip{flex-basis:82px}}#historyEditor textarea{display:block;width:100%;font:inherit}.history-member{display:flex;gap:8px;flex-wrap:wrap}.history-member input[type=checkbox],#historyFinance{width:auto}#historyMore{min-height:44px;margin:8px 0}</style></head><body>
-<h1>🍽️ 外出用餐紀錄 <span class="version">V4.3</span></h1>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#111827"><title>外出用餐紀錄 V4.4</title><style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111827;background:#f3f4f6}*{box-sizing:border-box}body{margin:0;padding:14px;max-width:760px;margin:auto}h1{font-size:24px;margin:6px 0 14px;white-space:nowrap}.version{font-size:.58em;color:#6b7280;font-weight:500}.card{background:#fff;border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 2px 10px #0001}label{display:block;font-weight:700;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff}button{border:0;border-radius:10px;padding:10px 13px;background:#e5e7eb;color:#111827;font-weight:700}button.primary{background:#111827;color:#fff}.danger{background:#fee2e2}.small{font-size:13px;color:#6b7280}.location-head{display:flex;align-items:center;justify-content:space-between}.icon-btn{width:42px;height:38px;padding:0;border-radius:10px;font-size:20px;flex:0 0 42px}.favorite-list{margin-top:8px}.favorite-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.favorite-item .name{flex:1;min-width:0;overflow-wrap:anywhere}.favorite-item button{padding:7px 9px;min-height:44px}#favoriteManager button{margin-top:8px;min-height:44px}#localFavoriteSection{margin-top:12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.date-time-row,.amount-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.date-time-row>div,.amount-row>div{min-width:0}.date-time-row input[type="date"],.date-time-row input[type="time"]{display:block;width:100%;min-width:0;height:43px;min-height:43px;margin:0;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:#fff;font:inherit;font-size:16px;line-height:20px;box-sizing:border-box;-webkit-appearance:none;appearance:none} .date-time-row input[type="date"]::-webkit-date-and-time-value{height:20px;text-align:left} .date-time-row input[type="date"]::-webkit-calendar-picker-indicator,.date-time-row input[type="time"]::-webkit-calendar-picker-indicator{margin:0;padding:0}.people{display:flex;gap:8px;flex-wrap:wrap}.person{min-width:54px;border:2px solid #d1d5db;background:#fff}.person.selected{background:#111827;color:#fff;border-color:#111827}.mode button.active{background:#111827;color:#fff}.individual-head,.individual-row{display:grid;grid-template-columns:26px minmax(0,1.25fr) minmax(68px,.8fr) minmax(76px,.9fr);gap:6px;align-items:center}.individual-head{margin-top:10px;font-size:12px;color:#6b7280;font-weight:700}.individual-row{margin:5px 0}.individual-row input{min-width:0;padding:9px}.calculated-amount{min-width:0;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.status{padding:9px 11px;border-radius:9px;background:#f3f4f6;margin-top:8px}.ok{background:#ecfdf5;color:#065f46}.err{background:#fef2f2;color:#991b1b}.record{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.record b{font-size:16px}.record>b:first-child{overflow-wrap:anywhere}.money{font-variant-numeric:tabular-nums}.hidden{display:none!important}hr{border:0;border-top:1px solid #e5e7eb;margin:14px 0}.tag{display:inline-block;background:#eef2ff;border-radius:99px;padding:3px 8px;margin:2px;font-size:13px}.settlement-status{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:99px;background:#f3f4f6;font-size:13px;font-weight:700}.pending-summary{margin-top:7px;color:#991b1b}.history-filter{display:flex;gap:6px;margin-top:10px}.history-filter button{min-height:44px;flex:1}.history-filter button.active{background:#111827;color:#fff}.transfer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #f3f4f6}.transfer-main{min-width:0;overflow-wrap:anywhere}.settled-transfer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.settled-transfer .settlement-btn{min-height:36px;padding:6px 9px;font-size:13px;font-weight:600;color:#6b7280;background:transparent;text-decoration:underline}.transfer-methods{display:flex;gap:6px;flex-wrap:wrap}.transfer-methods button{min-height:44px}.wallet-summary-card{padding:11px 12px}.wallet-summary-card h2{font-size:17px;margin:0}.wallet-summary-card .location-head{gap:10px;flex-wrap:wrap}.wallet-summary-card .location-head button{min-height:44px}.wallet-summary{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wallet-chip{flex:1 1 92px;min-width:min-content;background:#f9fafb;border-radius:9px;padding:6px 8px;text-align:center}.wallet-negative{color:#b91c1c}.wallet-person{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.wallet-balance{font-size:20px;font-weight:800}.wallet-history-item{padding:9px 0;border-bottom:1px solid #eee}.wallet-history-amount{font-weight:800}.wallet-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.wallet-actions button{min-height:44px}.busy{opacity:.65;pointer-events:none}@media(max-width:430px){.wallet-chip{flex-basis:82px}}#historyEditor textarea{display:block;width:100%;font:inherit}.history-member{display:flex;gap:8px;flex-wrap:wrap}.history-member input[type=checkbox],#historyFinance{width:auto}#historyMore{min-height:44px;margin:8px 0}
+.meal-amount-hint{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.meal-calc-open{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;touch-action:manipulation}
+.meal-calc-icon{display:grid;gap:3px;place-items:center;width:19px;padding:3px 2px;border:2px solid currentColor;border-radius:4px;font-size:12px;line-height:10px}
+.meal-calc-icon::before{content:"";width:9px;border-top:2px solid currentColor}
+#mealCalculator{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,440px);max-width:100%;max-height:90vh;max-height:90dvh;overflow:auto;border:0;border-radius:18px 18px 0 0;color:inherit;background:#fff;padding:14px 16px max(14px,env(safe-area-inset-bottom))}
+#mealCalculator::backdrop{background:#11182788}
+#mealCalculator header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mealCalculator h2{font-size:18px;margin:0}
+#mealCalculator button{min-height:44px;touch-action:manipulation;overflow-wrap:anywhere}
+#mealCalculator button:disabled{opacity:.45}
+#mealCalcExpression{font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.meal-calc-result{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:8px 0}
+#mealCalcResult{font-size:20px;font-weight:800;text-align:right;overflow-wrap:anywhere}
+.meal-calc-keys,.meal-calc-actions{display:grid;gap:6px;margin-top:8px}
+.meal-calc-keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+.meal-calc-keys button{padding-inline:4px}
+.meal-calc-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.meal-calc-zero{grid-column:span 2}
+</style></head><body>
+<h1>🍽️ 外出用餐紀錄 <span class="version">V4.4</span></h1>
 <div class="card"><div class="row"><button class="primary" onclick="showToday()">📅 今日用餐</button><button onclick="unlockHistory()">🔐 歷史紀錄</button></div><div id="cloudStatus" class="status">尚未連線雲端</div></div>
-<section id="todaySection"><div class="card"><h2>新增今日用餐</h2><div class="date-time-row"><div><label>日期</label><input id="date" type="date"></div><div><label>時間</label><input id="time" type="time"></div></div><div class="location-head"><label style="margin:10px 0 5px">餐廳</label><button class="icon-btn" type="button" title="常用地點" aria-label="常用地點" onclick="toggleFavorites()">⭐</button></div><input id="restaurant" placeholder="例如：鼎泰豐"><div class="row" style="margin-top:8px"><button onclick="getLocation()">📍 取得目前位置</button><button id="nearbySearchButton" onclick="nearbyRestaurants()">🔎 搜尋附近餐廳</button></div><div id="locationStatus" class="small"></div><div id="favoriteArea" class="favorite-list hidden"><div class="location-head"><b>共用常用地點</b><button id="favoriteManageToggle" type="button" aria-expanded="false" onclick="toggleFavoriteManager()">管理常用地點</button></div><form id="favoriteManager" class="hidden" onsubmit="event.preventDefault();addFavorite($('favoriteName').value,true)"><label for="favoriteName">共用地點名稱</label><input id="favoriteName" maxlength="160" autocomplete="off"><button type="submit">新增共用地點</button></form><div id="favoriteStatus" class="small" role="status" aria-live="polite"></div><div id="sharedFavoriteRows"></div><div id="localFavoriteSection" class="hidden"><b>此裝置的個人地點</b><div id="localFavoriteRows"></div></div></div><div id="nearby"></div><label>用餐人員</label><div id="people" class="people"></div><div class="small">點選加入本次用餐的人。</div><div class="amount-row"><div><label>總餐費</label><input id="total" type="number" min="0" step="1" inputmode="decimal" placeholder="例如：1200"></div><div><label>小菜</label><input id="sideDishTotal" type="number" min="0" step="1" inputmode="decimal" placeholder="例如：200"></div></div><div class="small">總餐費已包含小菜，請勿重複加總。</div><label>分攤方式</label><div class="row mode" id="splitMode"><button data-v="average" class="active" onclick="setSplit('average')">平均分攤</button><button data-v="individual" onclick="setSplit('individual')">個別金額</button></div><div id="owedArea"></div><label>付款方式</label><div class="row mode"><button id="singleBtn" class="active" onclick="setPay('single')">單一付款人</button><button id="multiBtn" onclick="setPay('multi')">多人付款</button></div><div id="paidArea"></div><div id="result" class="card" style="background:#f9fafb"></div><button class="primary" style="width:100%" onclick="saveRecord()">☁️ 儲存今日紀錄</button></div><div class="card wallet-summary-card" id="walletSummaryCard"><div class="location-head"><h2>💰 錢包</h2><button type="button" onclick="openWalletManager()">錢包管理</button></div><div id="walletSummary" class="wallet-summary"><div class="small">載入中…</div></div></div><div class="card"><h2>📅 今日紀錄</h2><div id="todayRecords"><div class="small">載入中…</div></div></div></section>
+<section id="todaySection"><div class="card"><h2>新增今日用餐</h2><div class="date-time-row"><div><label>日期</label><input id="date" type="date"></div><div><label>時間</label><input id="time" type="time"></div></div><div class="location-head"><label style="margin:10px 0 5px">餐廳</label><button class="icon-btn" type="button" title="常用地點" aria-label="常用地點" onclick="toggleFavorites()">⭐</button></div><input id="restaurant" placeholder="例如：鼎泰豐"><div class="row" style="margin-top:8px"><button onclick="getLocation()">📍 取得目前位置</button><button id="nearbySearchButton" onclick="nearbyRestaurants()">🔎 搜尋附近餐廳</button></div><div id="locationStatus" class="small"></div><div id="favoriteArea" class="favorite-list hidden"><div class="location-head"><b>共用常用地點</b><button id="favoriteManageToggle" type="button" aria-expanded="false" onclick="toggleFavoriteManager()">管理常用地點</button></div><form id="favoriteManager" class="hidden" onsubmit="event.preventDefault();addFavorite($('favoriteName').value,true)"><label for="favoriteName">共用地點名稱</label><input id="favoriteName" maxlength="160" autocomplete="off"><button type="submit">新增共用地點</button></form><div id="favoriteStatus" class="small" role="status" aria-live="polite"></div><div id="sharedFavoriteRows"></div><div id="localFavoriteSection" class="hidden"><b>此裝置的個人地點</b><div id="localFavoriteRows"></div></div></div><div id="nearby"></div><label>用餐人員</label><div id="people" class="people"></div><div class="small">點選加入本次用餐的人。</div><div class="amount-row"><div><label>總餐費</label><input id="total" type="number" min="0" step="1" inputmode="decimal" placeholder="例如：1200"></div><div><label>小菜</label><input id="sideDishTotal" type="number" min="0" step="1" inputmode="decimal" placeholder="例如：200"></div></div><div class="meal-amount-hint"><div class="small">總餐費已包含小菜，請勿重複加總。</div><button id="mealCalcOpen" class="meal-calc-open" type="button" aria-label="餐費計算機" aria-haspopup="dialog" aria-controls="mealCalculator"><span class="meal-calc-icon" aria-hidden="true">±</span></button></div><label>分攤方式</label><div class="row mode" id="splitMode"><button data-v="average" class="active" onclick="setSplit('average')">平均分攤</button><button data-v="individual" onclick="setSplit('individual')">個別金額</button></div><div id="owedArea"></div><label>付款方式</label><div class="row mode"><button id="singleBtn" class="active" onclick="setPay('single')">單一付款人</button><button id="multiBtn" onclick="setPay('multi')">多人付款</button></div><div id="paidArea"></div><div id="result" class="card" style="background:#f9fafb"></div><button class="primary" style="width:100%" onclick="saveRecord()">☁️ 儲存今日紀錄</button></div><div class="card wallet-summary-card" id="walletSummaryCard"><div class="location-head"><h2>💰 錢包</h2><button type="button" onclick="openWalletManager()">錢包管理</button></div><div id="walletSummary" class="wallet-summary"><div class="small">載入中…</div></div></div><div class="card"><h2>📅 今日紀錄</h2><div id="todayRecords"><div class="small">載入中…</div></div></div></section>
 <section id="walletSection" class="hidden"><div class="card"><div class="row"><button onclick="showToday()">📅 今日</button><button onclick="unlockWallet()">🔐 登入管理</button></div><h2>💰 錢包管理</h2><p class="small">每人錢包獨立；允許負餘額。交易操作需先登入。</p><div id="walletManager"></div></div><div class="card"><h2 id="walletHistoryTitle">交易明細</h2><div id="walletHistory" class="small">請選擇成員查看最近 50 筆交易。</div></div></section>
-<section id="historySection" class="hidden"><div class="card"><div class="row"><button type="button" onclick="unlockWallet()">錢包管理</button><button class="danger" onclick="lockHistory()">🔒 鎖定歷史</button></div><label>搜尋歷史紀錄</label><input id="historySearch" placeholder="日期、餐廳、人員…" oninput="renderHistory()"><div class="history-filter" role="group" aria-label="結清狀態篩選"><button class="active" data-filter="all" onclick="setHistoryFilter('all')">全部</button><button data-filter="pending" onclick="setHistoryFilter('pending')">待結清</button><button data-filter="completed" onclick="setHistoryFilter('completed')">已結清</button></div></div><section id="historyEditor" class="card hidden" aria-labelledby="historyEditTitle"><h2 id="historyEditTitle">編輯歷史紀錄</h2><form id="historyEditForm" onsubmit="event.preventDefault();submitHistoryEdit()"><label for="historyRestaurant">餐廳名稱</label><input id="historyRestaurant" maxlength="200" required><label for="historyNote">備註</label><textarea id="historyNote" maxlength="500" rows="3"></textarea><label id="historyFinanceOption"><input type="checkbox" id="historyFinance" onchange="toggleHistoryFinance()"> 編輯餐費、用餐人員與分攤</label><p id="historyFinanceLocked" class="small">這筆紀錄只可編輯名稱與備註。財務編輯須能確認從未結清。</p><fieldset id="historyFinanceFields" class="hidden" disabled><legend>餐費與分攤</legend><div class="amount-row"><div><label for="historyTotal">總餐費</label><input id="historyTotal" type="number" min="0" step="0.01" inputmode="decimal" required></div><div><label for="historySide">小菜</label><input id="historySide" type="number" min="0" step="0.01" inputmode="decimal" required></div></div><label for="historySplit">分攤方式</label><select id="historySplit" onchange="updateHistoryEditFields()"><option value="average">平均分攤</option><option value="individual">個別金額</option></select><label for="historyPay">付款方式</label><select id="historyPay" onchange="updateHistoryEditFields()"><option value="single">單一付款人</option><option value="multi">多人付款</option></select><div id="historySinglePayer"><label for="historyPayer">本筆代墊成員</label><select id="historyPayer"></select></div><div id="historyMemberFields"></div></fieldset><p id="historyEditStatus" role="status" aria-live="polite"></p><div class="row"><button id="historyEditSubmit" type="submit" class="primary">儲存修改</button><button type="button" onclick="closeHistoryEdit()">取消編輯</button></div></form></section><div class="card"><h2>📚 歷史紀錄</h2><div id="historyRecords"></div></div></section><footer>V4.3 · GitHub Pages + Supabase</footer>
+<section id="historySection" class="hidden"><div class="card"><div class="row"><button type="button" onclick="unlockWallet()">錢包管理</button><button class="danger" onclick="lockHistory()">🔒 鎖定歷史</button></div><label>搜尋歷史紀錄</label><input id="historySearch" placeholder="日期、餐廳、人員…" oninput="renderHistory()"><div class="history-filter" role="group" aria-label="結清狀態篩選"><button class="active" data-filter="all" onclick="setHistoryFilter('all')">全部</button><button data-filter="pending" onclick="setHistoryFilter('pending')">待結清</button><button data-filter="completed" onclick="setHistoryFilter('completed')">已結清</button></div></div><section id="historyEditor" class="card hidden" aria-labelledby="historyEditTitle"><h2 id="historyEditTitle">編輯歷史紀錄</h2><form id="historyEditForm" onsubmit="event.preventDefault();submitHistoryEdit()"><label for="historyRestaurant">餐廳名稱</label><input id="historyRestaurant" maxlength="200" required><label for="historyNote">備註</label><textarea id="historyNote" maxlength="500" rows="3"></textarea><label id="historyFinanceOption"><input type="checkbox" id="historyFinance" onchange="toggleHistoryFinance()"> 編輯餐費、用餐人員與分攤</label><p id="historyFinanceLocked" class="small">這筆紀錄只可編輯名稱與備註。財務編輯須能確認從未結清。</p><fieldset id="historyFinanceFields" class="hidden" disabled><legend>餐費與分攤</legend><div class="amount-row"><div><label for="historyTotal">總餐費</label><input id="historyTotal" type="number" min="0" step="0.01" inputmode="decimal" required></div><div><label for="historySide">小菜</label><input id="historySide" type="number" min="0" step="0.01" inputmode="decimal" required></div></div><label for="historySplit">分攤方式</label><select id="historySplit" onchange="updateHistoryEditFields()"><option value="average">平均分攤</option><option value="individual">個別金額</option></select><label for="historyPay">付款方式</label><select id="historyPay" onchange="updateHistoryEditFields()"><option value="single">單一付款人</option><option value="multi">多人付款</option></select><div id="historySinglePayer"><label for="historyPayer">本筆代墊成員</label><select id="historyPayer"></select></div><div id="historyMemberFields"></div></fieldset><p id="historyEditStatus" role="status" aria-live="polite"></p><div class="row"><button id="historyEditSubmit" type="submit" class="primary">儲存修改</button><button type="button" onclick="closeHistoryEdit()">取消編輯</button></div></form></section><div class="card"><h2>📚 歷史紀錄</h2><div id="historyRecords"></div></div></section><footer>V4.4 · GitHub Pages + Supabase</footer>
 <div id="modal" class="hidden"><div><h2 id="loginTitle">🔐 解鎖歷史紀錄</h2><p id="loginDescription" class="small">輸入群組密碼。解鎖後，本次瀏覽期間不需重複輸入。</p><input id="historyPassword" type="password" placeholder="群組密碼" autocomplete="current-password"><div class="row" style="margin-top:12px"><button onclick="closeModal()">取消</button><button id="loginSubmit" class="primary" onclick="doHistoryLogin()">解鎖</button></div><div id="loginMsg" class="small" style="margin-top:8px"></div></div></div>
+<dialog id="mealCalculator" aria-labelledby="mealCalcTitle">
+  <header><h2 id="mealCalcTitle">餐費計算機</h2><button id="mealCalcClose" type="button">關閉</button></header>
+  <label for="mealCalcExpression">算式</label>
+  <input id="mealCalcExpression" type="text" inputmode="none" maxlength="120" autocomplete="off" spellcheck="false" autofocus>
+  <div class="meal-calc-result"><span>結果</span><output id="mealCalcResult" for="mealCalcExpression" tabindex="-1">—</output></div>
+  <div id="mealCalcStatus" class="small" role="status"></div>
+  <button id="mealCalcUseTotal" type="button">使用目前總餐費</button>
+  <div id="mealCalcKeys" class="meal-calc-keys">
+    <button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="+" aria-label="加">+</button>
+    <button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="-" aria-label="減">−</button>
+    <button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="backspace" aria-label="刪除一位">⌫</button>
+    <button class="meal-calc-zero" type="button" data-calc-key="0">0</button><button type="button" data-calc-key="." aria-label="小數點">.</button><button type="button" data-calc-key="clear">清除</button>
+  </div>
+  <div class="meal-calc-actions">
+    <button id="mealCalcApplyTotal" class="primary" type="button" disabled>帶入總餐費</button>
+    <button id="mealCalcApplySide" class="primary" type="button" disabled>帶入小菜</button>
+  </div>
+</dialog>
 <script>
 // ===== ① Supabase 設定：完成 Supabase 後只修改這 3 個值 =====
 const SUPABASE_URL="https://rgpowulqlelzxwomyxpf.supabase.co";
@@ -167,6 +204,110 @@ function renderPaid(){if(payMode==='single'){const cur=PEOPLE.includes(paid.__pa
 function updatePaidStatus(){const e=$('paidStatus');if(!e)return;const s=PEOPLE.reduce((a,p)=>a+cents(paid[p]),0),t=cents($('total').value),d=t-s;e.textContent=d===0?`付款合計：${money(s/100)} / 總餐費：${money(t/100)} ✓ 已相符`:d>0?`付款合計：${money(s/100)} / 總餐費：${money(t/100)}　尚差：${money(d/100)}`:`付款合計：${money(s/100)} / 總餐費：${money(t/100)}　超出：${money((-d)/100)}`;e.className='small '+(d===0?'ok':'err')}
 $('total').addEventListener('input',()=>{if(splitMode==='average')renderOwed();else updateOwedStatus();if(payMode==='multi')updatePaidStatus();updateResult()});
 $('sideDishTotal').addEventListener('input',()=>{if(splitMode==='individual')renderOwed()});
+
+function mealCalcCents(text){
+  const match=/^(?:(\d+)(?:\.(\d{1,2}))?|\.(\d{1,2}))$/.exec(text);
+  if(!match)return null;
+  return BigInt(match[1]||'0')*100n+BigInt((match[2]||match[3]||'').padEnd(2,'0'));
+}
+function formatMealCalcCents(amount){
+  const magnitude=amount<0n?-amount:amount;
+  const fraction=String(magnitude%100n).padStart(2,'0').replace(/0+$/,'');
+  return (amount<0n?'-':'')+String(magnitude/100n)+(fraction?'.'+fraction:'');
+}
+function mealCalcCanApply(amount,text){
+  if(amount<0n||amount>BigInt(Number.MAX_SAFE_INTEGER))return false;
+  const formNumber=Number(text);
+  return mealCalcCents(String(formNumber))===amount&&cents(text)===Number(amount);
+}
+function calculateMealExpression(expression){
+  if(expression.length>120)return null;
+  const parts=expression.trim().replaceAll('−','-').split(/\s*([+-])\s*/);
+  const negative=parts[0]===''&&parts[1]==='-';
+  const first=negative?2:0;
+  let amount=mealCalcCents(parts[first]||'');
+  if(amount===null)return null;
+  if(negative)amount=-amount;
+  for(let i=first+1;i<parts.length;i+=2){
+    const term=mealCalcCents(parts[i+1]||'');
+    if(term===null)return null;
+    amount+=parts[i]==='+'?term:-term;
+  }
+  const text=formatMealCalcCents(amount);
+  return {text,canApply:mealCalcCanApply(amount,text)};
+}
+function mealCalcCurrentTotal(){
+  const amount=mealCalcCents($('total').value);
+  if(amount===null)return null;
+  const text=formatMealCalcCents(amount);
+  return mealCalcCanApply(amount,text)?text:null;
+}
+function renderMealCalculator(){
+  const expression=$('mealCalcExpression').value;
+  const result=calculateMealExpression(expression);
+  $('mealCalcResult').textContent=result?.text??'—';
+  $('mealCalcStatus').textContent=result
+    ? (result.canApply?'':'僅可帶入可精確表示的非負金額。')
+    : (expression.trim()?'請完成算式，金額最多兩位小數。':'');
+  for(const [id,label] of [['mealCalcApplyTotal','帶入總餐費'],['mealCalcApplySide','帶入小菜']]){
+    $(id).disabled=!result?.canApply;
+    $(id).textContent=label+(result?.canApply?' $'+result.text:'');
+  }
+  $('mealCalcUseTotal').disabled=mealCalcCurrentTotal()===null;
+}
+function editMealCalculator(key){
+  const input=$('mealCalcExpression');
+  let {selectionStart:start,selectionEnd:end}=input;
+  if(key==='clear')input.value='';
+  else if(key==='backspace'){
+    if(start===end)start=Math.max(0,start-1);
+    input.setRangeText('',start,end,'end');
+  }else if(input.value.length-(end-start)+key.length<=input.maxLength){
+    input.setRangeText(key,start,end,'end');
+  }
+  input.focus({preventScroll:true});
+  renderMealCalculator();
+}
+function applyMealCalculator(target){
+  const result=calculateMealExpression($('mealCalcExpression').value);
+  if(!result?.canApply)return;
+  const input=$(target);
+  input.value=result.text;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  renderMealCalculator();
+  $('mealCalcStatus').textContent=target==='total'?'已帶入總餐費。':'已帶入小菜。';
+}
+$('mealCalcOpen').addEventListener('click',()=>{
+  $('mealCalcExpression').value='';
+  renderMealCalculator();
+  $('mealCalculator').showModal();
+});
+$('mealCalcClose').addEventListener('click',()=>$('mealCalculator').close());
+$('mealCalculator').addEventListener('close',()=>$('mealCalcOpen').focus({preventScroll:true}));
+$('mealCalcExpression').addEventListener('input',renderMealCalculator);
+$('mealCalcExpression').addEventListener('keydown',event=>{
+  if(event.key==='Enter'){
+    event.preventDefault();
+    renderMealCalculator();
+    $('mealCalcResult').focus({preventScroll:true});
+  }
+});
+$('mealCalcKeys').addEventListener('click',event=>{
+  const key=event.target.closest('[data-calc-key]')?.dataset.calcKey;
+  if(key)editMealCalculator(key);
+});
+$('mealCalcUseTotal').addEventListener('click',()=>{
+  const total=mealCalcCurrentTotal(),input=$('mealCalcExpression');
+  if(total===null)return;
+  const prefix=/[+−-]\s*$/.test(input.value)?input.value:'';
+  if(prefix.length+total.length>input.maxLength)return;
+  input.value=prefix+total;
+  input.focus({preventScroll:true});
+  renderMealCalculator();
+});
+$('mealCalcApplyTotal').addEventListener('click',()=>applyMealCalculator('total'));
+$('mealCalcApplySide').addEventListener('click',()=>applyMealCalculator('sideDishTotal'));
+
 function calculateTransfers(){
   if(!selectedPeople().length)return [];
   const owing=owingPeople(),total=cents($('total').value),payer=paid.__payer||'S';
