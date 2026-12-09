@@ -205,9 +205,41 @@ for (const width of [375, 390, 430]) {
     await expect(page.locator('#navHistory')).toHaveAccessibleName('歷史紀錄');
     await expect(page.getByRole('heading', { name: '今日用餐' })).toHaveAttribute('aria-current', 'page');
     await controlsFit(page, width, ['#navWallet', '#navHistory', '#todayHeading', '.today-location button:first-child', '#nearbySearchButton']);
+    const title = page.getByRole('heading', { name: '今日用餐' });
+    const [titleBox, navBox] = await Promise.all([title.boundingBox(), page.locator('#navWallet').boundingBox()]);
+    expect(titleBox.x).toBeCloseTo(navBox.x, 0);
+    expect(titleBox.width).toBeCloseTo(navBox.width, 0);
+    expect(titleBox.height).toBeCloseTo(navBox.height, 0);
+    const padding = control => control.evaluate(element => getComputedStyle(element).padding);
+    expect(await padding(title)).toBe(await padding(page.locator('#navWallet')));
+
+    const restaurant = page.getByRole('textbox', { name: '餐廳' });
+    const favorite = page.getByRole('button', { name: '常用地點', exact: true });
+    const [restaurantBox, favoriteBox] = await Promise.all([restaurant.boundingBox(), favorite.boundingBox()]);
+    expect(favoriteBox.x).toBeGreaterThan(restaurantBox.x + restaurantBox.width);
+    expect(favoriteBox.y + favoriteBox.height / 2).toBeCloseTo(restaurantBox.y + restaurantBox.height / 2, 0);
+    expect(favoriteBox.width).toBeGreaterThanOrEqual(44);
+    expect(favoriteBox.height).toBeGreaterThanOrEqual(44);
+    await restaurant.fill('合成手動餐廳');
+    await favorite.click();
+    await expect(page.locator('#favoriteArea')).toBeVisible();
+    await favorite.click();
+    await expect(page.locator('#favoriteArea')).toBeHidden();
+    await expect(restaurant).toHaveValue('合成手動餐廳');
+
     await expect(page.locator('#date')).toHaveAttribute('type', 'date');
     await expect(page.locator('#time')).toHaveAttribute('type', 'time');
     await expect(page.locator('#people button')).toHaveCount(5);
+    const peopleRow = page.locator('#people button');
+    const calculator = page.getByRole('button', { name: '餐費計算機' });
+    const boxes = await Promise.all([...await peopleRow.all(), calculator].map(control => control.boundingBox()));
+    for (const [index, box] of boxes.entries()) {
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y).toBeCloseTo(boxes[0].y, 0);
+      if (index > 0) expect(box.x).toBeGreaterThan(boxes[index - 1].x + boxes[index - 1].width);
+    }
+    await controlsFit(page, width, ['#mealCalcOpen', '.restaurant-row .icon-btn']);
     for (const person of ['A', 'S', 'E', 'J', 'P']) {
       await page.locator('#people').getByRole('button', { name: person, exact: true }).click();
     }
@@ -318,8 +350,12 @@ for (const width of [375, 390, 430]) {
             expect(action.x + action.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
           }
           expect(editBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width + 4);
-          expect(removeBox.y).toBeGreaterThan(editBox.y + editBox.height);
-          expect(removeBox.x + removeBox.width).toBeCloseTo(editBox.x + editBox.width, 0);
+          expect(editBox.y).toBeCloseTo(titleBox.y, 0);
+          const gap = removeBox.y - (editBox.y + editBox.height);
+          expect(gap).toBeGreaterThanOrEqual(4);
+          expect(gap).toBeLessThanOrEqual(8);
+          expect(removeBox.x).toBeCloseTo(editBox.x, 0);
+          expect(removeBox.width).toBeCloseTo(editBox.width, 0);
         }
       }
       await noHorizontalOverflow(page, width);
