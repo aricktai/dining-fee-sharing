@@ -2,8 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect, openApp, openHistory } = require('./helpers/browser-fixture.cjs');
-const { longName, past, people } = require('./fixtures/data.cjs');
+const { test, expect, openApp, openHistory, answerDialogs, fillMeal, save } = require('./helpers/browser-fixture.cjs');
+const { longName, past, people, today } = require('./fixtures/data.cjs');
 
 const state = fs.readFileSync(path.join(__dirname, '../docs/CURRENT_STATE.md'), 'utf8');
 const version = state.match(/^## Version\s+\*\*(V\d+\.\d+(?:\.\d+)?)\*\*/m)?.[1];
@@ -146,12 +146,65 @@ test('meal calculator disables invalid amounts and allows exact zero at 430px', 
   expect(api.on('POST', '/rest/v1/dining_records')).toHaveLength(0);
 });
 
+test('today heading reflects pending, failed and recovered sync without a separate success banner', async ({ page, api }) => {
+  const route = '/rest/v1/dining_records?record_date=eq.' + today + '&select=*&order=meal_time.desc,created_at.desc';
+  let respond;
+  api.override('GET', route, new Promise(resolve => { respond = resolve; }));
+  await page.goto('/');
+  const heading = page.locator('#todayHeading');
+  const icon = page.locator('#todaySyncIcon');
+  const status = page.locator('#todaySyncText');
+  try {
+    await expect(heading).toHaveAttribute('data-sync', 'pending');
+    await expect(icon).toHaveText('↻');
+    await expect(status).toHaveText('今日資料同步中');
+    await expect(heading).toHaveCSS('background-color', 'rgb(254, 243, 199)');
+    await expect(page.locator('#cloudStatus')).toHaveCount(0);
+  } finally {
+    respond({ status: 503, json: { message: '合成同步異常' } });
+  }
+  await expect(heading).toHaveAttribute('data-sync', 'error');
+  await expect(icon).toHaveText('!');
+  await expect(status).toHaveText('今日資料同步失敗');
+  await expect(heading).toHaveCSS('background-color', 'rgb(254, 226, 226)');
+  await expect(page.locator('#todayRecords .err')).toContainText('合成同步異常');
+  await page.locator('#navWallet').click();
+  await expect(page.locator('#navWallet')).toHaveCSS('background-color', 'rgb(219, 234, 254)');
+  await page.locator('#walletNav').getByRole('button', { name: '今日用餐' }).click();
+  await expect(heading).toHaveAttribute('data-sync', 'ok');
+  await expect(icon).toHaveText('✓');
+  await expect(status).toHaveText('今日資料已同步');
+  await expect(heading).toHaveCSS('background-color', 'rgb(220, 252, 231)');
+  await expect(page.locator('#todayRecords')).toContainText('合成今日餐');
+});
+
+test('today sync recovery does not erase a save warning or hide a failed save', async ({ page, api }) => {
+  const path = '/rest/v1/dining_records';
+  await openApp(page);
+  await fillMeal(page);
+  api.override('POST', path, { status: 503, json: { message: '合成儲存失敗' } });
+  const [failure] = await answerDialogs(page, () => save(page), [true]);
+  expect(failure).toContain('合成儲存失敗');
+  await expect(page.locator('#total')).toHaveValue('100');
+  api.override('POST', path, { status: 400, json: { message: 'settlement_status missing' } });
+  await answerDialogs(page, () => save(page), [true]);
+  await expect(page.locator('#todayHeading')).toHaveAttribute('data-sync', 'ok');
+  await expect(page.locator('#mealSaveNotice')).toBeVisible();
+  await expect(page.locator('#mealSaveNotice')).toContainText('已保存結清明細');
+  expect(api.on('POST', path)).toHaveLength(3);
+  expect(api.on('POST', path).at(-1).body).not.toHaveProperty('settlement_status');
+});
+
 for (const width of [375, 390, 430]) {
   test('mobile layout at ' + width + 'px keeps forms, history and wallets usable', async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 844 });
     await openApp(page);
     expect(version).toBeTruthy();
     await expect(page.locator('h1 .version')).toHaveText(version);
+    await expect(page.locator('#navWallet')).toHaveAccessibleName('錢包管理');
+    await expect(page.locator('#navHistory')).toHaveAccessibleName('歷史紀錄');
+    await expect(page.getByRole('heading', { name: '今日用餐' })).toHaveAttribute('aria-current', 'page');
+    await controlsFit(page, width, ['#navWallet', '#navHistory', '#todayHeading', '.today-location button:first-child', '#nearbySearchButton']);
     await expect(page.locator('#date')).toHaveAttribute('type', 'date');
     await expect(page.locator('#time')).toHaveAttribute('type', 'time');
     await expect(page.locator('#people button')).toHaveCount(5);
@@ -171,6 +224,8 @@ for (const width of [375, 390, 430]) {
 
     await openHistory(page);
     await expect(page.locator('#historySection')).toBeVisible();
+    await expect(page.locator('#navHistory')).toHaveAttribute('aria-current', 'page');
+    await controlsFit(page, width, ['#historyNav button:first-child', '#historyNav button:last-child']);
     const settled = page.locator('#historyRecords .record').filter({ hasText: '合成已結清' })
       .locator('.settled-transfer');
     await expect(settled).toContainText('已結清｜現金｜');
@@ -180,7 +235,9 @@ for (const width of [375, 390, 430]) {
     if (width === 390 && testInfo.project.use.browserName === 'webkit') await capture(page, testInfo, 'history-390');
 
     await page.getByRole('button', { name: /鎖定歷史/ }).click();
-    await page.getByRole('button', { name: '錢包管理', exact: true }).click();
+    await page.locator('#navWallet').click();
+    await expect(page.locator('#navWallet')).toHaveAttribute('aria-current', 'page');
+    await controlsFit(page, width, ['#walletNav button:first-child', '#walletNav button:last-child']);
     await expect(page.locator('#walletManager .wallet-person')).toHaveCount(5);
     await expect(page.locator('#walletManager .wallet-negative')).toContainText('-12.5');
     await page.getByRole('button', { name: /登入管理/ }).click();
@@ -195,10 +252,10 @@ test('unbroken synthetic restaurant name wraps in a 375px record', async ({ page
   await page.setViewportSize({ width: 375, height: 844 });
   api.data.records[0].restaurant = longName;
   await page.goto('/');
-  const title = page.locator('#todayRecords .record > b:first-child');
+  const title = page.locator('#todayRecords .record-name');
   await expect(title).toHaveText(longName);
   await noHorizontalOverflow(page, 375);
-  await controlsFit(page, 375, ['#todayRecords .record > b:first-child']);
+  await controlsFit(page, 375, ['#todayRecords .record-name']);
 });
 
 test('large wallet balance fits its 375px summary tile without clipping', async ({ page, api }) => {
@@ -233,7 +290,7 @@ for (const width of [375, 390, 430]) {
     const template = api.data.records[0];
     for (const [index, { name }] of restaurantNames.entries()) {
       api.data.records.push({ ...template, id: 30 + index, restaurant: name });
-      api.data.records.push({ ...template, id: 40 + index, restaurant: name, record_date: past });
+      api.data.records.push({ ...template, id: 40 + index, restaurant: name, record_date: past, history_revision: 0 });
     }
     await openApp(page);
     for (const [section, date] of [['#todayRecords', template.record_date], ['#historyRecords', past]]) {
@@ -250,6 +307,20 @@ for (const width of [375, 390, 430]) {
         const timestamp = card.locator('span.small').first();
         await expect(timestamp).toHaveText(date + ' ' + template.meal_time);
         await visibleTextFits(timestamp, '.record');
+        if (section === '#historyRecords') {
+          const edit = card.getByRole('button', { name: '編輯紀錄' });
+          const remove = card.getByRole('button', { name: '刪除此筆紀錄' });
+          const [cardBox, titleBox, editBox, removeBox] = await Promise.all(
+            [card, title, edit, remove].map(locator => locator.boundingBox()));
+          for (const action of [editBox, removeBox]) {
+            expect(action.width).toBeGreaterThanOrEqual(44);
+            expect(action.height).toBeGreaterThanOrEqual(44);
+            expect(action.x + action.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+          }
+          expect(editBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width + 4);
+          expect(removeBox.y).toBeGreaterThan(editBox.y + editBox.height);
+          expect(removeBox.x + removeBox.width).toBeCloseTo(editBox.x + editBox.width, 0);
+        }
       }
       await noHorizontalOverflow(page, width);
       if (width === 375 && testInfo.project.use.browserName === 'webkit') {
@@ -275,7 +346,7 @@ for (const width of [375, 390, 430]) {
       }
       await noHorizontalOverflow(page, width);
       if (group === 0) {
-        await page.getByRole('button', { name: '錢包管理', exact: true }).click();
+        await page.locator('#navWallet').click();
         await expect(page.locator('#walletManager .wallet-balance')).toHaveText(balances.map(([, value]) => 'NT$ ' + value));
       } else if (width === 375 && testInfo.project.use.browserName === 'webkit') {
         await capture(page, testInfo, 'wallet-positive-negative-375');

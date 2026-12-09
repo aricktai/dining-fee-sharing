@@ -6,7 +6,7 @@ const { success, overpass, favoritesPath, rpcPath, recordsPath } = require('./he
 
 const failure = { status: 504 };
 const locate = page => page.getByRole('button', { name: /取得目前位置/ }).click();
-const nearby = page => page.getByRole('button', { name: /搜尋附近餐廳|搜尋中/ });
+const nearby = page => page.getByRole('button', { name: /附近餐廳|搜尋中/ });
 const locationStatus = page => page.locator('#locationStatus');
 
 async function allowLocation(context, page) {

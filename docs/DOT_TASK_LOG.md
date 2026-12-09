@@ -1,5 +1,11 @@
 # Dot 任務紀錄（Dining Fee Sharing）
 
+## V4.5 手機導覽與紀錄版面（候選）
+
+- 從 V4.4 主線 `0666e9c4540d4bcedb3f4d98269c0c9676c87c55` 開發。三頁共用錢包與歷史主列，首頁以「今日用餐」標題顯示同步狀態，定位和附近餐廳操作移至標題旁。歷史卡片保留原有編輯與刪除條件，將兩個操作分置右上與右下。見 [介面規格](UI_SPEC.md) 和 [測試計畫](TEST_PLAN.md)。
+- 本機以合成資料驗證 Node 95/95、Mutation 8/8 與隔離 PostgreSQL 17.12 的 163/163。Playwright 共 120 項，118 一般通過、2 預期網路攔截、0 非預期失敗、0 跳過。Chromium Mobile 和 WebKit Mobile 均驗證 375、390、430 px。實機 iPhone Safari 尚待依 [整合驗收清單](V4.3_IPHONE_SAFARI_ACCEPTANCE.md) 執行。GitHub 檢查以此候選 Draft PR 的 HEAD 為準。[Dining Regression CI](https://github.com/aricktai/dining-fee-sharing/actions/workflows/regression.yml)
+- 本輪讀取兩個正式首頁的 HTML，均回傳 HTTP 200，顯示 V4.4，Git blob `6a2b240d3d733cb6ab4c7ae3964e73ccc2da9330` 與主線相同。V4.5 的差異限單檔介面、合成瀏覽器測試和文件。
+
 ## V4.4 餐費小計算機
 
 - 從 V4.3 主線 `37a80fa0b48558da7177e0532842ac52be50112a` 開發。首頁餐費區的底部計算機可連算、修正與清除。結果以整數分處理，明確帶入才修改指定欄位並觸發既有表單更新。見 [需求](PRODUCT_SPEC.md#v44-餐費小計算機) 與 [驗證項目](TEST_PLAN.md#v44-餐費小計算機)。
