@@ -100,6 +100,7 @@ When modifying `index.html`:
 ## 5. Versioning Rule
 
 - Current production baseline: **V4.3**
+- Feature candidate in this branch: **V4.4**
 - Feature versions may advance as **V4.0 → V4.1**.
 - Small feature adjustments, UI refinements, bug fixes, and behavior fixes may use patch versions such as **V4.0.1 → V4.0.2**.
 - Documentation-only maintenance keeps the current website version.

@@ -4,6 +4,7 @@
 
 ## Baseline
 - Production version: **V4.3**。見 [Current State](docs/CURRENT_STATE.md)。
+- Candidate version: **V4.4**。
 - Single-file HTML
 - Primary device: iPhone 16 Pro / Safari
 - Source of truth: [GitHub repository](https://github.com/aricktai/dining-fee-sharing)

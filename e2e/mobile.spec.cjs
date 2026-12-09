@@ -57,6 +57,95 @@ async function visibleTextFits(text, container, { wraps = false } = {}) {
   expect(metrics.lines).toBeGreaterThanOrEqual(wraps ? 2 : 1);
 }
 
+test('meal calculator fills only the selected field and recalculates without saving at 375px', async ({ page, api }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openApp(page);
+  await page.locator('#total').fill('580');
+  await page.locator('#sideDishTotal').fill('20');
+  for (const person of ['A', 'S']) await page.locator('#people').getByRole('button', { name: person, exact: true }).click();
+  await page.getByRole('button', { name: '個別金額' }).click();
+  await page.getByLabel('A 個人主餐').fill('230');
+  await page.getByLabel('S 個人主餐').fill('230');
+  await page.getByRole('button', { name: '餐費計算機' }).click();
+  const panel = page.getByRole('dialog', { name: '餐費計算機' });
+  const key = name => panel.getByRole('button', { name, exact: true });
+  await noHorizontalOverflow(page, 375);
+  await controlsFit(page, 375, ['#mealCalcExpression', '#mealCalcClose', '#mealCalcApplyTotal', '#mealCalcApplySide']);
+  await key('使用目前總餐費').click();
+  for (const name of ['減', '4', '6', '0']) await key(name).click();
+  await expect(panel.getByLabel('算式')).toHaveValue('580-460');
+  await expect(page.locator('#sideDishTotal')).toHaveValue('20');
+  await key('帶入小菜 $120').click();
+  await expect(page.locator('#sideDishTotal')).toHaveValue('120');
+  await expect(page.locator('#total')).toHaveValue('580');
+  await expect(page.locator('[data-side="A"]')).toHaveText('NT$ 60');
+  await expect(page.getByLabel('A 個人主餐')).toHaveValue('230');
+
+  await key('清除').click();
+  for (const name of ['5', '0', '0', '加', '1', '0', '0']) await key(name).click();
+  await key('帶入總餐費 $600').click();
+  await expect(panel).toBeVisible();
+  await expect(page.locator('#total')).toHaveValue('600');
+  await expect(page.locator('#sideDishTotal')).toHaveValue('120');
+  await expect(page.locator('#owedStatus')).toContainText('尚差：NT$ 20');
+  expect(api.on('POST', '/rest/v1/dining_records')).toHaveLength(0);
+});
+
+test('meal calculator supports correction, clear and Escape without changing the form at 390px', async ({ page, api }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openApp(page);
+  await page.locator('#total').fill('80');
+  await page.locator('#sideDishTotal').fill('10');
+  const trigger = page.getByRole('button', { name: '餐費計算機' });
+  await trigger.click();
+  const panel = page.getByRole('dialog', { name: '餐費計算機' });
+  const expression = panel.getByLabel('算式');
+  await expect(expression).toBeFocused();
+  await expression.fill('20+10');
+  await expression.press('End');
+  await panel.getByRole('button', { name: '刪除一位' }).click();
+  await expect(expression).toHaveValue('20+1');
+  await expression.press('5');
+  await expression.press('Enter');
+  await expect(page.locator('#mealCalcResult')).toHaveText('35');
+  await panel.getByRole('button', { name: '清除' }).click();
+  await expect(expression).toHaveValue('');
+  await expect(page.locator('#mealCalcApplyTotal')).toBeDisabled();
+  await expression.fill('5+');
+  await panel.getByRole('button', { name: '使用目前總餐費' }).click();
+  await expect(expression).toHaveValue('5+80');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('#total')).toHaveValue('80');
+  await expect(page.locator('#sideDishTotal')).toHaveValue('10');
+  expect(api.on('POST', '/rest/v1/dining_records')).toHaveLength(0);
+});
+
+test('meal calculator disables invalid amounts and allows exact zero at 430px', async ({ page, api }) => {
+  await page.setViewportSize({ width: 430, height: 844 });
+  await openApp(page);
+  await page.locator('#total').fill('100');
+  await page.locator('#sideDishTotal').fill('12');
+  await page.getByRole('button', { name: '餐費計算機' }).click();
+  const panel = page.getByRole('dialog', { name: '餐費計算機' });
+  const expression = panel.getByLabel('算式');
+  for (const invalid of ['1-2', '4+', '2.001', '1e3', '90071992547409.92']) {
+    await expression.fill(invalid);
+    await expect(page.locator('#mealCalcApplyTotal')).toBeDisabled();
+    await expect(page.locator('#mealCalcApplySide')).toBeDisabled();
+  }
+  await expression.fill('0.10+0.20-0.30');
+  await panel.getByRole('button', { name: '帶入小菜 $0' }).click();
+  await panel.getByRole('button', { name: '關閉' }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#sideDishTotal')).toHaveValue('0');
+  await expect(page.locator('#total')).toHaveValue('100');
+  await page.locator('#total').fill('125.50');
+  await expect(page.locator('#total')).toHaveValue('125.50');
+  expect(api.on('POST', '/rest/v1/dining_records')).toHaveLength(0);
+});
+
 for (const width of [375, 390, 430]) {
   test('mobile layout at ' + width + 'px keeps forms, history and wallets usable', async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 844 });
