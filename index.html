@@ -22,7 +22,7 @@
 .dining-nav button[aria-current="page"]{background:#dbeafe;color:#1e3a8a;box-shadow:inset 0 0 0 2px #93c5fd}
 .today-heading{align-items:center;margin-bottom:6px}
 .dining-nav button,.today-title{min-height:44px;padding:10px 13px;font-size:16px;line-height:1.25}
-.today-title{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;border-radius:10px;box-shadow:inset 3px 0 #60a5fa}
+.today-title{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;border-radius:10px}
 .today-title[data-sync="pending"]{background:#fef3c7;color:#78350f}
 .today-title[data-sync="ok"]{background:#dcfce7;color:#14532d}
 .today-title[data-sync="error"]{background:#fee2e2;color:#991b1b}
@@ -38,7 +38,9 @@
 .record-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
 .record-name{display:block;overflow-wrap:anywhere}
 .record-time{display:block;overflow-wrap:anywhere;margin:2px 0 5px}
-.record-actions{display:grid;gap:4px}
+.record-total{grid-area:2/1;align-self:center;overflow-wrap:anywhere}
+.record-edit{grid-area:1/2}
+.record-remove{grid-area:2/2;align-self:center}
 .record-action{font-size:13px;padding:6px 9px}
 </style></head><body>
 <h1>🍽️ 外出用餐紀錄 <span class="version">V4.5</span></h1>
@@ -446,16 +448,15 @@ function recordText(r,allowDelete=false,source='history'){
   const pending=transfers.filter(t=>t?.settled===false).map(t=>`${esc(t.from)} → ${esc(t.to)} ${money(t.amount)}`).join('；');
   const canSettle=(allowDelete||source==='today')&&transfers.length>0,remainder=outsideAverageRemainder(r),id=Number(r.id);
   const edit=allowDelete&&Number.isSafeInteger(r.history_revision)
-    ? `<button class="record-action" type="button" onclick="openHistoryEdit(${id})"><span aria-hidden="true">✎</span> 編輯紀錄</button>`:'';
+    ? `<button class="record-action record-edit" type="button" onclick="openHistoryEdit(${id})"><span aria-hidden="true">✎</span> 編輯紀錄</button>`:'';
   const remove=allowDelete
-    ? `<button class="record-action danger" type="button" onclick="deleteRecord(${id})"><span aria-hidden="true">🗑️</span> 刪除此筆紀錄</button>`:'';
-  const actions=edit||remove?`<div class="record-actions">${edit}${remove}</div>`:'';
+    ? `<button class="record-action record-remove danger" type="button" onclick="deleteRecord(${id})"><span aria-hidden="true">🗑️</span> 刪除此筆紀錄</button>`:'';
   return `<div class="record" data-record-id="${id}" tabindex="-1">
     <div class="record-head"><div><b class="record-name">${esc(r.restaurant||'未填餐廳')}</b><span class="small record-time">${esc(r.record_date)} ${esc(r.meal_time||'')}</span>
-    <span class="tag">${esc(people)}</span> <span class="tag">${r.split_mode==='average'?'平均':'個別'}</span> <span class="tag">${r.pay_mode==='single'?'單一付款':'多人付款'}</span><br>總餐費：<b>${money(r.total)}</b>　小菜：<b>${money(sideDish)}</b><br>
+    <span class="tag">${esc(people)}</span> <span class="tag">${r.split_mode==='average'?'平均':'個別'}</span> <span class="tag">${r.pay_mode==='single'?'單一付款':'多人付款'}</span></div>${edit}
+    <div class="record-total">總餐費：<b>${money(r.total)}</b>　小菜：<b>${money(sideDish)}</b></div>${remove}</div>
     ${remainder?`<div class="small">A 承擔尾差：${money(remainder)}</div>`:''}<span class="settlement-status">${settlementLabel(status)}</span>
     ${pending?`<div class="small pending-summary">待付款：${pending}</div>`:''}
-    </div>${actions}</div>
     ${transfers.length?`<hr><div class="small">轉帳結算</div>${transferRows(r,canSettle,source)}`:''}</div>`;
 }
 function renderRecords(a,e,allowDelete=false,source='history'){e.innerHTML=a.length?a.map(r=>recordText(r,allowDelete,source)).join(''):'<div class="small">目前沒有紀錄。</div>'}

@@ -2,6 +2,11 @@
 
 ## V4.5 手機導覽與紀錄版面（候選）
 
+### 預覽後微調｜同步標題及歷史刪除對齊
+
+- 從 [Draft PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22) 的 `2f1507f828b855045bf592491c35979b653b5627` 接續。移除今日同步標題左側的藍色內陰影，保留尺寸、同步提示與各頁主導覽選取樣式。歷史編輯留在右上，刪除與總餐費同列置中。長餐廳名稱換行時，刪除會跟著總餐費列移動。
+- Chromium Mobile 與 WebKit Mobile 的 375、390、430 px 案例確認新增的尺寸、對齊、間距和觸點斷言，以及上一輪的常用地點與計算機位置。本機 Node 95/95、Mutation 8/8、Playwright 118 一般通過及 2 預期網路攔截，無非預期失敗或跳過。實機另依 [整合驗收清單](V4.3_IPHONE_SAFARI_ACCEPTANCE.md) 檢查。最新提交的四階段驗證見 [PR #22 Checks](https://github.com/aricktai/dining-fee-sharing/pull/22/checks)。
+
 ### 2026-12-10（台灣時間）｜四項版面調整
 
 - 沿用 [Draft PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22)，起點為 `844d866f552f3a4a229392609bf6b82ce342b376`。今日標題比照主導覽尺寸，歷史卡片的兩個操作移到頂部右側堆疊，常用地點移至餐廳輸入右側，計算機移至五人選擇列的最右側。

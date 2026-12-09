@@ -212,6 +212,7 @@ for (const width of [375, 390, 430]) {
     expect(titleBox.height).toBeCloseTo(navBox.height, 0);
     const padding = control => control.evaluate(element => getComputedStyle(element).padding);
     expect(await padding(title)).toBe(await padding(page.locator('#navWallet')));
+    await expect(title).toHaveCSS('box-shadow', 'none');
 
     const restaurant = page.getByRole('textbox', { name: '餐廳' });
     const favorite = page.getByRole('button', { name: '常用地點', exact: true });
@@ -257,6 +258,7 @@ for (const width of [375, 390, 430]) {
     await openHistory(page);
     await expect(page.locator('#historySection')).toBeVisible();
     await expect(page.locator('#navHistory')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#navHistory')).toHaveCSS('background-color', 'rgb(219, 234, 254)');
     await controlsFit(page, width, ['#historyNav button:first-child', '#historyNav button:last-child']);
     const settled = page.locator('#historyRecords .record').filter({ hasText: '合成已結清' })
       .locator('.settled-transfer');
@@ -342,8 +344,11 @@ for (const width of [375, 390, 430]) {
         if (section === '#historyRecords') {
           const edit = card.getByRole('button', { name: '編輯紀錄' });
           const remove = card.getByRole('button', { name: '刪除此筆紀錄' });
-          const [cardBox, titleBox, editBox, removeBox] = await Promise.all(
-            [card, title, edit, remove].map(locator => locator.boundingBox()));
+          const total = card.locator('.record-total');
+          await expect(total).toContainText('總餐費：');
+          await visibleTextFits(total, '.record-total');
+          const [cardBox, titleBox, editBox, removeBox, totalBox] = await Promise.all(
+            [card, title, edit, remove, total].map(locator => locator.boundingBox()));
           for (const action of [editBox, removeBox]) {
             expect(action.width).toBeGreaterThanOrEqual(44);
             expect(action.height).toBeGreaterThanOrEqual(44);
@@ -351,11 +356,11 @@ for (const width of [375, 390, 430]) {
           }
           expect(editBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width + 4);
           expect(editBox.y).toBeCloseTo(titleBox.y, 0);
-          const gap = removeBox.y - (editBox.y + editBox.height);
-          expect(gap).toBeGreaterThanOrEqual(4);
-          expect(gap).toBeLessThanOrEqual(8);
+          expect(removeBox.y - (editBox.y + editBox.height)).toBeGreaterThanOrEqual(8);
           expect(removeBox.x).toBeCloseTo(editBox.x, 0);
           expect(removeBox.width).toBeCloseTo(editBox.width, 0);
+          expect(removeBox.x).toBeGreaterThan(totalBox.x + totalBox.width);
+          expect(removeBox.y + removeBox.height / 2).toBeCloseTo(totalBox.y + totalBox.height / 2, 0);
         }
       }
       await noHorizontalOverflow(page, width);
