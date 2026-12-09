@@ -1,10 +1,10 @@
 # Dot 任務紀錄（Dining Fee Sharing）
 
-## V4.4 餐費小計算機（候選）
+## V4.4 餐費小計算機
 
-- 從正式 V4.3 的 `main` `37a80fa0b48558da7177e0532842ac52be50112a` 開發。首頁餐費區的底部計算機可連算、修正與清除。結果以整數分處理，明確帶入才修改指定欄位並觸發既有表單更新。見 [需求](PRODUCT_SPEC.md#v44-餐費小計算機候選) 與 [驗證項目](TEST_PLAN.md#v44-餐費小計算機候選)。
+- 從 V4.3 主線 `37a80fa0b48558da7177e0532842ac52be50112a` 開發。首頁餐費區的底部計算機可連算、修正與清除。結果以整數分處理，明確帶入才修改指定欄位並觸發既有表單更新。見 [需求](PRODUCT_SPEC.md#v44-餐費小計算機) 與 [驗證項目](TEST_PLAN.md#v44-餐費小計算機)。
 - Node 95/95、Mutation 8/8 已驗證。375、390、430px 的 Chromium Mobile 與 WebKit Mobile 中，6/6 定向案例確認各欄帶入、既有分攤預覽、關閉、非法結果與精確零，並確認未自動送出。實機 iPhone Safari 尚待驗收。此次只修改前端、合成測試與文件。
-- 完整本機回歸為 Playwright 114 一般通過、2 項預期網路攔截、0 非預期失敗及 0 跳過，隔離 PostgreSQL 17.12 為 163/163。同提交的 GitHub CI 以候選 PR 的 Checks 為準。
+- 完整本機回歸為 Playwright 114 一般通過、2 項預期網路攔截、0 非預期失敗及 0 跳過，隔離 PostgreSQL 17.12 為 163/163。[CI #72](https://github.com/aricktai/dining-fee-sharing/actions/runs/48209918446) 已驗證功能提交 `ad462ca588a161bb755e79f34a18284cbaf9d6fc`。最終提交的 CI、合併與正式部署核對見 [PR #21](https://github.com/aricktai/dining-fee-sharing/pull/21)。
 
 ## V4.3 正式發布與文件交接
 
