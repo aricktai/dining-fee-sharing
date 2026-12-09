@@ -156,7 +156,9 @@ test('today heading reflects pending, failed and recovered sync without a separa
   const status = page.locator('#todaySyncText');
   try {
     await expect(heading).toHaveAttribute('data-sync', 'pending');
-    await expect(icon).toHaveText('↻');
+    await expect(icon.locator('svg')).toBeVisible();
+    await expect(icon.locator('.wifi-slash')).toBeHidden();
+    await expect(page.locator('#todaySyncMarker')).toHaveText('↻');
     await expect(status).toHaveText('今日資料同步中');
     await expect(heading).toHaveCSS('background-color', 'rgb(254, 243, 199)');
     await expect(page.locator('#cloudStatus')).toHaveCount(0);
@@ -164,18 +166,34 @@ test('today heading reflects pending, failed and recovered sync without a separa
     respond({ status: 503, json: { message: '合成同步異常' } });
   }
   await expect(heading).toHaveAttribute('data-sync', 'error');
-  await expect(icon).toHaveText('!');
-  await expect(status).toHaveText('今日資料同步失敗');
+  await expect(icon.locator('.wifi-slash')).toBeHidden();
+  await expect(page.locator('#todaySyncMarker')).toHaveText('!');
+  await expect(status).toHaveText('服務有回應，今日資料同步失敗');
   await expect(heading).toHaveCSS('background-color', 'rgb(254, 226, 226)');
   await expect(page.locator('#todayRecords .err')).toContainText('合成同步異常');
   await page.locator('#navWallet').click();
   await expect(page.locator('#navWallet')).toHaveCSS('background-color', 'rgb(219, 234, 254)');
   await page.locator('#walletNav').getByRole('button', { name: '今日用餐' }).click();
   await expect(heading).toHaveAttribute('data-sync', 'ok');
-  await expect(icon).toHaveText('✓');
+  await expect(icon.locator('.wifi-slash')).toBeHidden();
+  await expect(page.locator('#todaySyncMarker')).toBeEmpty();
   await expect(status).toHaveText('今日資料已同步');
   await expect(heading).toHaveCSS('background-color', 'rgb(220, 252, 231)');
   await expect(page.locator('#todayRecords')).toContainText('合成今日餐');
+  const goBack = () => page.locator('#walletNav').getByRole('button', { name: '今日用餐' }).click();
+  await page.locator('#navWallet').click();
+  await page.route(url => url.pathname === '/rest/v1/dining_records' &&
+    url.searchParams.get('record_date') === 'eq.' + today, route => route.abort('failed'), { times: 1 });
+  await goBack();
+  await expect(heading).toHaveAttribute('data-sync', 'offline');
+  await expect(icon.locator('.wifi-slash')).toBeVisible();
+  await expect(page.locator('#todaySyncMarker')).toBeEmpty();
+  await expect(status).toHaveText('無法連線至服務，今日資料未同步');
+  await expect(heading).toHaveCSS('background-color', 'rgb(254, 226, 226)');
+  await expect(page.locator('#todayRecords .err')).toContainText('載入失敗');
+  await page.locator('#navWallet').click();
+  await goBack();
+  await expect(heading).toHaveAttribute('data-sync', 'ok');
 });
 
 test('today sync recovery does not erase a save warning or hide a failed save', async ({ page, api }) => {
@@ -213,6 +231,10 @@ for (const width of [375, 390, 430]) {
     const padding = control => control.evaluate(element => getComputedStyle(element).padding);
     expect(await padding(title)).toBe(await padding(page.locator('#navWallet')));
     await expect(title).toHaveCSS('box-shadow', 'none');
+    const [iconBox, titleTextBox] = await Promise.all([
+      page.locator('#todaySyncIcon svg').boundingBox(), title.getByText('今日用餐', { exact: true }).boundingBox(),
+    ]);
+    expect(iconBox.x + iconBox.width).toBeLessThan(titleTextBox.x);
 
     const restaurant = page.getByRole('textbox', { name: '餐廳' });
     const favorite = page.getByRole('button', { name: '常用地點', exact: true });
@@ -279,6 +301,65 @@ for (const width of [375, 390, 430]) {
     await noHorizontalOverflow(page, width);
     await page.locator('#modal').getByRole('button', { name: '取消' }).click();
     if (width === 390 && testInfo.project.use.browserName === 'webkit') await capture(page, testInfo, 'wallet-390');
+  });
+
+  test('favorite picker and management keep the meal draft at ' + width + 'px', async ({ page, api }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await openApp(page);
+    await fillMeal(page, { name: '合成手打餐廳', total: '580', sideDish: '20' });
+    await page.getByRole('button', { name: '常用地點', exact: true }).click();
+    const input = page.getByRole('textbox', { name: '共用地點名稱' });
+    const add = page.getByRole('button', { name: '新增共用地點' });
+    const [inputBox, addBox] = await Promise.all([input.boundingBox(), add.boundingBox()]);
+    expect(inputBox.x + inputBox.width).toBeLessThan(addBox.x);
+    expect(inputBox.y + inputBox.height / 2).toBeCloseTo(addBox.y + addBox.height / 2, 0);
+    expect(addBox.height).toBeGreaterThanOrEqual(44);
+    await input.fill('   ');
+    await add.click();
+    await expect(page.locator('#favoriteStatus')).toContainText('請輸入 1 至 80 字');
+    const favorites = page.locator('#sharedFavoriteRows');
+    const names = ['合成地點甲', 'SyntheticFavorite'.repeat(4), '合成地點丙'];
+    for (const name of names) {
+      await input.fill(name);
+      await add.click();
+      await expect(favorites.getByRole('button', { name, exact: true })).toBeVisible();
+    }
+    await expect(input).toBeEmpty();
+    await expect(page.locator('#modal')).toBeHidden();
+    expect(api.on('POST', '/rest/v1/rpc/dining_add_favorite')).toHaveLength(3);
+    const choices = names.map(name => favorites.getByRole('button', { name, exact: true }));
+    const [left, right, last] = await Promise.all(choices.map(choice => choice.boundingBox()));
+    expect(left.y).toBeCloseTo(right.y, 0);
+    expect(left.width).toBeCloseTo(right.width, 0);
+    expect(left.width).toBeCloseTo(last.width, 0);
+    expect(left.x + left.width).toBeLessThan(right.x);
+    expect(last.x).toBeCloseTo(left.x, 0);
+    expect(last.y).toBeGreaterThan(left.y + left.height);
+    for (const box of [left, right, last]) expect(box.height).toBeGreaterThanOrEqual(44);
+    await visibleTextFits(choices[1], 'button', { wraps: true });
+    await noHorizontalOverflow(page, width);
+    await choices[1].click();
+    await expect(page.locator('#restaurant')).toHaveValue(names[1]);
+    const manage = page.getByRole('button', { name: '管理常用地點' });
+    await manage.click();
+    await expect(page.getByRole('heading', { name: '管理常用地點' })).toBeFocused();
+    await expect(page.locator('#todaySection')).toBeHidden();
+    const row = page.locator('#managedSharedFavorites .favorite-item').filter({ hasText: names[1] });
+    await visibleTextFits(row.locator('.name'), '.name', { wraps: true });
+    await noHorizontalOverflow(page, width);
+    for (const name of ['改名', '刪除']) {
+      await row.getByRole('button', { name, exact: true }).click();
+      await expect(page.locator('#modal')).toBeVisible();
+      await page.locator('#modal').getByRole('button', { name: '取消' }).click();
+    }
+    expect(api.on('POST', '/rest/v1/rpc/dining_rename_favorite')).toHaveLength(0);
+    expect(api.on('POST', '/rest/v1/rpc/dining_delete_favorite')).toHaveLength(0);
+    await page.getByRole('button', { name: '返回今日用餐' }).click();
+    await expect(manage).toBeFocused();
+    await expect(page.locator('#restaurant')).toHaveValue(names[1]);
+    await expect(page.locator('#total')).toHaveValue('580');
+    await expect(page.locator('#sideDishTotal')).toHaveValue('20');
+    expect(api.on('POST', '/rest/v1/dining_records')).toHaveLength(0);
   });
 }
 

@@ -2,6 +2,11 @@
 
 ## V4.5 手機導覽與紀錄版面（候選）
 
+### 服務連線圖示與常用地點管理頁
+
+- 從 [Draft PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22) 的 `2f33584387d824a2e0b308b37e7b160d6b8016d9` 接續。今日標題左側改用 Wi‑Fi 指示服務連線，分辨同步中、成功、服務回應錯誤及無法連線。常用地點快速清單改成雙欄，新增同列，另設管理頁保留既有登入與改名、刪除確認。返回保留今日草稿。
+- 本機定向驗證 14/14 通過。Chromium Mobile 與 WebKit Mobile 在 375、390、430 px 覆蓋雙欄、長名稱、免登入新增、管理頁與返回草稿。完整 Node 95/95、Mutation 8/8、Playwright 124 一般通過及 2 預期網路攔截，無非預期失敗或跳過。遠端四階段驗證見 [PR Checks](https://github.com/aricktai/dining-fee-sharing/pull/22/checks)，實機 iPhone Safari 仍待依 [整合驗收清單](V4.3_IPHONE_SAFARI_ACCEPTANCE.md) 執行。
+
 ### 預覽後微調｜同步標題及歷史刪除對齊
 
 - 從 [Draft PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22) 的 `2f1507f828b855045bf592491c35979b653b5627` 接續。移除今日同步標題左側的藍色內陰影，保留尺寸、同步提示與各頁主導覽選取樣式。歷史編輯留在右上，刪除與總餐費同列置中。長餐廳名稱換行時，刪除會跟著總餐費列移動。
