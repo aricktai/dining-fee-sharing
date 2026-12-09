@@ -78,7 +78,7 @@ Windows Codex Local is the established maintenance environment. Use repository-r
 4. Commit, push the development branch, and open a pull request against `main`.
 5. Confirm the Vercel Preview for the PR's commit and hand it to the user for any required acceptance testing. The user decides whether to merge the PR. Do not commit or push directly to `main`, or merge on the user's behalf.
 
-See [Codex Local instructions](docs/CODEX_INSTRUCTIONS.md) and the [release checklist](docs/RELEASE_CHECKLIST.md).
+See [Codex Local instructions](docs/CODEX_INSTRUCTIONS.md), [Continuous Execution Mode](docs/CHATGPT_HANDOFF.md#continuous-execution-mode), and the [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ### 4.2 Application changes
 
@@ -99,7 +99,7 @@ When modifying `index.html`:
 
 ## 5. Versioning Rule
 
-- Current baseline version: **V4.3** candidate (production V4.2)
+- Current production baseline: **V4.3**
 - Feature versions may advance as **V4.0 → V4.1**.
 - Small feature adjustments, UI refinements, bug fixes, and behavior fixes may use patch versions such as **V4.0.1 → V4.0.2**.
 - Documentation-only maintenance keeps the current website version.
