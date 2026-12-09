@@ -6,7 +6,7 @@ const { success, overpass, favoritesPath, rpcPath, recordsPath } = require('./he
 
 const failure = { status: 504 };
 const locate = page => page.getByRole('button', { name: /取得目前位置/ }).click();
-const nearby = page => page.getByRole('button', { name: /搜尋附近餐廳|搜尋中/ });
+const nearby = page => page.getByRole('button', { name: /附近餐廳|搜尋中/ });
 const locationStatus = page => page.locator('#locationStatus');
 
 async function allowLocation(context, page) {
@@ -48,14 +48,23 @@ test('nearby search selects a special-character name and persists then deletes a
   await page.locator('#favoriteArea').getByRole('button', { name: restaurantName }).click();
   await expect(page.locator('#restaurant')).toHaveValue(restaurantName);
   await page.getByRole('button', { name: '管理常用地點' }).click();
-  const remove = page.locator('#sharedFavoriteRows').getByRole('button', { name: '刪除', exact: true });
+  const remove = page.locator('#managedSharedFavorites').getByRole('button', { name: '刪除', exact: true });
   await remove.click();
   await expect(page.locator('#loginTitle')).toContainText('解鎖共用地點管理');
+  await page.locator('#modal').getByRole('button', { name: '取消' }).click();
+  await expect(page.locator('#favoriteTitle')).toBeVisible();
+  expect(api.on('POST', rpcPath + 'dining_delete_favorite')).toHaveLength(0);
+  await remove.click();
   await login(page);
   await expect(page.locator('#modal')).toBeHidden();
   expect(api.on('POST', rpcPath + 'dining_delete_favorite')).toHaveLength(0);
+  await answerDialogs(page, () => remove.click(), [false]);
+  expect(api.on('POST', rpcPath + 'dining_delete_favorite')).toHaveLength(0);
   await answerDialogs(page, () => remove.click(), [true]);
+  await expect(page.locator('#managedSharedFavorites')).toContainText('共用清單目前沒有地點');
+  await page.getByRole('button', { name: '返回今日用餐' }).click();
   await expect(page.locator('#sharedFavoriteRows')).toContainText('共用清單目前沒有地點');
+  await expect(page.locator('#restaurant')).toHaveValue(restaurantName);
   expect(api.overpassRequests().map(request => request.url.href)).toEqual([overpass[0]]);
   expect(api.overpassRequests()[0].body).toContain('around:1200,25.04,121.55');
 });
@@ -65,23 +74,23 @@ test('shared names are public, legacy places are private until chosen, and chang
     JSON.stringify([{ name: '合成本機私藏', lat: 12, lng: 34 }])));
   await openApp(page);
   await page.getByRole('button', { name: '常用地點' }).click();
-  await page.getByRole('button', { name: '管理常用地點' }).click();
-  const legacy = page.locator('#localFavoriteRows');
-  const shared = page.locator('#sharedFavoriteRows');
-  await expect(legacy).toContainText('合成本機私藏');
+  await expect(page.locator('#localFavoriteRows')).toContainText('合成本機私藏');
   expect(api.on('POST', rpcPath + 'dining_add_favorite')).toHaveLength(0);
   await page.locator('#favoriteName').fill('合成手打 <餐廳>');
   await page.getByRole('button', { name: '新增共用地點' }).click();
-  const manual = shared.getByRole('button', { name: '合成手打 <餐廳>' });
+  const manual = page.locator('#sharedFavoriteRows').getByRole('button', { name: '合成手打 <餐廳>' });
   await manual.click();
   await expect(page.locator('#restaurant')).toHaveValue('合成手打 <餐廳>');
+  await page.getByRole('button', { name: '管理常用地點' }).click();
+  const legacy = page.locator('#managedLocalFavorites');
+  const shared = page.locator('#managedSharedFavorites');
   await legacy.getByRole('button', { name: '加入共用' }).click();
   await expect(shared).toContainText('合成本機私藏');
   expect(api.on('POST', rpcPath + 'dining_add_favorite').map(r => r.body)).toEqual([
     { p_name: '合成手打 <餐廳>' }, { p_name: '合成本機私藏' },
   ]);
   const rename = shared.locator('.favorite-item')
-    .filter({ has: page.getByRole('button', { name: '合成手打 <餐廳>', exact: true }) })
+    .filter({ hasText: '合成手打 <餐廳>' })
     .getByRole('button', { name: '改名' });
   await rename.click();
   await login(page);
@@ -89,10 +98,13 @@ test('shared names are public, legacy places are private until chosen, and chang
   const renameCall = rpcPath + 'dining_rename_favorite';
   expect(api.on('POST', renameCall)).toHaveLength(0);
   await answerDialogs(page, () => rename.click(), ['合成本機私藏']);
-  await expect(page.locator('#favoriteStatus')).toContainText('這個名稱已在共用清單中');
+  await expect(page.locator('#favoriteManageStatus')).toContainText('這個名稱已在共用清單中');
   await answerDialogs(page, () => rename.click(), ['合成改名']);
   await expect(shared).toContainText('合成改名');
   await expect(legacy).toContainText('合成本機私藏');
+  await page.getByRole('button', { name: '返回今日用餐' }).click();
+  await expect(page.locator('#sharedFavoriteRows').getByRole('button', { name: '合成改名' })).toBeVisible();
+  await expect(manual).toHaveCount(0);
   await expect(page.locator('#restaurant')).toHaveValue('合成手打 <餐廳>');
 });
 

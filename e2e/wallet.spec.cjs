@@ -14,7 +14,7 @@ const walletCard = (page, person) => page.locator('#walletManager .wallet-person
 const targetRecord = page => page.locator('#historyRecords .record').filter({ hasText: '合成待結清' });
 const walletButton = page => targetRecord(page).getByRole('button', { name: 'A 錢包', exact: true });
 const cancel = page => targetRecord(page).getByRole('button', { name: '取消結清', exact: true }).click();
-const openManager = page => page.getByRole('button', { name: '錢包管理', exact: true }).click();
+const openManager = page => page.locator('#walletSummaryCard').getByRole('button', { name: '錢包管理', exact: true }).click();
 
 test('today settlement focuses the fresh record after unlock and waits for a second click', async ({page,api})=>{
   api.data.records.find(item=>item.id===2).record_date=today;
@@ -55,23 +55,26 @@ test('today wallet settlement requires another click and confirmation after unlo
   await expect(record.getByRole('button', { name: /取消結清|刪除/ })).toHaveCount(0);
 });
 
-test('history wallet management replaces its today shortcut and reuses the session', async ({ page, api }) => {
+test('history and wallet navigation reuse the session and return to today', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
-  const history = page.locator('#historySection');
-  const controls = history.locator('.row').filter({ has: page.getByRole('button', { name: /鎖定歷史/ }) });
-  const topToday = page.getByRole('button', { name: '📅 今日用餐', exact: true });
-  await expect(controls.getByRole('button')).toHaveText(['錢包管理', '🔒 鎖定歷史']);
-  await expect(history.getByRole('button', { name: /今日/ })).toHaveCount(0);
-  await expect(topToday).toBeVisible();
-  await controls.getByRole('button', { name: '錢包管理', exact: true }).click();
+  const controls = page.locator('#historyNav').getByRole('button');
+  await expect(controls.nth(0)).toHaveAccessibleName('今日用餐');
+  await expect(controls.nth(1)).toHaveAccessibleName('鎖定歷史');
+  await expect(page.locator('#navHistory')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#navWallet').click();
   await expect(page.locator('#walletSection')).toBeVisible();
-  await expect(page.locator('#walletSection').getByRole('button', { name: '📅 今日', exact: true })).toBeVisible();
+  await expect(page.locator('#navWallet')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#modal')).toBeHidden();
   await expect(walletCard(page, 'P')).toBeVisible();
+  await page.locator('#walletNav').getByRole('button', { name: '登入管理' }).click();
+  await expect(page.locator('#modal')).toBeHidden();
   expect(api.on('POST', authPath)).toHaveLength(1);
-  await topToday.click();
+  await page.locator('#walletNav').getByRole('button', { name: '今日用餐' }).click();
   await expect(page.locator('#todaySection')).toBeVisible();
+  await expect(page.locator('#todayHeading')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#todayHeading')).toBeFocused();
+  await expect(page.locator('#diningNav [aria-current="page"]')).toHaveCount(0);
 });
 
 test('home shows four balances while wallet management retains all five', async ({ page, api }) => {
@@ -110,7 +113,7 @@ test('wallet settlement previews negative balance then top-up and history show 4
   expect(api.on('POST', settlePath)[0].body).toEqual({
     p_dining_record_id: 2, p_transfer_index: 0, p_reference_key: 'wallet-settlement:2:0:A:S:20000:0',
   });
-  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
+  await page.getByRole('button', { name: '今日用餐', exact: true }).click();
   await expect(summaryChip(page, 'A')).toContainText('-50');
   await expect(summaryChip(page, 'S')).toContainText('75.25');
   await openManager(page);
@@ -126,7 +129,7 @@ test('wallet settlement previews negative balance then top-up and history show 4
 test('manual adjustment needs a reason and supports negative amounts', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
-  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
+  await page.getByRole('button', { name: '今日用餐', exact: true }).click();
   await openManager(page);
   const adjust = () => walletCard(page, 'A').getByRole('button', { name: '調整' }).click();
   const missingReason = await answerDialogs(page, adjust, ['-10', ' ', true]);

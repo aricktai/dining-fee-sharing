@@ -36,9 +36,9 @@ test('history participant search matches records containing that member', async 
   await expect(historyRecords(page)).toContainText('合成部分結清');
   // Only this fixture has E as a participant. Matches in JSON field names
   // are unrelated to the user-entered search and must not produce results.
-  await expect(historyRecords(page).locator('.record > b:first-child')).toHaveText(['合成部分結清'], { timeout: 1500 });
+  await expect(historyRecords(page).locator('.record-name')).toHaveText(['合成部分結清'], { timeout: 1500 });
   await page.locator('#historySearch').fill('  e  ');
-  await expect(historyRecords(page).locator('.record > b:first-child')).toHaveText(['合成部分結清']);
+  await expect(historyRecords(page).locator('.record-name')).toHaveText(['合成部分結清']);
   if (testInfo.project.use.browserName === 'webkit') {
     const path = testInfo.outputPath('history-search-e.png');
     await page.screenshot({ path, fullPage: true });
@@ -50,7 +50,7 @@ test('member and text queries combine with settlement filters', async ({ page })
   await openApp(page);
   await openHistory(page);
   const query = page.locator('#historySearch');
-  const titles = historyRecords(page).locator('.record > b:first-child');
+  const titles = historyRecords(page).locator('.record-name');
   await query.fill(' s ');
   await filter(page, '待結清').click();
   await expect(titles).toHaveText(['合成部分結清', '合成待結清']);
@@ -72,17 +72,18 @@ test('history filters keep unknown outside pending/completed and show settled me
   await openApp(page);
   await openHistory(page);
   const records = historyRecords(page);
-  await expect(records.getByText('合成舊紀錄', { exact: true }).locator('..')).toContainText('未記錄');
+  const legacy = records.locator('.record').filter({ has: page.getByText('合成舊紀錄', { exact: true }) });
+  await expect(legacy.locator('.settlement-status')).toContainText('未記錄');
   await expect(records.locator('.record').filter({ hasText: '合成舊方式' }).locator('.settled-transfer'))
     .toContainText('已結清｜未記錄｜');
   await expect(records.getByRole('button', { name: '全部以現金結清' })).toHaveCount(0);
   await filter(page, '待結清').click();
-  await expect(records.locator('.record > b:first-child')).toHaveText(['合成部分結清', '合成待結清']);
+  await expect(records.locator('.record-name')).toHaveText(['合成部分結清', '合成待結清']);
   await filter(page, '已結清').click();
-  await expect(records.locator('.record > b:first-child')).toHaveText(['合成今日餐', '合成舊方式', '合成已結清']);
+  await expect(records.locator('.record-name')).toHaveText(['合成今日餐', '合成舊方式', '合成已結清']);
   await filter(page, '全部').click();
   await expect(records.locator('.record')).toHaveCount(6);
-  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
+  await page.getByRole('button', { name: '今日用餐', exact: true }).click();
   await expect(page.locator('#todaySection')).toBeVisible();
 });
 
@@ -125,7 +126,7 @@ test('retroactive login can be canceled without losing the form and can then res
 test('expired retroactive session prompts again and resumes with the same payload', async ({ page, api }) => {
   await openApp(page);
   await openHistory(page);
-  await page.getByRole('button', { name: '📅 今日用餐', exact: true }).click();
+  await page.getByRole('button', { name: '今日用餐', exact: true }).click();
   await fillMeal(page, { total: '125', sideDish: '5' });
   await page.locator('#date').fill(past);
   api.override('POST', recordsPath, denied);
