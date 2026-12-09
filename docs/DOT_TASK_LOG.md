@@ -1,6 +1,10 @@
 # Dot 任務紀錄（Dining Fee Sharing）
 
-## V4.5 手機導覽與紀錄版面（候選）
+## V4.5 手機導覽與紀錄版面
+
+### 發布核對
+
+- 介面提交 `2c1180b4aea36a811bdc83f193d085325e822288` 的 [CI #79](https://github.com/aricktai/dining-fee-sharing/actions/runs/48359386488) 四階段通過。發布文件收尾後，以 [PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22) 記錄最終提交、合併後 CI 與兩個正式首頁的版本及內容核對。實機 iPhone Safari 尚待驗收。
 
 ### 服務連線圖示與常用地點管理頁
 
