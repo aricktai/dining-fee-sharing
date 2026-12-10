@@ -28,6 +28,7 @@ function createMockApi() {
   let nextRecord = 100;
   let nextTransaction = 1000;
   const favorites = [];
+  let favoriteRevision = 0;
   const notes = new Map();
 
   function walletEntry(person, type, amount, note, fields) {
@@ -93,12 +94,18 @@ function createMockApi() {
     if (routeOverride !== -1) return await overrides.splice(routeOverride, 1)[0].response;
 
     if (method === 'GET' && endpoint === favoritesPath) {
-      return success(favorites.map(name => ({ name })));
+      return success([...favorites].sort().map(name => ({ name })));
+    }
+    if (method === 'GET' && endpoint === rpcPath + 'dining_list_favorites') {
+      return success({ names: [...favorites], revision: String(favoriteRevision) });
     }
     if (method === 'POST' && endpoint === rpcPath + 'dining_add_favorite') {
       const name = body.p_name.trim().replace(/\s+/g, ' ');
       const existing = favorites.find(item => item.toLowerCase() === name.toLowerCase());
-      if (!existing) favorites.push(name);
+      if (!existing) {
+        favorites.push(name);
+        favoriteRevision++;
+      }
       return success(existing ?? name);
     }
     if (method === 'POST' && [rpcPath + 'dining_rename_favorite', rpcPath + 'dining_delete_favorite'].includes(endpoint)) {
@@ -107,13 +114,26 @@ function createMockApi() {
       if (index < 0) return missing;
       if (endpoint.endsWith('dining_delete_favorite')) {
         favorites.splice(index, 1);
+        favoriteRevision++;
         return success(true);
       }
       if (favorites.some((name, i) => i !== index && name.toLowerCase() === body.p_name.toLowerCase())) {
         return { status: 409, json: { message: 'DINING_FAVORITE_DUPLICATE' } };
       }
       favorites[index] = body.p_name;
+      favoriteRevision++;
       return success(body.p_name);
+    }
+    if (method === 'POST' && endpoint === rpcPath + 'dining_move_favorite') {
+      if (!signedIn) return denied;
+      if (body.p_expected_revision !== String(favoriteRevision))
+        return { status: 409, json: { message: 'DINING_FAVORITE_STALE' } };
+      const index = favorites.indexOf(body.p_current);
+      const other = index + body.p_direction;
+      if (index < 0 || other < 0 || other >= favorites.length) return missing;
+      [favorites[index], favorites[other]] = [favorites[other], favorites[index]];
+      favoriteRevision++;
+      return success(true);
     }
 
     if (method === 'GET' && endpoint === walletsPath + '?select=person,balance,updated_at&order=person') {

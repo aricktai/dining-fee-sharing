@@ -109,6 +109,7 @@ test('shared names are public, legacy places are private until chosen, and chang
 });
 
 test('missing shared favorites migration still lets manual restaurant records save', async ({ page, api }) => {
+  api.override('GET', rpcPath + 'dining_list_favorites', { status: 404, json: { message: 'Missing synthetic RPC' } });
   api.override('GET', favoritesPath, { status: 404, json: { message: 'Missing synthetic relation' } });
   await openApp(page);
   await page.getByRole('button', { name: '常用地點' }).click();
@@ -117,6 +118,67 @@ test('missing shared favorites migration still lets manual restaurant records sa
   await save(page);
   expect(api.on('POST', recordsPath)[0].body.restaurant).toBe('合成手動記餐');
   expect(api.on('POST', rpcPath + 'dining_add_favorite')).toHaveLength(0);
+});
+
+test('legacy favorites are selectable while candidate shared writes stay disabled', async ({ page, api }) => {
+  api.override('GET', rpcPath + 'dining_list_favorites', { status: 404, json: { message: 'Missing synthetic RPC' } });
+  api.override('GET', favoritesPath, success([{ name: '合成舊版地點' }]));
+  await openApp(page);
+  await page.getByRole('button', { name: '常用地點', exact: true }).click();
+  const area = page.locator('#favoriteArea');
+  await expect(area).toContainText('目前僅能選取');
+  await area.getByRole('button', { name: '合成舊版地點' }).click();
+  await expect(page.locator('#restaurant')).toHaveValue('合成舊版地點');
+  await expect(area.getByRole('button', { name: '新增共用地點' })).toBeDisabled();
+  await area.getByRole('button', { name: '管理常用地點' }).click();
+  const management = page.locator('#favoriteSection');
+  for (const name of ['上移', '下移', '改名', '刪除', '新增共用地點']) {
+    await expect(management.getByRole('button', { name, exact: true })).toBeDisabled();
+  }
+  expect(api.on('POST', rpcPath + 'dining_move_favorite')).toHaveLength(0);
+  expect(api.on('POST', rpcPath + 'dining_add_favorite')).toHaveLength(0);
+});
+
+test('shared order needs unlock, survives reload and refreshes a stale move', async ({ page, api }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: '常用地點', exact: true }).click();
+  await page.locator('#favoriteName').fill('合成快選草稿');
+  await page.getByRole('button', { name: '管理常用地點' }).click();
+  const managed = page.locator('#managedSharedFavorites');
+  const move = rpcPath + 'dining_move_favorite';
+  const input = page.locator('#managedFavoriteName');
+  for (const name of ['Zulu fixture', 'Alpha fixture', 'Beta fixture']) {
+    await input.fill(name);
+    await page.getByRole('button', { name: '新增共用地點' }).click();
+    await expect(managed).toContainText(name);
+    await expect(input).toBeEmpty();
+  }
+  const row = name => managed.locator('.favorite-item').filter({ hasText: name });
+  const up = name => row(name).getByRole('button', { name: '上移' });
+  const down = name => row(name).getByRole('button', { name: '下移' });
+  await expect(up('Zulu fixture')).toBeDisabled();
+  await expect(down('Beta fixture')).toBeDisabled();
+  await up('Alpha fixture').click();
+  await expect(page.locator('#modal')).toBeVisible();
+  expect(api.on('POST', move)).toHaveLength(0);
+  await login(page);
+  await expect(page.locator('#modal')).toBeHidden();
+  expect(api.on('POST', move)).toHaveLength(0);
+  await up('Alpha fixture').click();
+  await expect(managed.locator('.name')).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  expect(api.on('POST', move)[0].body).toEqual({ p_current: 'Alpha fixture', p_direction: -1, p_expected_revision: '3' });
+  api.override('POST', move, { status: 409, json: { message: 'DINING_FAVORITE_STALE' } });
+  await down('Alpha fixture').click();
+  await expect(page.locator('#favoriteManageStatus')).toContainText('共用清單已變更');
+  await expect(managed.locator('.name')).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  await page.getByRole('button', { name: '返回今日用餐' }).click();
+  await expect(page.locator('#favoriteName')).toHaveValue('合成快選草稿');
+  const names = page.locator('#sharedFavoriteRows button');
+  await expect(names).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  await page.reload();
+  await page.getByRole('button', { name: '常用地點', exact: true }).click();
+  await expect(names).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  expect(api.on('POST', recordsPath)).toHaveLength(0);
 });
 
 for (const [name, build, calls, result] of [

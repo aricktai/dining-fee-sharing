@@ -1,5 +1,12 @@
 # Dot 任務紀錄（Dining Fee Sharing）
 
+## V4.6 常用地點排序與介面（候選）
+
+- 基準為正式 V4.5 主線 `788f96e8d068e8b79aca60dc661db767e33aec50`。歷史圖示同尺寸、計算機成功帶入後關閉、快選增加間距，管理頁另有免登入新增欄。
+- 共用順序由 Dining 成員調整。新增放末尾，改名保留位置，並行異動以私有 singleton 及版次防止覆寫。候選接舊 API 時，共用清單可讀與選取，共用寫入停用。舊 V4.5 前端沿用原查詢及 RPC。權限設計依 [Supabase 資料庫函式](https://supabase.com/docs/guides/database/functions) 與 [Data API 權限指南](https://supabase.com/docs/guides/api/securing-your-api)。
+- 正式版本仍為 V4.5。正式 migration、合併與發布分別待核准。iPhone Safari 實機尚待依 [整合驗收清單](V4.3_IPHONE_SAFARI_ACCEPTANCE.md) 執行。
+- 本機 Node 95/95、Mutation 8/8、Playwright 128 一般通過及 2 預期網路攔截、隔離 loopback PostgreSQL 17.12 為 166/166。Chromium Mobile 及 WebKit Mobile 以 375、390、430 px 驗證版面及操作。並行排序只接受其中一筆，舊版查詢與遷移前的名稱順序均在合成資料驗證。遠端結果見候選 PR 的 Checks。
+
 ## V4.5 手機導覽與紀錄版面
 
 ### 發布核對

@@ -76,15 +76,18 @@ test('meal calculator fills only the selected field and recalculates without sav
   await expect(panel.getByLabel('算式')).toHaveValue('580-460');
   await expect(page.locator('#sideDishTotal')).toHaveValue('20');
   await key('帶入小菜 $120').click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#mealCalcOpen')).toBeFocused();
   await expect(page.locator('#sideDishTotal')).toHaveValue('120');
   await expect(page.locator('#total')).toHaveValue('580');
   await expect(page.locator('[data-side="A"]')).toHaveText('NT$ 60');
   await expect(page.getByLabel('A 個人主餐')).toHaveValue('230');
 
-  await key('清除').click();
+  await page.locator('#mealCalcOpen').click();
   for (const name of ['5', '0', '0', '加', '1', '0', '0']) await key(name).click();
   await key('帶入總餐費 $600').click();
-  await expect(panel).toBeVisible();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#mealCalcOpen')).toBeFocused();
   await expect(page.locator('#total')).toHaveValue('600');
   await expect(page.locator('#sideDishTotal')).toHaveValue('120');
   await expect(page.locator('#owedStatus')).toContainText('尚差：NT$ 20');
@@ -134,11 +137,12 @@ test('meal calculator disables invalid amounts and allows exact zero at 430px', 
     await expression.fill(invalid);
     await expect(page.locator('#mealCalcApplyTotal')).toBeDisabled();
     await expect(page.locator('#mealCalcApplySide')).toBeDisabled();
+    await expect(panel).toBeVisible();
   }
   await expression.fill('0.10+0.20-0.30');
   await panel.getByRole('button', { name: '帶入小菜 $0' }).click();
-  await panel.getByRole('button', { name: '關閉' }).click();
   await expect(panel).toBeHidden();
+  await expect(page.locator('#mealCalcOpen')).toBeFocused();
   await expect(page.locator('#sideDishTotal')).toHaveValue('0');
   await expect(page.locator('#total')).toHaveValue('100');
   await page.locator('#total').fill('125.50');
@@ -329,6 +333,7 @@ for (const width of [375, 390, 430]) {
     expect(api.on('POST', '/rest/v1/rpc/dining_add_favorite')).toHaveLength(3);
     const choices = names.map(name => favorites.getByRole('button', { name, exact: true }));
     const [left, right, last] = await Promise.all(choices.map(choice => choice.boundingBox()));
+    expect(left.y - (addBox.y + addBox.height)).toBeGreaterThanOrEqual(8);
     expect(left.y).toBeCloseTo(right.y, 0);
     expect(left.width).toBeCloseTo(right.width, 0);
     expect(left.width).toBeCloseTo(last.width, 0);
@@ -344,6 +349,12 @@ for (const width of [375, 390, 430]) {
     await manage.click();
     await expect(page.getByRole('heading', { name: '管理常用地點' })).toBeFocused();
     await expect(page.locator('#todaySection')).toBeHidden();
+    const managerInput = page.locator('#managedFavoriteName');
+    await managerInput.fill('合成管理頁新增');
+    await page.getByRole('button', { name: '新增共用地點' }).click();
+    await expect(managerInput).toBeEmpty();
+    await expect(page.locator('#managedSharedFavorites')).toContainText('合成管理頁新增');
+    await expect(page.locator('#modal')).toBeHidden();
     const row = page.locator('#managedSharedFavorites .favorite-item').filter({ hasText: names[1] });
     await visibleTextFits(row.locator('.name'), '.name', { wraps: true });
     await noHorizontalOverflow(page, width);
@@ -425,6 +436,11 @@ for (const width of [375, 390, 430]) {
         if (section === '#historyRecords') {
           const edit = card.getByRole('button', { name: '編輯紀錄' });
           const remove = card.getByRole('button', { name: '刪除此筆紀錄' });
+          const [editIcon, removeIcon] = await Promise.all([edit.locator('svg').boundingBox(), remove.locator('svg').boundingBox()]);
+          expect(editIcon.width).toBe(20);
+          expect(editIcon.height).toBe(20);
+          expect(removeIcon.width).toBe(editIcon.width);
+          expect(removeIcon.height).toBe(editIcon.height);
           const total = card.locator('.record-total');
           await expect(total).toContainText('總餐費：');
           await visibleTextFits(total, '.record-total');

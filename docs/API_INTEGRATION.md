@@ -1,5 +1,11 @@
 # API Integration
 
+## V4.6 共用地點排序（候選）
+
+- `GET /rest/v1/rpc/dining_list_favorites` 公開回傳依位置排序的 `names` 及同一快照的字串版次 `revision`。舊首頁按名稱查詢的路由繼續支援。
+- `dining_move_favorite(p_current,p_direction,p_expected_revision)` 只允許 Dining 成員，方向為 -1 或 1。舊版次一律拒絕並重載清單，使用者重新確認後才操作。新增、改名、刪除沿用原 RPC。
+- 預覽若收到新版讀取 RPC 的 404，以舊版路由讀取及選取。新版共用寫入在沒有確認排序能力時停用。
+
 ## V4.2 共用地點
 
 - 公開讀取 `GET /rest/v1/dining_shared_favorites?select=name&order=name.asc`。公開新增使用 `dining_add_favorite(p_name)`。這兩項使用公開 key，避免過期的歷史 session 阻擋公開操作。
