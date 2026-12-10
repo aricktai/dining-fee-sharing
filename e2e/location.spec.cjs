@@ -48,10 +48,14 @@ test('nearby search selects a special-character name and persists then deletes a
   await page.locator('#favoriteArea').getByRole('button', { name: restaurantName }).click();
   await expect(page.locator('#restaurant')).toHaveValue(restaurantName);
   await page.getByRole('button', { name: '管理常用地點' }).click();
-  const remove = page.locator('#managedSharedFavorites').getByRole('button', { name: '刪除', exact: true });
+  const managed = page.locator('#managedSharedFavorites');
+  const disclosure = managed.getByRole('button', { name: restaurantName, exact: true });
+  await disclosure.click();
+  const remove = managed.getByRole('button', { name: '刪除', exact: true });
   await remove.click();
   await expect(page.locator('#loginTitle')).toContainText('解鎖共用地點管理');
   await page.locator('#modal').getByRole('button', { name: '取消' }).click();
+  await expect(disclosure).toBeFocused();
   await expect(page.locator('#favoriteTitle')).toBeVisible();
   expect(api.on('POST', rpcPath + 'dining_delete_favorite')).toHaveLength(0);
   await remove.click();
@@ -61,7 +65,8 @@ test('nearby search selects a special-character name and persists then deletes a
   await answerDialogs(page, () => remove.click(), [false]);
   expect(api.on('POST', rpcPath + 'dining_delete_favorite')).toHaveLength(0);
   await answerDialogs(page, () => remove.click(), [true]);
-  await expect(page.locator('#managedSharedFavorites')).toContainText('共用清單目前沒有地點');
+  await expect(managed).toContainText('共用清單目前沒有地點');
+  await expect(managed.locator('[aria-expanded="true"]')).toHaveCount(0);
   await page.getByRole('button', { name: '返回今日用餐' }).click();
   await expect(page.locator('#sharedFavoriteRows')).toContainText('共用清單目前沒有地點');
   await expect(page.locator('#restaurant')).toHaveValue(restaurantName);
@@ -84,14 +89,18 @@ test('shared names are public, legacy places are private until chosen, and chang
   await page.getByRole('button', { name: '管理常用地點' }).click();
   const legacy = page.locator('#managedLocalFavorites');
   const shared = page.locator('#managedSharedFavorites');
+  const localDisclosure = legacy.getByRole('button', { name: '合成本機私藏', exact: true });
+  await expect(localDisclosure).toHaveAttribute('aria-expanded','false');
+  await localDisclosure.click();
   await legacy.getByRole('button', { name: '加入共用' }).click();
   await expect(shared).toContainText('合成本機私藏');
   expect(api.on('POST', rpcPath + 'dining_add_favorite').map(r => r.body)).toEqual([
     { p_name: '合成手打 <餐廳>' }, { p_name: '合成本機私藏' },
   ]);
-  const rename = shared.locator('.favorite-item')
-    .filter({ hasText: '合成手打 <餐廳>' })
-    .getByRole('button', { name: '改名' });
+  const disclosure = shared.getByRole('button', { name: '合成手打 <餐廳>', exact: true });
+  await disclosure.click();
+  await expect(localDisclosure).toHaveAttribute('aria-expanded','false');
+  const rename = shared.getByRole('button', { name: '改名' });
   await rename.click();
   await login(page);
   await expect(page.locator('#modal')).toBeHidden();
@@ -99,8 +108,10 @@ test('shared names are public, legacy places are private until chosen, and chang
   expect(api.on('POST', renameCall)).toHaveLength(0);
   await answerDialogs(page, () => rename.click(), ['合成本機私藏']);
   await expect(page.locator('#favoriteManageStatus')).toContainText('這個名稱已在共用清單中');
+  await expect(disclosure).toHaveAttribute('aria-expanded','true');
   await answerDialogs(page, () => rename.click(), ['合成改名']);
   await expect(shared).toContainText('合成改名');
+  await expect(shared.getByRole('button', { name: '合成改名', exact: true })).toHaveAttribute('aria-expanded','true');
   await expect(legacy).toContainText('合成本機私藏');
   await page.getByRole('button', { name: '返回今日用餐' }).click();
   await expect(page.locator('#sharedFavoriteRows').getByRole('button', { name: '合成改名' })).toBeVisible();
@@ -132,6 +143,7 @@ test('legacy favorites are selectable while candidate shared writes stay disable
   await expect(area.getByRole('button', { name: '新增共用地點' })).toBeDisabled();
   await area.getByRole('button', { name: '管理常用地點' }).click();
   const management = page.locator('#favoriteSection');
+  await management.getByRole('button', { name: '合成舊版地點', exact: true }).click();
   for (const name of ['上移', '下移', '改名', '刪除', '新增共用地點']) {
     await expect(management.getByRole('button', { name, exact: true })).toBeDisabled();
   }
@@ -154,10 +166,14 @@ test('shared order needs unlock, survives reload and refreshes a stale move', as
     await expect(input).toBeEmpty();
   }
   const row = name => managed.locator('.favorite-item').filter({ hasText: name });
+  const toggle = name => row(name).getByRole('button', { name, exact: true });
   const up = name => row(name).getByRole('button', { name: '上移' });
   const down = name => row(name).getByRole('button', { name: '下移' });
+  await toggle('Zulu fixture').click();
   await expect(up('Zulu fixture')).toBeDisabled();
+  await toggle('Beta fixture').click();
   await expect(down('Beta fixture')).toBeDisabled();
+  await toggle('Alpha fixture').click();
   await up('Alpha fixture').click();
   await expect(page.locator('#modal')).toBeVisible();
   expect(api.on('POST', move)).toHaveLength(0);
@@ -166,18 +182,32 @@ test('shared order needs unlock, survives reload and refreshes a stale move', as
   expect(api.on('POST', move)).toHaveLength(0);
   await up('Alpha fixture').click();
   await expect(managed.locator('.name')).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  await expect(toggle('Alpha fixture')).toHaveAttribute('aria-expanded','true');
   expect(api.on('POST', move)[0].body).toEqual({ p_current: 'Alpha fixture', p_direction: -1, p_expected_revision: '3' });
-  api.override('POST', move, { status: 409, json: { message: 'DINING_FAVORITE_STALE' } });
   await down('Alpha fixture').click();
+  await expect(managed.locator('.name')).toHaveText(['Zulu fixture','Alpha fixture','Beta fixture']);
+  await expect(down('Alpha fixture')).toBeEnabled();
+  await down('Alpha fixture').press('Enter');
+  await expect(managed.locator('.name')).toHaveText(['Zulu fixture','Beta fixture','Alpha fixture']);
+  await expect(toggle('Alpha fixture')).toBeFocused();
+  let rejectMove;
+  api.override('POST', move, new Promise(resolve => { rejectMove = resolve; }));
+  await up('Alpha fixture').click();
+  await expect(page.locator('#favoriteManageStatus')).toContainText('處理中');
+  await toggle('Beta fixture').click();
+  rejectMove({ status: 409, json: { message: 'DINING_FAVORITE_STALE' } });
   await expect(page.locator('#favoriteManageStatus')).toContainText('共用清單已變更');
-  await expect(managed.locator('.name')).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  await expect(managed.locator('.name')).toHaveText(['Zulu fixture','Beta fixture','Alpha fixture']);
+  await expect(toggle('Beta fixture')).toHaveAttribute('aria-expanded','true');
+  await expect(toggle('Alpha fixture')).toHaveAttribute('aria-expanded','false');
+  expect(api.on('POST', move).map(request => request.body.p_current)).toEqual(Array(4).fill('Alpha fixture'));
   await page.getByRole('button', { name: '返回今日用餐' }).click();
   await expect(page.locator('#favoriteName')).toHaveValue('合成快選草稿');
   const names = page.locator('#sharedFavoriteRows button');
-  await expect(names).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  await expect(names).toHaveText(['Zulu fixture','Beta fixture','Alpha fixture']);
   await page.reload();
   await page.getByRole('button', { name: '常用地點', exact: true }).click();
-  await expect(names).toHaveText(['Alpha fixture','Zulu fixture','Beta fixture']);
+  await expect(names).toHaveText(['Zulu fixture','Beta fixture','Alpha fixture']);
   expect(api.on('POST', recordsPath)).toHaveLength(0);
 });
 

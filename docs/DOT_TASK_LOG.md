@@ -2,6 +2,11 @@
 
 ## V4.6 常用地點排序與介面（候選）
 
+### 管理頁單列展開
+
+- 沿用 [Draft PR #23](https://github.com/aricktai/dining-fee-sharing/pull/23)，從 `a255f22818e1472fb62314fd1a552a1e80338b63` 接續。共用與本機地點預設收合，一次只展開一列。共用排序與改刪分組，選取依地點跟隨排序和改名，期間切換至其他列會保留新選取。刪除清除該列選取。migration、RPC 與權限沿用前次候選。
+- 經 Chromium Mobile 與 WebKit Mobile 的 375、390、430 px 版面檢查，涵蓋長名稱、兩組觸點及鍵盤操作。定向案例 18/18，Node 95/95，Mutation 8/8。最新提交的完整四階段測試見 [PR #23 Checks](https://github.com/aricktai/dining-fee-sharing/pull/23/checks)。實機待依 [整合驗收清單](V4.3_IPHONE_SAFARI_ACCEPTANCE.md) 檢查。
+
 - 基準為正式 V4.5 主線 `788f96e8d068e8b79aca60dc661db767e33aec50`。歷史圖示同尺寸、計算機成功帶入後關閉、快選增加間距，管理頁另有免登入新增欄。
 - 共用順序由 Dining 成員調整。新增放末尾，改名保留位置，並行異動以私有 singleton 及版次防止覆寫。候選接舊 API 時，共用清單可讀與選取，共用寫入停用。舊 V4.5 前端沿用原查詢及 RPC。權限設計依 [Supabase 資料庫函式](https://supabase.com/docs/guides/database/functions) 與 [Data API 權限指南](https://supabase.com/docs/guides/api/securing-your-api)。
 - 正式版本仍為 V4.5。正式 migration、合併與發布分別待核准。iPhone Safari 實機尚待依 [整合驗收清單](V4.3_IPHONE_SAFARI_ACCEPTANCE.md) 執行。

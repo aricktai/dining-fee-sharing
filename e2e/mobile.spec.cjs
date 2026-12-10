@@ -357,11 +357,39 @@ for (const width of [375, 390, 430]) {
     await expect(page.locator('#modal')).toBeHidden();
     const row = page.locator('#managedSharedFavorites .favorite-item').filter({ hasText: names[1] });
     await visibleTextFits(row.locator('.name'), '.name', { wraps: true });
+    const disclosure = row.getByRole('button', { name: names[1], exact: true });
+    const managed = page.locator('#managedSharedFavorites');
+    const alternative = managed.getByRole('button', { name: names[0], exact: true });
+    await expect(managed.locator('[aria-expanded="true"]')).toHaveCount(0);
+    await expect(managed.getByRole('button', { name: '改名' })).toHaveCount(0);
+    expect((await disclosure.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await disclosure.press('Space');
+    await expect(disclosure).toHaveAttribute('aria-expanded','true');
+    const detailsId = await disclosure.getAttribute('aria-controls');
+    await expect(row.locator('#' + detailsId)).toBeVisible();
+    await alternative.click();
+    await expect(disclosure).toHaveAttribute('aria-expanded','false');
+    await expect(alternative).toHaveAttribute('aria-expanded','true');
+    await alternative.click();
+    await expect(managed.locator('[aria-expanded="true"]')).toHaveCount(0);
+    await disclosure.click();
+    const groups = row.locator('.favorite-order-actions');
+    await expect(groups).toHaveCount(2);
+    await expect(groups.first().getByRole('button')).toHaveText(['上移','下移']);
+    await expect(groups.last().getByRole('button')).toHaveText(['改名','刪除']);
+    await expect(groups.last()).toHaveCSS('border-top-width','1px');
+    for (const control of await groups.getByRole('button').all()) {
+      const box = await control.boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
     await noHorizontalOverflow(page, width);
     for (const name of ['改名', '刪除']) {
       await row.getByRole('button', { name, exact: true }).click();
       await expect(page.locator('#modal')).toBeVisible();
       await page.locator('#modal').getByRole('button', { name: '取消' }).click();
+      await expect(disclosure).toBeFocused();
     }
     expect(api.on('POST', '/rest/v1/rpc/dining_rename_favorite')).toHaveLength(0);
     expect(api.on('POST', '/rest/v1/rpc/dining_delete_favorite')).toHaveLength(0);

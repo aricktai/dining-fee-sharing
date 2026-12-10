@@ -41,7 +41,13 @@
 .favorite-add-row input{min-width:0}
 .favorite-add-row button,#favoriteManageToggle,#favoriteBack{min-height:44px}
 #sharedFavoriteRows{margin-top:8px}
-#managedSharedFavorites .favorite-item{display:grid;gap:4px}
+#favoriteSection .favorite-item{display:block;padding:4px 0}
+.favorite-disclosure{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:transparent}
+.favorite-disclosure .name{min-width:0;overflow-wrap:anywhere}
+.favorite-chevron{flex:none}
+.favorite-disclosure[aria-expanded="true"] .favorite-chevron{transform:rotate(180deg)}
+.favorite-details{padding:4px 8px 8px}
+.favorite-order-actions+.favorite-order-actions{border-top:1px solid #d1d5db;margin-top:6px;padding-top:6px}
 .favorite-order-actions{display:flex;flex-wrap:wrap;gap:6px}
 .favorite-order-actions button{min-width:44px}
 .favorite-order-actions button:disabled,.favorite-add-row button:disabled{opacity:.5}
@@ -117,6 +123,7 @@ const FAVORITES_KEY="dining_record_favorites_v1";
 const sharedFavoritesPath='/rest/v1/dining_shared_favorites?select=name&order=name.asc';
 const favoriteListPath='/rest/v1/rpc/dining_list_favorites';
 let sharedFavorites=[],favoritesState='idle',favoriteSaving=false,favoriteLoad=0,favoriteRevision=null;
+let expandedFavorite=null;
 function getFavorites(){try{const v=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 function saveFavorites(a){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(a))}catch(e){alert("無法儲存常用地點，請確認 Safari 的網站資料儲存功能未被停用。")}}
 function toggleFavorites(){
@@ -124,6 +131,8 @@ function toggleFavorites(){
   if(!$("favoriteArea").classList.contains("hidden"))loadSharedFavorites();
 }
 function openFavoriteManager(){
+  expandedFavorite=null;
+  updateFavoriteDisclosure();
   showDiningPage('favorite');
   $("favoriteTitle").focus();
 }
@@ -137,16 +146,52 @@ function favoriteButton(label,action,className=''){
   button.addEventListener('click',action);
   return button;
 }
-function favoriteRow(parent,name){
+function favoriteRow(parent,name,kind,key,index){
   const row=document.createElement('div');
   row.className='favorite-item';
+  row.dataset.favoriteKind=kind;row.dataset.favoriteKey=key;
+  const panel=document.createElement('div');
+  panel.className='favorite-details';panel.id='favorite-details-'+kind+'-'+index;
+  const button=favoriteButton('',()=>{
+    expandedFavorite=isFavoriteExpanded(kind,key)?null:{kind,key};
+    updateFavoriteDisclosure();
+    button.focus({preventScroll:true});
+  },'favorite-disclosure');
+  button.setAttribute('aria-controls',panel.id);
   const label=document.createElement('span');
   label.className='name';label.textContent=name;
-  row.appendChild(label);
+  const arrow=document.createElement('span');
+  arrow.className='favorite-chevron';arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');
+  button.append(label,arrow);
+  row.append(button,panel);
   parent.appendChild(row);
-  return row;
+  return panel;
+}
+function isFavoriteExpanded(kind,key){
+  return expandedFavorite?.kind===kind&&expandedFavorite.key===key;
+}
+function updateFavoriteDisclosure(){
+  for(const row of $("favoriteSection").querySelectorAll('[data-favorite-kind]')){
+    const expanded=isFavoriteExpanded(row.dataset.favoriteKind,row.dataset.favoriteKey);
+    row.firstElementChild.setAttribute('aria-expanded',String(expanded));
+    row.lastElementChild.hidden=!expanded;
+  }
+}
+function focusFavoriteRow(kind,key,action){
+  if($("favoriteSection").classList.contains('hidden')||!$("modal").classList.contains('hidden'))return;
+  const row=[...$("favoriteSection").querySelectorAll('[data-favorite-kind]')]
+    .find(item=>item.dataset.favoriteKind===kind&&item.dataset.favoriteKey===key);
+  const target=action&&isFavoriteExpanded(kind,key)&&row?.querySelector('button[data-favorite-action="'+action+'"]:enabled');
+  (target||row?.firstElementChild||$("favoriteTitle")).focus({preventScroll:true});
+}
+function favoriteActions(...buttons){
+  const group=document.createElement('div');
+  group.className='favorite-order-actions';group.append(...buttons);
+  return group;
 }
 function renderFavorites(){
+  const active=document.activeElement;
+  const focused=active?.closest('[data-favorite-kind]');
   const shared=$("sharedFavoriteRows"),local=$("localFavoriteRows");
   const managedShared=$("managedSharedFavorites"),managedLocal=$("managedLocalFavorites");
   for(const list of [shared,local,managedShared,managedLocal])list.replaceChildren();
@@ -168,35 +213,39 @@ function renderFavorites(){
   for(const form of document.querySelectorAll('.favorite-add-row'))form.querySelector('button').disabled=!canWrite;
   for(const [index,name] of sharedFavorites.entries()){
     shared.appendChild(favoriteButton(name,()=>pickFavorite({name}),'name'));
-    const row=favoriteRow(managedShared,name);
-    const actions=document.createElement('div');
-    actions.className='favorite-order-actions';
+    const panel=favoriteRow(managedShared,name,'shared',name,index);
     const up=favoriteButton('上移',()=>moveSharedFavorite(name,-1));
     const down=favoriteButton('下移',()=>moveSharedFavorite(name,1));
+    up.dataset.favoriteAction='up';down.dataset.favoriteAction='down';
     up.disabled=!canWrite||index===0;
     down.disabled=!canWrite||index===sharedFavorites.length-1;
     const rename=favoriteButton('改名',()=>editSharedFavorite(name,false));
     const remove=favoriteButton('刪除',()=>editSharedFavorite(name,true),'danger');
+    rename.dataset.favoriteAction='rename';remove.dataset.favoriteAction='delete';
     rename.disabled=remove.disabled=!canWrite;
-    actions.append(up,down,rename,remove);
-    row.appendChild(actions);
+    panel.append(favoriteActions(up,down),favoriteActions(rename,remove));
   }
   getFavorites().forEach((f,i)=>{
     if(!f||typeof f.name!=='string')return;
     local.appendChild(favoriteButton(f.name,()=>pickFavorite(f),'name'));
-    const row=favoriteRow(managedLocal,f.name);
+    const key=i+':'+f.name;
+    const panel=favoriteRow(managedLocal,f.name,'local',key,i);
     const share=favoriteButton('加入共用',()=>addFavorite(f.name,false));
     share.disabled=!canWrite;
-    row.appendChild(share);
-    row.appendChild(favoriteButton('刪除本機',()=>deleteLocalFavorite(i),'danger'));
+    panel.appendChild(favoriteActions(share,favoriteButton('刪除本機',()=>deleteLocalFavorite(i,f,key),'danger')));
   });
   $("localFavoriteSection").classList.toggle("hidden",!local.childElementCount);
   $("managedLocalSection").classList.toggle("hidden",!managedLocal.childElementCount);
+  if(favoritesState!=='loading'&&!favoriteSaving&&expandedFavorite&&
+    ![...$("favoriteSection").querySelectorAll('[data-favorite-kind]')].some(row=>
+      isFavoriteExpanded(row.dataset.favoriteKind,row.dataset.favoriteKey)))expandedFavorite=null;
+  updateFavoriteDisclosure();
+  if(focused)focusFavoriteRow(focused.dataset.favoriteKind,focused.dataset.favoriteKey,active.dataset.favoriteAction);
 }
 async function loadSharedFavorites(force=false){
   if(favoritesState==='loading'&&!force)return;
   const request=++favoriteLoad;
-  favoritesState='loading';sharedFavorites=[];favoriteRevision=null;renderFavorites();
+  favoritesState='loading';favoriteRevision=null;renderFavorites();
   try{
     try{
       const list=await api(favoriteListPath,{},true);
@@ -217,6 +266,7 @@ async function loadSharedFavorites(force=false){
     }
   }catch{
     if(request!==favoriteLoad)return;
+    sharedFavorites=[];
     favoritesState='unavailable';
   }
   renderFavorites();
@@ -226,9 +276,10 @@ function pickFavorite(f){
   if(Number.isFinite(f.lat)&&Number.isFinite(f.lng))myLocation={lat:f.lat,lng:f.lng};
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function deleteLocalFavorite(i){
+function deleteLocalFavorite(i,expected,key){
   const a=getFavorites();
-  if(!a[i]||!confirm('確定要刪除這個本機地點？'))return;
+  if(JSON.stringify(a[i])!==JSON.stringify(expected)||!confirm('確定要刪除這個本機地點？'))return;
+  if(isFavoriteExpanded('local',key))expandedFavorite=null;
   a.splice(i,1);saveFavorites(a);renderFavorites();
 }
 function favoriteName(value){
@@ -263,23 +314,43 @@ function canManageFavorite(){
   }
   return true;
 }
-function moveSharedFavorite(name,direction){
-  if(canManageFavorite())changeFavorite('dining_move_favorite',{
+async function moveSharedFavorite(name,direction){
+  if(!isFavoriteExpanded('shared',name)||!canManageFavorite())return;
+  const selection=expandedFavorite;
+  await changeFavorite('dining_move_favorite',{
     p_current:name,p_direction:direction,p_expected_revision:favoriteRevision,
   });
+  restoreFavoriteAction(selection,direction<0?'up':'down');
 }
-function editSharedFavorite(name,remove){
-  if(!canManageFavorite())return;
+function restoreFavoriteAction(selection,action){
+  if(!selection||expandedFavorite!==selection)return;
+  const active=document.activeElement;
+  const row=active?.closest('[data-favorite-kind]');
+  if(active===$("favoriteTitle")||active===document.body||
+    (row&&isFavoriteExpanded(row.dataset.favoriteKind,row.dataset.favoriteKey))){
+    focusFavoriteRow(selection.kind,selection.key,action);
+  }
+}
+async function editSharedFavorite(name,remove){
+  if(!isFavoriteExpanded('shared',name)||!canManageFavorite())return;
+  const selection=expandedFavorite;
   if(remove){
-    if(confirm('確定刪除這個共用地點？'))changeFavorite('dining_delete_favorite',{p_current:name});
+    if(confirm('確定刪除這個共用地點？'))await changeFavorite('dining_delete_favorite',{p_current:name},false,()=>{
+      if(expandedFavorite===selection)expandedFavorite=null;
+    });
     return;
   }
   const input=prompt('輸入新的共用地點名稱',name);
   if(input===null)return;
   const next=favoriteName(input);
-  if(next)changeFavorite('dining_rename_favorite',{p_current:name,p_name:next});
+  if(next){
+    await changeFavorite('dining_rename_favorite',{p_current:name,p_name:next},false,savedName=>{
+      if(selection&&expandedFavorite===selection)selection.key=savedName;
+    });
+    restoreFavoriteAction(selection,'rename');
+  }
 }
-async function changeFavorite(operation,body,publicAccess=false){
+async function changeFavorite(operation,body,publicAccess=false,onSaved){
   if(favoriteSaving)return false;
   if(favoritesState!=='ready'){
     setFavoriteStatus('目前無法更新共用地點，請重新載入清單。');
@@ -287,7 +358,8 @@ async function changeFavorite(operation,body,publicAccess=false){
   }
   favoriteSaving=true;setFavoriteStatus('處理中…');renderFavorites();
   try{
-    await api('/rest/v1/rpc/'+operation,{method:'POST',body:JSON.stringify(body)},publicAccess);
+    const result=await api('/rest/v1/rpc/'+operation,{method:'POST',body:JSON.stringify(body)},publicAccess);
+    onSaved?.(result);
     setFavoriteStatus('共用清單已更新。');
     await loadSharedFavorites(true);
     return true;
@@ -685,7 +757,13 @@ async function saveRecord(){
   }
 }
 function openLogin(intent='history',message=''){loginIntent=intent;$('loginTitle').textContent=intent==='save'?'🔐 登入後補登':intent==='wallet'?'🔐 解鎖錢包管理':intent==='today-settlement'?'🔐 解鎖今日結清':intent==='favorite'?'🔐 解鎖共用地點管理':'🔐 解鎖歷史紀錄';$('loginDescription').textContent=message||(intent==='save'?'非今日紀錄需要登入。登入成功後會自動繼續儲存，表單內容不會遺失。':'輸入群組密碼。解鎖後，本次瀏覽期間不需重複輸入。');$('loginSubmit').textContent=intent==='save'?'登入並儲存':'解鎖';$('modal').classList.remove('hidden');$('historyPassword').focus()}
-function unlockHistory(){if(sessionStorage.getItem('history_access_token'))return loadHistory();openLogin('history')}function closeModal(){$('modal').classList.add('hidden');$('loginMsg').textContent='';$('historyPassword').value='';loginIntent='history';pendingTodaySettlement=null}
+function unlockHistory(){if(sessionStorage.getItem('history_access_token'))return loadHistory();openLogin('history')}
+function closeModal(){
+  const favorite=loginIntent==='favorite'?expandedFavorite:null;
+  $('modal').classList.add('hidden');$('loginMsg').textContent='';$('historyPassword').value='';
+  loginIntent='history';pendingTodaySettlement=null;
+  if(favorite)focusFavoriteRow(favorite.kind,favorite.key);
+}
 async function doHistoryLogin(){const pw=$('historyPassword').value;if(!pw)return;$('loginMsg').textContent='驗證中…';const intent=loginIntent,target=pendingTodaySettlement;try{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:HISTORY_LOGIN_EMAIL,password:pw})});const d=await r.json();if(!r.ok)throw Error(d.error_description||d.msg||'密碼錯誤');sessionStorage.setItem('history_access_token',d.access_token);closeModal();if(intent==='save')await saveRecord();else if(intent==='wallet')openWalletManager();else if(intent==='favorite')await loadSharedFavorites();else if(intent==='today-settlement'&&target){await refreshTodaySettlement(target);if(target.kind==='wallet')await loadWallets();focusTodaySettlement(target)}else loadHistory()}catch(e){$('loginMsg').textContent='❌ '+e.message}}
 let historyLoad=0;
 const revealedHistory=new Set();
