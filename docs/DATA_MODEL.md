@@ -1,5 +1,9 @@
 # Data Model
 
+## V4.6 共用地點順序（候選）
+
+Dining 專用 `public.dining_shared_favorites.sort_position` 儲存唯一正整數位置。`public.dining_favorite_add_budget.list_revision` 記錄共用清單版本。所有共用異動鎖定同一筆私有預算列，清單實際變更才增加版本，排序於同一交易交換相鄰位置。舊 API 的名稱欄位權限維持原樣，位置與預算不開放直接讀寫。
+
 ## V4.2 共用常用地點
 
 `public.dining_shared_favorites` 只保存 `name`，由 RLS 與欄位 grants 提供公開讀取。大小寫不敏感的索引確保同名不可重複。`public.dining_favorite_add_budget` 保留一筆全站計數及時間起點，只供新增 RPC 使用。沒有來源個資、位置或用餐／帳務關聯。見 [公開新增邊界](DOT_TASK_LOG.md#v42-共用常用地點)。

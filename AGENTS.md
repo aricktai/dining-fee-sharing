@@ -100,6 +100,7 @@ When modifying `index.html`:
 ## 5. Versioning Rule
 
 - Main release version: **V4.5**. See [PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22) for deployment verification.
+- Feature candidate in this branch: **V4.6**.
 - Feature versions may advance as **V4.0 → V4.1**.
 - Small feature adjustments, UI refinements, bug fixes, and behavior fixes may use patch versions such as **V4.0.1 → V4.0.2**.
 - Documentation-only maintenance keeps the current website version.

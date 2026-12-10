@@ -24,6 +24,7 @@ const results = [];
 const candidate = 'supabase/migrations/20261206000000_v404_wallet_integrity_hardening.sql';
 const favoritesMigration = 'supabase/migrations/20261208000000_v42_shared_favorites.sql';
 const historyMigration = 'supabase/migrations/20261209000000_v43_history_edit.sql';
+const favoriteOrderMigration = 'supabase/migrations/20261210000000_v46_favorite_order.sql';
 const summaryFile = process.env.GITHUB_STEP_SUMMARY;
 const bindSyntheticMember = 'INSERT INTO public.dining_shared_login(subject) VALUES ('+quote(memberSubject)+');';
 
@@ -53,6 +54,7 @@ async function run() {
     console.log('Apply fresh: '+favoritesMigration);
     await database.run(load(favoritesMigration));
     await database.run(load(historyMigration));
+    await database.run(load(favoriteOrderMigration));
 
     try {
       const oldData = `SELECT jsonb_build_object(
@@ -84,6 +86,12 @@ async function run() {
       report('History edit','pre-V4.3 dining and wallet data remains unchanged and finance begins closed','PASS');
       assert.equal(await instance.run('SET ROLE anon; SELECT name FROM public.dining_shared_favorites;'), 'V4.2 synthetic favorite');
       report('Shared favorites','V4.3 upgrade preserves the V4.2 favorite and its anonymous read','PASS');
+      await instance.run("SET ROLE anon; SELECT public.dining_add_favorite('Alpha synthetic favorite');");
+      await instance.run(load(favoriteOrderMigration));
+      assert.equal(await instance.run(oldData),before);
+      assert.deepEqual(JSON.parse(await instance.run('SET ROLE anon; SELECT public.dining_list_favorites();')),
+        { names: ['Alpha synthetic favorite','V4.2 synthetic favorite'], revision: '0' });
+      report('Shared favorites','V4.6 upgrade preserves Dining data and defaults to the legacy name order','PASS');
       await instance.run(`BEGIN; ${auth}
         SELECT dining_test.ok((SELECT COUNT(*) FROM public.dining_records)=6,'history, including unknown data, readable');
         SELECT dining_test.reject('DELETE FROM public.dining_records WHERE id=21','P0001','dining_wallet_delete_blocked');

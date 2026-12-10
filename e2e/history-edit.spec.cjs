@@ -15,6 +15,7 @@ test('favorites login also unlocks history and restaurant edits do not rename th
   const pickFavorite = favorites.getByRole('button', { name, exact: true });
   await expect(pickFavorite).toBeVisible();
   await page.getByRole('button', { name: '管理常用地點' }).click();
+  await page.locator('#managedSharedFavorites').getByRole('button', { name, exact: true }).click();
   await page.locator('#managedSharedFavorites').getByRole('button', { name: '改名' }).click();
   await expect(page.locator('#loginTitle')).toContainText('解鎖共用地點管理');
   await login(page);

@@ -314,6 +314,29 @@ scenarios.push({
   },
 });
 
+scenarios.push({
+  group: 'Shared favorites',
+  name: 'overlapping moves from the same revision allow just one swap',
+  async execute(db) {
+    await db.run(`DELETE FROM public.dining_shared_favorites;
+      UPDATE public.dining_favorite_add_budget SET used=0 WHERE singleton;
+      SELECT public.dining_add_favorite('First');
+      SELECT public.dining_add_favorite('Alpha');
+      SELECT public.dining_add_favorite('Beta');`);
+    const before = JSON.parse(await db.run('SELECT public.dining_list_favorites();'));
+    const [first,second] = await overlap(db, 'SELECT * FROM public.dining_favorite_add_budget FOR UPDATE;',
+      "public.dining_move_favorite('Alpha',-1,"+quote(before.revision)+")",
+      "public.dining_move_favorite('Beta',-1,"+quote(before.revision)+")");
+    assert.equal(first.code,0,first.stderr);
+    assert.notEqual(second.code,0);
+    assert.match(second.stderr || second.errors,/DINING_FAVORITE_STALE/);
+    const after = JSON.parse(await db.run('SELECT public.dining_list_favorites();'));
+    assert.deepEqual(after.names,['Alpha','First','Beta']);
+    assert.equal(BigInt(after.revision),BigInt(before.revision)+1n);
+    return 'one successful swap; the stale caller must reload';
+  },
+});
+
 const historyRaceTerms = quote(JSON.stringify({
   participants:['A','S'],total:80,side_dish_total:0,split_mode:'average',pay_mode:'single',payer:'S',
 }));

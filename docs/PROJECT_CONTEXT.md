@@ -4,7 +4,7 @@
 Dining Record：固定五人群組的外出用餐紀錄與餐費結算 Web App。
 
 ## Current Baseline
-**V4.5**。部署核對見 [PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22)。
+**V4.6**（候選）。正式版本為 V4.5，部署核對見 [PR #22](https://github.com/aricktai/dining-fee-sharing/pull/22)。
 
 版本規則見 [AGENTS.md](../AGENTS.md#5-versioning-rule)。
 

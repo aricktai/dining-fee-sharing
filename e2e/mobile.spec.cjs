@@ -76,15 +76,18 @@ test('meal calculator fills only the selected field and recalculates without sav
   await expect(panel.getByLabel('算式')).toHaveValue('580-460');
   await expect(page.locator('#sideDishTotal')).toHaveValue('20');
   await key('帶入小菜 $120').click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#mealCalcOpen')).toBeFocused();
   await expect(page.locator('#sideDishTotal')).toHaveValue('120');
   await expect(page.locator('#total')).toHaveValue('580');
   await expect(page.locator('[data-side="A"]')).toHaveText('NT$ 60');
   await expect(page.getByLabel('A 個人主餐')).toHaveValue('230');
 
-  await key('清除').click();
+  await page.locator('#mealCalcOpen').click();
   for (const name of ['5', '0', '0', '加', '1', '0', '0']) await key(name).click();
   await key('帶入總餐費 $600').click();
-  await expect(panel).toBeVisible();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#mealCalcOpen')).toBeFocused();
   await expect(page.locator('#total')).toHaveValue('600');
   await expect(page.locator('#sideDishTotal')).toHaveValue('120');
   await expect(page.locator('#owedStatus')).toContainText('尚差：NT$ 20');
@@ -134,11 +137,12 @@ test('meal calculator disables invalid amounts and allows exact zero at 430px', 
     await expression.fill(invalid);
     await expect(page.locator('#mealCalcApplyTotal')).toBeDisabled();
     await expect(page.locator('#mealCalcApplySide')).toBeDisabled();
+    await expect(panel).toBeVisible();
   }
   await expression.fill('0.10+0.20-0.30');
   await panel.getByRole('button', { name: '帶入小菜 $0' }).click();
-  await panel.getByRole('button', { name: '關閉' }).click();
   await expect(panel).toBeHidden();
+  await expect(page.locator('#mealCalcOpen')).toBeFocused();
   await expect(page.locator('#sideDishTotal')).toHaveValue('0');
   await expect(page.locator('#total')).toHaveValue('100');
   await page.locator('#total').fill('125.50');
@@ -329,6 +333,7 @@ for (const width of [375, 390, 430]) {
     expect(api.on('POST', '/rest/v1/rpc/dining_add_favorite')).toHaveLength(3);
     const choices = names.map(name => favorites.getByRole('button', { name, exact: true }));
     const [left, right, last] = await Promise.all(choices.map(choice => choice.boundingBox()));
+    expect(left.y - (addBox.y + addBox.height)).toBeGreaterThanOrEqual(8);
     expect(left.y).toBeCloseTo(right.y, 0);
     expect(left.width).toBeCloseTo(right.width, 0);
     expect(left.width).toBeCloseTo(last.width, 0);
@@ -344,13 +349,47 @@ for (const width of [375, 390, 430]) {
     await manage.click();
     await expect(page.getByRole('heading', { name: '管理常用地點' })).toBeFocused();
     await expect(page.locator('#todaySection')).toBeHidden();
+    const managerInput = page.locator('#managedFavoriteName');
+    await managerInput.fill('合成管理頁新增');
+    await page.getByRole('button', { name: '新增共用地點' }).click();
+    await expect(managerInput).toBeEmpty();
+    await expect(page.locator('#managedSharedFavorites')).toContainText('合成管理頁新增');
+    await expect(page.locator('#modal')).toBeHidden();
     const row = page.locator('#managedSharedFavorites .favorite-item').filter({ hasText: names[1] });
     await visibleTextFits(row.locator('.name'), '.name', { wraps: true });
+    const disclosure = row.getByRole('button', { name: names[1], exact: true });
+    const managed = page.locator('#managedSharedFavorites');
+    const alternative = managed.getByRole('button', { name: names[0], exact: true });
+    await expect(managed.locator('[aria-expanded="true"]')).toHaveCount(0);
+    await expect(managed.getByRole('button', { name: '改名' })).toHaveCount(0);
+    expect((await disclosure.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await disclosure.press('Space');
+    await expect(disclosure).toHaveAttribute('aria-expanded','true');
+    const detailsId = await disclosure.getAttribute('aria-controls');
+    await expect(row.locator('#' + detailsId)).toBeVisible();
+    await alternative.click();
+    await expect(disclosure).toHaveAttribute('aria-expanded','false');
+    await expect(alternative).toHaveAttribute('aria-expanded','true');
+    await alternative.click();
+    await expect(managed.locator('[aria-expanded="true"]')).toHaveCount(0);
+    await disclosure.click();
+    const groups = row.locator('.favorite-order-actions');
+    await expect(groups).toHaveCount(2);
+    await expect(groups.first().getByRole('button')).toHaveText(['上移','下移']);
+    await expect(groups.last().getByRole('button')).toHaveText(['改名','刪除']);
+    await expect(groups.last()).toHaveCSS('border-top-width','1px');
+    for (const control of await groups.getByRole('button').all()) {
+      const box = await control.boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
     await noHorizontalOverflow(page, width);
     for (const name of ['改名', '刪除']) {
       await row.getByRole('button', { name, exact: true }).click();
       await expect(page.locator('#modal')).toBeVisible();
       await page.locator('#modal').getByRole('button', { name: '取消' }).click();
+      await expect(disclosure).toBeFocused();
     }
     expect(api.on('POST', '/rest/v1/rpc/dining_rename_favorite')).toHaveLength(0);
     expect(api.on('POST', '/rest/v1/rpc/dining_delete_favorite')).toHaveLength(0);
@@ -425,6 +464,11 @@ for (const width of [375, 390, 430]) {
         if (section === '#historyRecords') {
           const edit = card.getByRole('button', { name: '編輯紀錄' });
           const remove = card.getByRole('button', { name: '刪除此筆紀錄' });
+          const [editIcon, removeIcon] = await Promise.all([edit.locator('svg').boundingBox(), remove.locator('svg').boundingBox()]);
+          expect(editIcon.width).toBe(20);
+          expect(editIcon.height).toBe(20);
+          expect(removeIcon.width).toBe(editIcon.width);
+          expect(removeIcon.height).toBe(editIcon.height);
           const total = card.locator('.record-total');
           await expect(total).toContainText('總餐費：');
           await visibleTextFits(total, '.record-total');
